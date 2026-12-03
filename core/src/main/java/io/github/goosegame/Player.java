@@ -12,29 +12,11 @@ public class Player extends Entity {
 
     private int itemsUsed;
 
-    Texture texture = new Texture("player.png");
-    public Player(float startX, float startY) {
-        super(startX, startY);
+
+    public Player(Texture texture, float startX, float startY, float radius, float scale) {
+        super(texture, startX, startY, radius, scale);
         this.speed = 120;
     }
-    
-    public Player() {
-        this(0, 0);
-
-    }
-    
-    @Override
-    public void draw(SpriteBatch spriteBatch) {
-        spriteBatch.draw(texture, x-50, y-50, 100, 100);
-    }
-
-    @Override
-    public void drawHitbox(ShapeRenderer shapeRenderer) {
-        shapeRenderer.setColor(1, 0, 0, 1);
-        shapeRenderer.circle(x, y, 25, 8);
-    }
-
-
 
     public void addItemUsed() {
         itemsUsed += 1;
@@ -48,7 +30,7 @@ public class Player extends Entity {
     private void tryPickupItem(Array<Item> items, Array<InventorySlot> invSlots) {
         for (Item item : items) {
                 if (item.calculateDistanceFromPlayer(this) < 60 && item.state == 1) {
-                    
+
                     for (InventorySlot invSlot : invSlots) {
                         if (invSlot.getItem() == null) {
                             invSlot.setItem(item);
@@ -62,14 +44,12 @@ public class Player extends Entity {
     }
     /*
     Updates the player character.
-    
+
     Input:
     float - the time passed since last frame
     Array<WorldObject> - an array of all world objects that the player can collide with.
      */
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Array<Item> items, Array<InventorySlot> invSlots) {
-
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             tryPickupItem(items, invSlots);
         }
@@ -99,28 +79,23 @@ public class Player extends Entity {
             invSlots.get(2).getItem().useItem(this, geese);
         }
 
+
+        velocity.set(0,0);
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            if (checkForCollisions(x - (speed * delta), y, worldObjects)) {
-                x -= speed * delta;
-            }
+            velocity.x -= 1;
         }
-
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            if (checkForCollisions(x + (speed * delta), y, worldObjects)) {
-                x += speed * delta;
-            }
+            velocity.x += 1;
         }
-
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            if (checkForCollisions(x, y + (speed * delta), worldObjects)) {
-                y += speed * delta;
-            }
+            velocity.y += 1;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            velocity.y -= 1;
         }
 
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            if (checkForCollisions(x, y - (speed * delta), worldObjects)) {
-                y -= speed * delta;
-            }
-        }
+        velocity.nor();
+        hitbox.x += velocity.x * speed * delta;
+        hitbox.y += velocity.y * speed * delta;
     }
 }

@@ -21,7 +21,7 @@ public class Megaphone extends Item {
 
         texture = new Texture("megaphone.png");
     }
-    
+
     /*
     When megaphone is used, loops through all geese and if in a certain radius, stun them for a 5 second duration.*/
     @Override
@@ -32,8 +32,8 @@ public class Megaphone extends Item {
 
         state = 2;
 
-        x = player.getX();
-        y = player.getY();
+        x = player.getCentreY();
+        y = player.getCentreX();
 
         invSlot.clearItem();
 
@@ -48,9 +48,7 @@ public class Megaphone extends Item {
     Megaphone persistent effect is drawing the radius of effect, and a visual circle representing a sound wave.
     Draws a gradually increasing white circle, and a static red circle.
      */
-    public void doPersistent(Player player, Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch batch,
-            float delta) {
-        
+    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch batch, float delta) {
         if (state == 2) {
             shapeRenderer.setColor(1, 1, 1, 1);
 
@@ -66,16 +64,16 @@ public class Megaphone extends Item {
             }
         }
     }
-    
-    
-    @Override 
+
+
+    @Override
     public void drawItem(SpriteBatch spriteBatch) {
 
         // If item is not dropped / placed, dont draw.
         if (state < 1) {
             return;
         }
-        
+
         spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
 
     }

@@ -6,7 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class InventorySlot {
-    
+
+    private float WIDTH = 150f;
     private Item myItem;
     private int index;
 
@@ -28,29 +29,27 @@ public class InventorySlot {
     }
 
     public void draw(SpriteBatch spriteBatch, ShapeRenderer shapeRenderer) {
-        
-        float width = Gdx.graphics.getWidth() / 13;
 
         float x = 0;
 
         if (index == 1) {
-            x = width * 4;
+            x = WIDTH * 0;
         }
         else if (index == 2) {
-            x = width * 6;
+            x = WIDTH * 2;
         }
         else if (index == 3) {
-            x = width * 8;
+            x = WIDTH * 4;
         }
 
 
         shapeRenderer.setColor(0, 0, 0, 1);
-        shapeRenderer.rect(x, 0, width, width);
+        shapeRenderer.rect(x, 0, WIDTH, WIDTH);
 
         if (myItem != null) {
-            spriteBatch.draw(myItem.getTexture(), x, 0, width, width);
+            spriteBatch.draw(myItem.getTexture(), x, 0, WIDTH, WIDTH);
         }
-        
+
 
 
 

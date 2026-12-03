@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 
 public class Seeds extends Item {
-    
+
     private BitmapFont font = new BitmapFont();
 
     private float health = 10;
@@ -24,7 +24,7 @@ public class Seeds extends Item {
 
         texture = new Texture("seeds.png");
     }
-    
+
 
     @Override
     public void useItem(Player player, Array<Goose> geese) {
@@ -34,15 +34,15 @@ public class Seeds extends Item {
         state = 2;
         texture = new Texture("openseeds.png");
 
-        x = player.getX();
-        y = player.getY();
+        x = player.getCentreY();
+        y = player.getCentreX();
 
         invSlot.clearItem();
     }
-    
+
 
     @Override
-    public void doPersistent(Player player, Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch batch, float delta) {
+    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch batch, float delta) {
 
         if (state == 2) {
 
@@ -63,15 +63,15 @@ public class Seeds extends Item {
         }
 
     }
-    
-    @Override 
+
+    @Override
     public void drawItem(SpriteBatch spriteBatch) {
 
         // If item is not dropped / placed, dont draw.
         if (state < 1) {
             return;
         }
-        
+
         spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
 
         if (state == 2) {

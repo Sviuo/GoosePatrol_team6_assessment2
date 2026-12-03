@@ -21,7 +21,7 @@ States:
 */
 
 public abstract class Item {
-    
+
     protected float x;
     protected float y;
 
@@ -53,7 +53,7 @@ public abstract class Item {
     }
 
 
-    public void doPersistent(Player player, Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch spriteBatch, float delta) {
+    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch spriteBatch, float delta) {
 
     }
 
@@ -69,7 +69,7 @@ public abstract class Item {
         if (state < 1) {
             return;
         }
-        
+
         System.out.println("Drawing sprite!");
         spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
 
@@ -77,8 +77,8 @@ public abstract class Item {
 
     public double calculateDistanceFromPlayer(Player player) {
 
-        float x_distance = player.getX() - x;
-        float y_distance = player.getY() - y;
+        float x_distance = player.getCentreY() - x;
+        float y_distance = player.getCentreX() - y;
 
         double distance = Math.sqrt(x_distance * x_distance + y_distance * y_distance);
 
@@ -86,8 +86,8 @@ public abstract class Item {
     }
     public double calculateDistanceFromGoose(Goose goose) {
 
-        float x_distance = goose.getX() - x;
-        float y_distance = goose.getY() - y;
+        float x_distance = goose.getCentreY() - x;
+        float y_distance = goose.getCentreX() - y;
 
         double distance = Math.sqrt(x_distance * x_distance + y_distance * y_distance);
 
