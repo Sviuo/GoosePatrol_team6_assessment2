@@ -32,10 +32,10 @@ public abstract class Entity {
     }
 
     public boolean overlaps(Object other) {
-        if (other instanceof Entity) {
+        if (other instanceof Entity && other != this) {
             return ((Entity) other).hitbox.overlaps(this.hitbox);
         }
-        else if (other instanceof WorldObject){
+        if (other instanceof WorldObject){
             return ((WorldObject) other).hitbox.overlaps(this.hitbox);
         }
         else {
