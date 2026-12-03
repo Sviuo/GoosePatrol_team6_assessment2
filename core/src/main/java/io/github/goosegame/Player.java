@@ -3,8 +3,6 @@ package io.github.goosegame;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 
 public class Player extends Entity {
@@ -29,7 +27,7 @@ public class Player extends Entity {
 
     private void tryPickupItem(Array<Item> items, Array<InventorySlot> invSlots) {
         for (Item item : items) {
-                if (item.calculateDistanceFromPlayer(this) < 60 && item.state == 1) {
+                if (item.distFromPlayer(this) < 60 && item.state == 1) {
 
                     for (InventorySlot invSlot : invSlots) {
                         if (invSlot.getItem() == null) {
@@ -42,13 +40,7 @@ public class Player extends Entity {
                 }
             }
     }
-    /*
-    Updates the player character.
 
-    Input:
-    float - the time passed since last frame
-    Array<WorldObject> - an array of all world objects that the player can collide with.
-     */
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Array<Item> items, Array<InventorySlot> invSlots) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             tryPickupItem(items, invSlots);

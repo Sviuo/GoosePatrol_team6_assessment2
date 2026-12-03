@@ -18,7 +18,6 @@ public class Goose extends Entity {
     }
 
     public double distanceFromPlayer(Player player) {
-
         float dist_x = player.getCentreX() - getCentreX();
         float dist_y = player.getCentreY() - getCentreY();
 
@@ -28,7 +27,6 @@ public class Goose extends Entity {
 
     public void scare(float duration) {
         scareDuration = duration;
-
     }
 
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Player player) {
@@ -61,9 +59,11 @@ public class Goose extends Entity {
         velocity.nor();
 
         if (distance > 0 && distance < 400 && scareDuration < 0) {
-            // change goose behavior to be scared
+            // goose currently stop in place
+            // add code to change behavior to send geese away
         }
 
+        // moves goose hitbox based on velocity
         hitbox.x += velocity.x * speed * delta;
         hitbox.y += velocity.y * speed * delta;
     }

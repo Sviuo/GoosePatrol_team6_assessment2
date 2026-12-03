@@ -44,13 +44,13 @@ public class Seeds extends Item {
 
         if (state == 2) {
 
-            health = health - delta;
+            health -=  delta;
 
             shapeRenderer.setColor(1, 0, 0, 1);
             shapeRenderer.circle(x, y, radius, 32);
 
             for (Goose goose : geese) {
-                if (calculateDistanceFromGoose(goose) < radius) {
+                if (distFromGoose(goose) < radius) {
                     goose.targetedItem = this;
                 }
             }
@@ -64,8 +64,7 @@ public class Seeds extends Item {
 
     @Override
     public void drawItem(SpriteBatch spriteBatch) {
-
-        // If item is not dropped / placed, dont draw.
+        // If item is not dropped / placed, don't draw.
         if (state < 1) {
             return;
         }

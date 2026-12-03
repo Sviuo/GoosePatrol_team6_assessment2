@@ -63,16 +63,4 @@ public class Megaphone extends Item {
         }
     }
 
-
-    @Override
-    public void drawItem(SpriteBatch spriteBatch) {
-
-        // If item is not dropped / placed, dont draw.
-        if (state < 1) {
-            return;
-        }
-
-        spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
-
-    }
 }

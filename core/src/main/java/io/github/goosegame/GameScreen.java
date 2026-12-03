@@ -26,21 +26,19 @@ import com.badlogic.gdx.utils.Array;
 
 // Screen requires show, render, resize, pause, resume, hide, dispose
 public class GameScreen extends ScreenAdapter {
-
+    // Render objects
     private SpriteBatch batch;
     private BitmapFont font;
     private ShapeRenderer shapeRenderer;
+    private FitViewport viewport;
 
+    // Assets
     private final Texture playerTexture = new Texture("player.png");
     private final Texture gooseTexture = new Texture("goose.png");
     private final Texture rockTexture = new Texture("rock.png");
     private final Texture treeTexture = new Texture("tree.png");
     private final Texture megaphoneTexture = new Texture("megaphone.png");
     private final Texture seedTexture = new Texture("seeds.png");
-
-    private FitViewport viewport;
-
-    private float gameTimer;
 
     // Camera type to follow the player instead of staying still. Meets requirement.
     private OrthographicCamera camera;
@@ -51,26 +49,26 @@ public class GameScreen extends ScreenAdapter {
     private Array<Item> items = new Array<>();
     private Array<InventorySlot> invSlots = new Array<>();
     private Array<Goose> geese = new Array<>();
-
     private Player player;
-
-    private boolean paused;
-
     private Main game;
+
+    // time keeping
+    private float gameTimer;
+    private boolean paused;
 
     public GameScreen(Main game) {
         this.game = game;
     }
 
-    /* Called when the game first opens.
-    Loads required tools from gdx, and creates player and world objects.
-    Also readies camera to a predefined 1280x720. */
+    /* 1280x720.
+    * this is called every time the window is set.*/
     @Override
     public void show() {
         batch = new SpriteBatch();
         font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
 
+        // Adds goose to geese and instantiates player
         player = new Player(playerTexture, 0, 0, 30, 0.1f);
         geese.add(new Goose(gooseTexture, 200, 300, 30, 1f));
         geese.add(new Goose(gooseTexture, 300, 300, 30, 1f));
@@ -83,12 +81,12 @@ public class GameScreen extends ScreenAdapter {
         worldObjects.add(new Tree(treeTexture, 450, 350, 80));
         worldObjects.add(new Rock(rockTexture, -200, 300, 40));
 
-
         // Create inventory slots
         invSlots.add(new InventorySlot(1));
         invSlots.add(new InventorySlot(2));
         invSlots.add(new InventorySlot(3));
-
+        invSlots.add(new InventorySlot(4));
+        invSlots.add(new InventorySlot(5));
 
         // Readies camera
         camera = new OrthographicCamera();
@@ -100,9 +98,6 @@ public class GameScreen extends ScreenAdapter {
         uiCamera.setToOrtho(false, Gdx.graphics.getWidth(),
                 Gdx.graphics.getHeight());
 
-        gameTimer = 300f;
-        paused = false;
-
         // Give startup seed to player's inventory slot
         Seeds seeds = new Seeds(seedTexture, 0, 0);
         Megaphone megaphone = new Megaphone(megaphoneTexture, 0, 0);
@@ -110,17 +105,21 @@ public class GameScreen extends ScreenAdapter {
         items.add(seeds);
         items.add(megaphone);
 
+        // Setting state to 0 - intial items
         invSlots.get(0).setItem(seeds);
         seeds.setState(0);
         seeds.setInventorySlot(invSlots.get(0));
-
         invSlots.get(1).setItem(megaphone);
         megaphone.setState(0);
         megaphone.setInventorySlot(invSlots.get(1));
+
+        // Setting/Resetting pause state and timer
+        gameTimer = 300f;
+        paused = false;
     }
 
+    /* Updates entities and other things reliant on delta */
     public boolean update(float delta) {
-        // Update player and camera position.
         gameTimer -= delta;
         player.update(delta, worldObjects, geese, items, invSlots);
 
@@ -136,138 +135,125 @@ public class GameScreen extends ScreenAdapter {
         }
         return true;
     }
-        /* Called once a frame.
-        Clears the screen, updates player position and draws all world objects.
-        */
-        @Override
-        public void render(float delta){
-            // reset screen
-            Gdx.gl.glClearColor(39 / 255f, 110 / 255f, 58 / 255f, 1);
-            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-            // checks if escape was pressed and inverts pause state
-            if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-                paused = !paused;
-            }
+    /* Called once a frame.*/
+    @Override
+    public void render(float delta){
+        // reset screen
+        Gdx.gl.glClearColor(39 / 255f, 110 / 255f, 58 / 255f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-            // update all objects when not paused
-            if (!paused) {
-                if(!update(delta)) {
-                    return;
-                }
-            }
+        // checks if escape was pressed and inverts pause state
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            paused = !paused;
+        }
 
-            camera.position.set(player.getCentreX(), player.getCentreY(), 0);
-            camera.update();
-
-            // Win
-            if (gameTimer <= 0) {
-                game.setScreen(new WinScreen(game, "Survived 5 minutes!"));
-                dispose();
+        // update all objects when not paused
+        if (!paused) {
+            if(!update(delta)) {
                 return;
             }
-
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            Gdx.gl.glLineWidth(3);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            batch.setProjectionMatrix(camera.combined);
-            batch.begin();
-
-
-            // Iterate through each world object and draw it.
-            for (Goose goose : geese) {
-                goose.targetedItem = null;
-            }
-
-            // Iterates through and draws any placed items
-            for (Item item : items) {
-
-                item.drawPlaced(geese, shapeRenderer, batch, delta);
-
-            }
-
-            // Closes the batch
-            shapeRenderer.end();
-            batch.end();
-
-            Gdx.gl.glLineWidth(1);
-
-            // Draws some text in a batch
-            batch.setProjectionMatrix(camera.combined);
-            batch.begin();
-
-            font.getData().setScale(1f);
-            font.draw(batch, "Goose Game", 50, 300);
-            font.draw(batch, "Use arrow keys to move", 50, 260);
-            font.draw(batch, "Use number keys to use items", 50, 220);
-            font.draw(batch, "Avoid the geese!", 50, 180);
-
-            batch.end();
-
-
-            // Using shape renderer to draw world objects
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-
-
-            shapeRenderer.end();
-
-
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            batch.begin();
-
-            // Iterate through each world object and draw it.
-            for (WorldObject obj : worldObjects) {
-                obj.draw(batch);
-            }
-
-            for (Item item : items) {
-                item.drawItem(batch);
-            }
-
-            player.draw(batch);
-
-            for (Goose goose : geese) {
-                goose.draw(batch);
-            }
-
-
-            // Closes the batch
-            shapeRenderer.end();
-            batch.end();
-
-            // Draw UI
-            batch.setProjectionMatrix(uiCamera.combined);
-            shapeRenderer.setProjectionMatrix(uiCamera.combined);
-
-            batch.begin();
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-
-            for (InventorySlot invSlot : invSlots) {
-                invSlot.draw(batch, shapeRenderer);
-            }
-
-            font.getData().setScale(2f);
-
-            float text_x = Gdx.graphics.getWidth() * 0.01f;
-
-            float text_y = Gdx.graphics.getHeight() * 0.99f - font.getLineHeight();
-
-            font.draw(batch, "Time Remaining: " + (int) gameTimer, text_x, text_y);
-            font.draw(batch, "Items Used: " + player.getItemUsedCount(), text_x, text_y - font.getLineHeight() - 10);
-
-            if (paused) {
-                font.getData().setScale(3);
-                font.draw(batch, "PAUSED", 500, 400);
-
-                font.getData().setScale(1.5f);
-                font.draw(batch, "Press ESC to resume", 480, 340);
-            }
-
-            batch.end();
-            shapeRenderer.end();
-
         }
+
+        // readies camera on the player
+        camera.position.set(player.getCentreX(), player.getCentreY(), 0);
+        camera.update();
+
+        // win
+        if (gameTimer <= 0) {
+            game.setScreen(new WinScreen(game, "Survived 5 minutes!"));
+            dispose();
+            return;
+        }
+
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        Gdx.gl.glLineWidth(3);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+
+
+        // Iterate through each world object and draw it.
+        for (Goose goose : geese) {
+            goose.targetedItem = null;
+        }
+
+        // Iterates through and draws any placed items
+        for (Item item : items) {
+            item.drawPlaced(geese, shapeRenderer, batch, delta);
+        }
+
+        shapeRenderer.end();
+        batch.end();
+
+        Gdx.gl.glLineWidth(1);
+
+        // Draws some text in a batch
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+
+        font.getData().setScale(1f);
+        font.draw(batch, "Goose Game", 50, 300);
+        font.draw(batch, "Use arrow keys to move", 50, 260);
+        font.draw(batch, "Use number keys to use items", 50, 220);
+        font.draw(batch, "Avoid the geese!", 50, 180);
+
+        batch.end();
+
+
+        // Using shape renderer to draw world objects
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        batch.begin();
+
+        // Iterate through each world object and draw it.
+        for (WorldObject obj : worldObjects) {
+            obj.draw(batch);
+        }
+        // Iterates through and draws all item objects in items.
+        for (Item item : items) {
+            item.drawItem(batch);
+        }
+        player.draw(batch);
+        // Iterates through and draws all goose objects in geese.
+        for (Goose goose : geese) {
+            goose.draw(batch);
+        }
+
+        // Closes the batch
+        shapeRenderer.end();
+        batch.end();
+
+
+        // --- Draw UI --- //
+        batch.setProjectionMatrix(uiCamera.combined);
+        shapeRenderer.setProjectionMatrix(uiCamera.combined);
+
+        batch.begin();
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+
+        for (InventorySlot invSlot : invSlots) {
+            invSlot.draw(batch, shapeRenderer);
+        }
+
+        font.getData().setScale(2f);
+
+        float text_x = Gdx.graphics.getWidth() * 0.01f;
+        float text_y = Gdx.graphics.getHeight() * 0.99f - font.getLineHeight();
+
+        font.draw(batch, "Time Remaining: " + (int) gameTimer, text_x, text_y);
+        font.draw(batch, "Items Used: " + player.getItemUsedCount(), text_x, text_y - font.getLineHeight() - 10);
+
+        if (paused) {
+            font.getData().setScale(3);
+            font.draw(batch, "PAUSED", 500, 400);
+
+            font.getData().setScale(1.5f);
+            font.draw(batch, "Press ESC to resume", 480, 340);
+        }
+        batch.end();
+        shapeRenderer.end();
+    }
 
     @Override
     public void resize(int width, int height) {

@@ -21,43 +21,18 @@ States:
 */
 
 public abstract class Item {
-
-    protected float x;
-    protected float y;
-
-    protected InventorySlot invSlot;
-
-    protected float size = 50;
-
-    protected Texture texture;
-
-    protected int state = 1;
+    // --- attributes --- //
+    protected float x;                // x pos
+    protected float y;                // y pos
+    protected InventorySlot invSlot;  // slot connected to item
+    protected float size = 50;        // size of texture
+    protected Texture texture;        // texture of item
+    protected int state = 1;          // state of item
 
     public Item(Texture texture, int n_x, int n_y) {
         x = n_x;
         y = n_y;
         this.texture = texture;
-    }
-
-    public Texture getTexture() {
-        return texture;
-    }
-
-    public void setState(int n_state) {
-        state = n_state;
-    }
-
-    public int getState() {
-        return state;
-    }
-
-
-    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch spriteBatch, float delta) {
-
-    }
-
-    public void setInventorySlot(InventorySlot n_invSlot) {
-        invSlot = n_invSlot;
     }
 
     public void drawItem(SpriteBatch spriteBatch) {
@@ -66,40 +41,43 @@ public abstract class Item {
         if (state < 1) {
             return;
         }
-
         System.out.println("Drawing sprite!");
         spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
-
     }
 
-    public double calculateDistanceFromPlayer(Player player) {
-
+    public double distFromPlayer(Player player) {
         float x_distance = player.getCentreX() - x;
         float y_distance = player.getCentreY() - y;
 
-        double distance = Math.sqrt(x_distance*x_distance + y_distance*y_distance);
-
-        return distance;
+        return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
     }
-    public double calculateDistanceFromGoose(Goose goose) {
 
+    public double distFromGoose(Goose goose) {
         float x_distance = goose.getCentreX() - x;
         float y_distance = goose.getCentreY() - y;
 
-        double distance = Math.sqrt(x_distance*x_distance + y_distance*y_distance);
-
-        return distance;
+        return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
     }
 
-    public void useItem(Player player, Array<Goose> geese) {
-    };
+    // --- abstract methods --- //
+    public abstract void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch spriteBatch, float delta);
+    public abstract void useItem(Player player, Array<Goose> geese);
 
+    // --- getters and setters --- //
     public float getX() {
         return x;
     }
-
     public float getY() {
         return y;
     }
-
+    public int getState() {return state;}
+    public Texture getTexture() {
+        return texture;
+    }
+    public void setState(int n_state) {
+        state = n_state;
+    }
+    public void setInventorySlot(InventorySlot n_invSlot) {
+        invSlot = n_invSlot;
+    }
 }
