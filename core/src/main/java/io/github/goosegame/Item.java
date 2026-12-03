@@ -57,8 +57,6 @@ public abstract class Item {
 
     }
 
-
-
     public void setInventorySlot(InventorySlot n_invSlot) {
         invSlot = n_invSlot;
     }

@@ -117,8 +117,9 @@ public class GameScreen extends ScreenAdapter {
         megaphone.setInventorySlot(invSlots.get(1));
     }
 
-    public void update(float delta) {
+    public boolean update(float delta) {
         // Update player and camera position.
+        gameTimer -= delta;
         player.update(delta, worldObjects, geese, items, invSlots);
 
         for (Goose goose : geese) {
@@ -128,25 +129,31 @@ public class GameScreen extends ScreenAdapter {
             if (goose.overlaps(player)) {
                 game.setScreen(new GameOverScreen(game, "You were caught by a goose!"));
                 dispose();
-                return;
+                return false;
             }
         }
+        return true;
     }
         /* Called once a frame.
         Clears the screen, updates player position and draws all world objects.
         */
         @Override
         public void render(float delta){
-            // Reset screen
+            // reset screen
             Gdx.gl.glClearColor(39 / 255f, 110 / 255f, 58 / 255f, 1);
             Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
+            // checks if escape was pressed and inverts pause state
             if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 paused = !paused;
             }
 
-            // Progress game timer
-            if (!paused) update(delta);
+            // update all objects when not paused
+            if (!paused) {
+                if(!update(delta)) {
+                    return;
+                }
+            }
 
             camera.position.set(player.getCentreX(), player.getCentreY(), 0);
             camera.update();
@@ -159,10 +166,8 @@ public class GameScreen extends ScreenAdapter {
             }
 
             shapeRenderer.setProjectionMatrix(camera.combined);
-
             Gdx.gl.glLineWidth(3);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-
             batch.setProjectionMatrix(camera.combined);
             batch.begin();
 
@@ -275,5 +280,9 @@ public class GameScreen extends ScreenAdapter {
         batch.dispose();
         font.dispose();
         shapeRenderer.dispose();
+        gooseTexture.dispose();
+        playerTexture.dispose();
+        rockTexture.dispose();
+        treeTexture.dispose();
     }
 }

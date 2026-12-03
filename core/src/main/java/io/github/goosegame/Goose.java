@@ -19,8 +19,8 @@ public class Goose extends Entity {
 
     public double distanceFromPlayer(Player player) {
 
-        float dist_x = player.getCentreY() - getCentreX();
-        float dist_y = player.getCentreX() - getCentreY();
+        float dist_x = player.getCentreX() - getCentreX();
+        float dist_y = player.getCentreY() - getCentreY();
 
         return Math.sqrt((dist_x * dist_x) + (dist_y * dist_y));
 
