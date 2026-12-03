@@ -16,10 +16,8 @@ public class Megaphone extends Item {
     private float radius = 200;
     private float displayRadius = 0;
 
-    public Megaphone(int n_x, int n_y) {
-        super(n_x, n_y);
-
-        texture = new Texture("megaphone.png");
+    public Megaphone(Texture texture, int n_x, int n_y) {
+        super(texture, n_x, n_y);
     }
 
     /*
@@ -32,8 +30,8 @@ public class Megaphone extends Item {
 
         state = 2;
 
-        x = player.getCentreY();
-        y = player.getCentreX();
+        x = player.getCentreX();
+        y = player.getCentreY();
 
         invSlot.clearItem();
 

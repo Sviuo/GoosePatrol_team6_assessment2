@@ -31,13 +31,12 @@ public abstract class Item {
 
     protected Texture texture;
 
-
-
     protected int state = 1;
 
-    public Item(int n_x, int n_y) {
+    public Item(Texture texture, int n_x, int n_y) {
         x = n_x;
         y = n_y;
+        this.texture = texture;
     }
 
     public Texture getTexture() {
@@ -63,7 +62,7 @@ public abstract class Item {
 
     public void drawItem(SpriteBatch spriteBatch) {
 
-        // If item is not dropped / placed, dont draw.
+        // If item is not dropped / placed, don't draw.
         if (state < 1) {
             return;
         }
@@ -75,19 +74,19 @@ public abstract class Item {
 
     public double calculateDistanceFromPlayer(Player player) {
 
-        float x_distance = player.getCentreY() - x;
-        float y_distance = player.getCentreX() - y;
+        float x_distance = player.getCentreX() - x;
+        float y_distance = player.getCentreY() - y;
 
-        double distance = Math.sqrt(x_distance * x_distance + y_distance * y_distance);
+        double distance = Math.sqrt(x_distance*x_distance + y_distance*y_distance);
 
         return distance;
     }
     public double calculateDistanceFromGoose(Goose goose) {
 
-        float x_distance = goose.getCentreY() - x;
-        float y_distance = goose.getCentreX() - y;
+        float x_distance = goose.getCentreX() - x;
+        float y_distance = goose.getCentreY() - y;
 
-        double distance = Math.sqrt(x_distance * x_distance + y_distance * y_distance);
+        double distance = Math.sqrt(x_distance*x_distance + y_distance*y_distance);
 
         return distance;
     }

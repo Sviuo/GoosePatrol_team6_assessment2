@@ -19,10 +19,8 @@ public class Seeds extends Item {
     private float health = 10;
     private float radius = 200;
 
-    public Seeds(int n_x, int n_y) {
-        super(n_x, n_y);
-
-        texture = new Texture("seeds.png");
+    public Seeds(Texture texture, int n_x, int n_y) {
+        super(texture, n_x, n_y);
     }
 
 
@@ -34,8 +32,8 @@ public class Seeds extends Item {
         state = 2;
         texture = new Texture("openseeds.png");
 
-        x = player.getCentreY();
-        y = player.getCentreX();
+        x = player.getCentreX();
+        y = player.getCentreY();
 
         invSlot.clearItem();
     }

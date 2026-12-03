@@ -35,6 +35,8 @@ public class GameScreen extends ScreenAdapter {
     private final Texture gooseTexture = new Texture("goose.png");
     private final Texture rockTexture = new Texture("rock.png");
     private final Texture treeTexture = new Texture("tree.png");
+    private final Texture megaphoneTexture = new Texture("megaphone.png");
+    private final Texture seedTexture = new Texture("seeds.png");
 
     private FitViewport viewport;
 
@@ -102,8 +104,8 @@ public class GameScreen extends ScreenAdapter {
         paused = false;
 
         // Give startup seed to player's inventory slot
-        Seeds seeds = new Seeds(0, 0);
-        Megaphone megaphone = new Megaphone(0, 0);
+        Seeds seeds = new Seeds(seedTexture, 0, 0);
+        Megaphone megaphone = new Megaphone(megaphoneTexture, 0, 0);
 
         items.add(seeds);
         items.add(megaphone);
@@ -284,5 +286,7 @@ public class GameScreen extends ScreenAdapter {
         playerTexture.dispose();
         rockTexture.dispose();
         treeTexture.dispose();
+        seedTexture.dispose();
+        megaphoneTexture.dispose();
     }
 }
