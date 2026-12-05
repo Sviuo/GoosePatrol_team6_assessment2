@@ -7,22 +7,19 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public abstract class WorldObject {
 
-    private float x;
-    private float y;
-    private float hitbox_rad = 50;
+    private float hitbox_rad;
     private boolean isCollidable;
     private float SCALE;
 
     private Texture texture;
-    protected Circle hitbox;
+    public Circle hitbox;
 
 
-    public WorldObject(Texture texture, float n_x, float n_y, float scale, boolean n_isCollidable) {
-        x = n_x;
-        y = n_y;
+    public WorldObject(Texture texture, float n_x, float n_y, float radius, float scale, boolean n_isCollidable) {
+        hitbox_rad = radius;
         SCALE = scale;
         hitbox_rad *= SCALE;
-        hitbox = new Circle(x + hitbox_rad, y + hitbox_rad, hitbox_rad);
+        hitbox = new Circle(n_x, n_y, hitbox_rad);
         this.texture = texture;
 
         isCollidable = n_isCollidable;
@@ -40,10 +37,10 @@ public abstract class WorldObject {
     }
 
     public void draw(SpriteBatch spriteBatch) {
-        spriteBatch.draw(texture, getCentreX(), getCentreY(), texture.getWidth()*SCALE, texture.getHeight()*SCALE);
+        spriteBatch.draw(texture, getX(), getY(), getWidth(), getHeight());
     }
     public void drawHitbox(ShapeRenderer shapeRenderer) {
-        shapeRenderer.circle(getX(), getY(), hitbox_rad*SCALE);
+        shapeRenderer.circle(getCentreX(), getCentreY(), hitbox_rad, 12);
     }
 
 
@@ -53,15 +50,21 @@ public abstract class WorldObject {
     }
 
     public float getX() {
-        return x;
+        return hitbox.x - getWidth()/2f;
     }
     public float getY() {
-        return y;
+        return hitbox.y - getHeight()/2f;
     }
     public float getCentreX(){
         return hitbox.x;
     }
     public float getCentreY() {
         return hitbox.y;
+    }
+    public float getWidth() {
+        return texture.getWidth() * SCALE;
+    }
+    public float getHeight() {
+        return texture.getHeight() * SCALE;
     }
 }

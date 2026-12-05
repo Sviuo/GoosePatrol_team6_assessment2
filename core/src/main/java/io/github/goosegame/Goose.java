@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.Texture;
+import io.github.goosegame.Util.ObjectOperations;
 
 public class Goose extends Entity {
     float GOOSE_DETECTION_RANGE = 400f;
@@ -11,9 +12,10 @@ public class Goose extends Entity {
     public Item targetedItem;
 
     private float scareDuration = 0f;
+    private static float hitbox_radius = 10f;
 
-    public Goose(Texture texture, float startX, float startY, float radius, float scale) {
-        super(texture, startX, startY, radius, scale);
+    public Goose(Texture texture, float startX, float startY, float scale) {
+        super(texture, startX, startY, hitbox_radius, scale);
         this.speed = 70;
     }
 
@@ -62,6 +64,16 @@ public class Goose extends Entity {
             // moves goose hitbox based on velocity
             hitbox.x += velocity.x * speed * delta;
             hitbox.y += velocity.y * speed * delta;
+        }
+
+        for (int i = 0; i < geese.size; ++i) {
+            if (geese.get(i).hitbox.overlaps(this.hitbox) && this != geese.get(i)) {
+                ObjectOperations.separate(geese.get(i), this);
+            }
+        }
+
+        for (int i = 0; i < worldObjects.size; ++i) {
+            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i));
         }
     }
 }

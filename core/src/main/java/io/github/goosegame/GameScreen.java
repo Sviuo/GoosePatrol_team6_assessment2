@@ -7,6 +7,7 @@ import io.github.goosegame.WorldObjects.Tree;
 
 import io.github.goosegame.Items.Seeds;
 import io.github.goosegame.Items.Megaphone;
+import io.github.goosegame.Util.*;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
 
@@ -58,7 +59,12 @@ public class GameScreen extends ScreenAdapter {
 
     // time keeping
     private float gameTimer;
+
+    // status flags
     private boolean paused;
+    private boolean debugg = true;
+
+
 
     public GameScreen(Main game) {
         this.game = game;
@@ -73,17 +79,17 @@ public class GameScreen extends ScreenAdapter {
         shapeRenderer = new ShapeRenderer();
 
         // Adds goose to geese and instantiates player
-        player = new Player(playerTexture, 0, 0, 30, 0.08f);
-        geese.add(new Goose(gooseTexture, 200, 300, 30, 1f));
-        geese.add(new Goose(gooseTexture, 300, 300, 30, 1f));
-        geese.add(new Goose(gooseTexture, 400, 250, 30, 1f));
-        geese.add(new Goose(gooseTexture, 600, 300, 30, 1f));
+        player = new Player(playerTexture, 0, 0, 0.08f);
+        geese.add(new Goose(gooseTexture, 200, 300, 1.5f));
+        geese.add(new Goose(gooseTexture, 300, 300, 1.5f));
+        geese.add(new Goose(gooseTexture, 400, 250, 1.5f));
+        geese.add(new Goose(gooseTexture, 600, 300, 1.5f));
 
         // Creates world objects
-        worldObjects.add(new Tree(treeTexture, 300, 400, 3f));
+        worldObjects.add(new Tree(treeTexture, 290, 150, 3f));
         worldObjects.add(new Tree(treeTexture, 50, -100, 2f));
-        worldObjects.add(new Tree(treeTexture, 450, -300, 2.5f));
-        worldObjects.add(new Rock(rockTexture, -200, 300, 3f));
+        worldObjects.add(new Tree(treeTexture, 190, -220, 2.5f));
+        worldObjects.add(new Rock(rockTexture, -200, 270, 3f));
 
         // Create inventory slots
         invSlots.add(new InventorySlot(1));
@@ -217,12 +223,8 @@ public class GameScreen extends ScreenAdapter {
 
         batch.end();
 
-
-        // Using shape renderer to draw world objects
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        // drawing world objects + entities
         batch.begin();
-
         // Iterate through each world object and draw it.
         for (WorldObject obj : worldObjects) {
             obj.draw(batch);
@@ -236,10 +238,18 @@ public class GameScreen extends ScreenAdapter {
         for (Goose goose : geese) {
             goose.draw(batch);
         }
-
         // Closes the batch
-        shapeRenderer.end();
         batch.end();
+
+        // drawing hitboxes -- debugging
+        if (debugg) {
+            shapeRenderer.setProjectionMatrix(camera.combined);
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            for (WorldObject obj : worldObjects) obj.drawHitbox(shapeRenderer);
+            for (Goose goose : geese) goose.drawHitbox(shapeRenderer);
+            player.drawHitbox(shapeRenderer);
+            shapeRenderer.end();
+        }
 
 
         // --- Draw UI --- //

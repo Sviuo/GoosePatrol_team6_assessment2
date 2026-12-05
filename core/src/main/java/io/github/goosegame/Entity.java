@@ -8,18 +8,18 @@ import com.badlogic.gdx.math.*;
 public abstract class Entity {
 
     public Vector2 velocity = new Vector2(0, 0);
-    protected Circle hitbox;
+    public Circle hitbox;
     protected float hitbox_radius;
     protected int speed = 120;
     protected Texture texture;
     protected float scale;
 
     public Entity(Texture texture, float startX, float startY, float radius, float scale) {
-        hitbox = new Circle(startX, startY, radius);
-        this.hitbox.setPosition(startX, startY);
         this.texture = texture;
         this.scale = scale;
-        hitbox_radius = radius;
+        hitbox_radius = radius * scale;
+        hitbox = new Circle(startX, startY, hitbox_radius);
+        this.hitbox.setPosition(startX, startY);
     }
 
     public void draw(SpriteBatch batch) {

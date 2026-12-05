@@ -4,15 +4,16 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.Util.ObjectOperations;
 
 public class Player extends Entity {
 
 
     private int itemsUsed;
+    private static float hitbox_radius = 280f;
 
-
-    public Player(Texture texture, float startX, float startY, float radius, float scale) {
-        super(texture, startX, startY, radius, scale);
+    public Player(Texture texture, float startX, float startY, float scale) {
+        super(texture, startX, startY, hitbox_radius, scale);
         this.speed = 120;
     }
 
@@ -89,5 +90,9 @@ public class Player extends Entity {
         velocity.nor();
         hitbox.x += velocity.x * speed * delta;
         hitbox.y += velocity.y * speed * delta;
+
+        for (int i = 0; i < worldObjects.size; ++i) {
+            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i));
+        }
     }
 }

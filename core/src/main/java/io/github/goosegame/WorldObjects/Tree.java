@@ -9,9 +9,11 @@ import com.badlogic.gdx.math.Circle;
 import io.github.goosegame.WorldObject;
 
 public class Tree extends WorldObject {
+
     private int size;
+    private static float hitbox_radius = 15f;
 
     public Tree(Texture texture, float n_x, float n_y, float scale) {
-        super(texture, n_x, n_y, scale, true);
+        super(texture, n_x, n_y, hitbox_radius, scale, true);
     }
 }
