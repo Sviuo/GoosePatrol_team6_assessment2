@@ -59,12 +59,9 @@ public class Goose extends Entity {
         velocity.nor();
 
         if (distance > 0 && distance < 400 && scareDuration < 0) {
-            // goose currently stop in place
-            // add code to change behavior to send geese away
+            // moves goose hitbox based on velocity
+            hitbox.x += velocity.x * speed * delta;
+            hitbox.y += velocity.y * speed * delta;
         }
-
-        // moves goose hitbox based on velocity
-        hitbox.x += velocity.x * speed * delta;
-        hitbox.y += velocity.y * speed * delta;
     }
 }

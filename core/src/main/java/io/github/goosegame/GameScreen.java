@@ -26,6 +26,10 @@ import com.badlogic.gdx.utils.Array;
 
 // Screen requires show, render, resize, pause, resume, hide, dispose
 public class GameScreen extends ScreenAdapter {
+    //Constants
+    protected static float WORLD_HEIGHT = 1080;
+    protected static float WORLD_WIDTH = 1920;
+
     // Render objects
     private SpriteBatch batch;
     private BitmapFont font;
@@ -69,17 +73,17 @@ public class GameScreen extends ScreenAdapter {
         shapeRenderer = new ShapeRenderer();
 
         // Adds goose to geese and instantiates player
-        player = new Player(playerTexture, 0, 0, 30, 0.1f);
+        player = new Player(playerTexture, 0, 0, 30, 0.08f);
         geese.add(new Goose(gooseTexture, 200, 300, 30, 1f));
         geese.add(new Goose(gooseTexture, 300, 300, 30, 1f));
         geese.add(new Goose(gooseTexture, 400, 250, 30, 1f));
         geese.add(new Goose(gooseTexture, 600, 300, 30, 1f));
 
         // Creates world objects
-        worldObjects.add(new Tree(treeTexture, 300, 200, 70));
-        worldObjects.add(new Tree(treeTexture, 50, 600, 55));
-        worldObjects.add(new Tree(treeTexture, 450, 350, 80));
-        worldObjects.add(new Rock(rockTexture, -200, 300, 40));
+        worldObjects.add(new Tree(treeTexture, 300, 400, 3f));
+        worldObjects.add(new Tree(treeTexture, 50, -100, 2f));
+        worldObjects.add(new Tree(treeTexture, 450, -300, 2.5f));
+        worldObjects.add(new Rock(rockTexture, -200, 300, 3f));
 
         // Create inventory slots
         invSlots.add(new InventorySlot(1));
@@ -156,7 +160,19 @@ public class GameScreen extends ScreenAdapter {
         }
 
         // readies camera on the player
-        camera.position.set(player.getCentreX(), player.getCentreY(), 0);
+        float clampedX = com.badlogic.gdx.math.MathUtils.clamp(
+            player.getCentreX(),
+            (-WORLD_WIDTH/2f)+viewport.getWorldWidth()/2f,
+            (WORLD_WIDTH/2f)-viewport.getWorldWidth()/2f);
+        float clampedY = com.badlogic.gdx.math.MathUtils.clamp(
+            player.getCentreY(),
+            (-WORLD_HEIGHT/2f)+viewport.getWorldHeight()/2f,
+            (WORLD_HEIGHT/2f)-viewport.getWorldHeight()/2f);
+
+
+        camera.position.set(clampedX, clampedY, 0.0f);
+        camera.update();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
         camera.update();
 
         // win

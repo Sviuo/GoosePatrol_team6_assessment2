@@ -12,8 +12,8 @@ public class Rock extends WorldObject {
 
     private int size;
 
-    public Rock(Texture texture, float n_x, float n_y, int n_size) {
-        super(texture, n_x, n_y, n_size, true);
+    public Rock(Texture texture, float n_x, float n_y, float scale) {
+        super(texture, n_x, n_y, scale, true);
     }
 
 }

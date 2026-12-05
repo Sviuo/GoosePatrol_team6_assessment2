@@ -71,19 +71,19 @@ public class Player extends Entity {
             invSlots.get(2).getItem().useItem(this, geese);
         }
 
-
+        // updates velocity based on arrow keys. Doesn't increase velocity when at world boundary.
         velocity.set(0,0);
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            velocity.x -= 1;
+            if (getCentreX()-getWidth()/2f > -GameScreen.WORLD_WIDTH/2f)velocity.x -= 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            velocity.x += 1;
+            if (getCentreX()+getWidth()/2f < GameScreen.WORLD_WIDTH/2f) velocity.x += 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            velocity.y += 1;
+            if (getCentreY()+getHeight()/2f < GameScreen.WORLD_HEIGHT/2f) velocity.y += 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            velocity.y -= 1;
+            if (getCentreY()-getHeight()/2f > -GameScreen.WORLD_HEIGHT/2f) velocity.y -= 1;
         }
 
         velocity.nor();

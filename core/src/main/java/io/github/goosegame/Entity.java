@@ -23,7 +23,7 @@ public abstract class Entity {
     }
 
     public void draw(SpriteBatch batch) {
-        batch.draw(texture, getX(), getY(), texture.getWidth()*scale, texture.getHeight()*scale);
+        batch.draw(texture, getX(), getY(), getWidth(), getHeight());
     }
 
     public void drawHitbox(ShapeRenderer shapeRenderer) {
@@ -57,5 +57,11 @@ public abstract class Entity {
     }
     public float getHitbox_radius() {
         return hitbox_radius;
+    }
+    public float getWidth(){
+        return texture.getWidth()*scale;
+    }
+    public float getHeight() {
+        return texture.getHeight()*scale;
     }
 }
