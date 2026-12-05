@@ -11,7 +11,7 @@ import io.github.goosegame.WorldObject;
 public class Tree extends WorldObject {
     private int size;
 
-    public Tree(Texture texture, float n_x, float n_y, int radius) {
-        super(texture, n_x, n_y, radius, true);
+    public Tree(Texture texture, float n_x, float n_y, float scale) {
+        super(texture, n_x, n_y, scale, true);
     }
 }

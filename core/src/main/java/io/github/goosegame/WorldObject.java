@@ -9,18 +9,20 @@ public abstract class WorldObject {
 
     private float x;
     private float y;
-    private float hitbox_rad;
+    private float hitbox_rad = 50;
     private boolean isCollidable;
+    private float SCALE;
 
     private Texture texture;
     protected Circle hitbox;
 
 
-    public WorldObject(Texture texture, float n_x, float n_y, float hitbox_rad, boolean n_isCollidable) {
+    public WorldObject(Texture texture, float n_x, float n_y, float scale, boolean n_isCollidable) {
         x = n_x;
         y = n_y;
+        SCALE = scale;
+        hitbox_rad *= SCALE;
         hitbox = new Circle(x + hitbox_rad, y + hitbox_rad, hitbox_rad);
-        this.hitbox_rad = hitbox_rad;
         this.texture = texture;
 
         isCollidable = n_isCollidable;
@@ -38,10 +40,10 @@ public abstract class WorldObject {
     }
 
     public void draw(SpriteBatch spriteBatch) {
-        spriteBatch.draw(texture, getCentreX(), getCentreY(), texture.getWidth(), texture.getHeight());
+        spriteBatch.draw(texture, getCentreX(), getCentreY(), texture.getWidth()*SCALE, texture.getHeight()*SCALE);
     }
     public void drawHitbox(ShapeRenderer shapeRenderer) {
-        shapeRenderer.circle(getX(), getY(), hitbox_rad);
+        shapeRenderer.circle(getX(), getY(), hitbox_rad*SCALE);
     }
 
 
