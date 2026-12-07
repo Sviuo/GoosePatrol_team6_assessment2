@@ -13,16 +13,17 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class Megaphone extends Item {
 
-    private float radius = 200;
+    private float radius = 90;
     private float displayRadius = 0;
-
+    private static float SCALE = 0.5f;
 
     public Megaphone(Texture texture, int n_x, int n_y) {
-        super(texture, n_x, n_y);
+        super(texture, n_x, n_y, SCALE);
+        radius *= SCALE;
     }
 
     /*
-    When megaphone is used, loops through all geese and if in a certain radius, stun them for a 5 second duration.*/
+    When megaphone is used, loops through all geese and if in a certain radius, stun them for  5 seconds duration.*/
     @Override
     public void useItem(Player player, Array<Goose> geese) {
         System.out.println("Megaphone used!");

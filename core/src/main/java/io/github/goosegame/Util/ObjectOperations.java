@@ -74,13 +74,14 @@ public class ObjectOperations {
     private static void setMapPos(Object obj, Player player) throws IllegalArgumentException {
 
         float playerRange = player.getWidth()*2; // stops things spawning too close to player - better than a value as it scales with the player
+        float border = 30f;                      // creates a bit of space around the edge of the map where things won't spawn
 
         float x;
         float y;
 
         if (obj instanceof Entity entity) {
-            x = (float) Math.random() * GameScreen.WORLD_WIDTH/2f - entity.getWidth();
-            y = (float) Math.random() * GameScreen.WORLD_HEIGHT/2f - entity.getHeight();
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - entity.getWidth());
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - entity.getHeight());
 
             y += playerRange;
             x += playerRange;
@@ -95,8 +96,8 @@ public class ObjectOperations {
             entity.setCentreY(y);
         }
         else if (obj instanceof WorldObject worldObject) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - worldObject.getWidth());
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - worldObject.getHeight());
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - worldObject.getWidth() - border);
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - worldObject.getHeight() - border);
 
             x += playerRange;
             y += playerRange;

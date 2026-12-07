@@ -11,18 +11,21 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
+import java.security.SecureClassLoader;
+
 
 public class Seeds extends Item {
 
     private BitmapFont font = new BitmapFont();
 
     private float health = 10;
-    private float radius = 200;
+    private float radius = 100;
+    private static float SCALE = 0.5f;
 
     public Seeds(Texture texture, int n_x, int n_y) {
-        super(texture, n_x, n_y);
+        super(texture, n_x, n_y, SCALE);
+        radius *= SCALE;
     }
-
 
     @Override
     public void useItem(Player player, Array<Goose> geese) {
@@ -32,15 +35,15 @@ public class Seeds extends Item {
         state = 2;
         texture = new Texture("openseeds.png");
 
-        x = player.getCentreX();
-        y = player.getCentreY();
+        x = player.getX();
+        y = player.getY();
         placedX = x;
         placedY = y;
 
         invSlot.clearItem();
     }
 
-    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta) {
+    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, float delta) {
 
         if (state == 2) {
 
@@ -69,7 +72,7 @@ public class Seeds extends Item {
             return;
         }
 
-        spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
+        spriteBatch.draw(texture, x - (size/2f), y - (size/2f), size, size);
 
         if (state == 2) {
             font.draw(spriteBatch, String.valueOf(Math.round(health)), x, y - 20);

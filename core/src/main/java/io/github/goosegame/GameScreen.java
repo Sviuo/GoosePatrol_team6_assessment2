@@ -22,6 +22,14 @@ public class GameScreen extends ScreenAdapter {
     public static float WORLD_HEIGHT = 1080;   // world height
     public static float WORLD_WIDTH = 1920;    // world width
 
+    public int INVENTORY_AMOUNT = 5;           // number of inventory spaces
+    public float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
+    public float PLAYER_SCALE = 0.03f;         // scales size of player
+    public float GOOSE_SCALE = 0.6f;           // scales size of geese
+    public int GEESE_AMOUNT = 20;              // number of geese to be drawn
+    public int ROCK_AMOUNT = 10;               // number of rocks to be drawn
+    public int TREE_AMOUNT = 10;               // number of trees to be drawn
+
     // Render objects
     private SpriteBatch batch;               // used for batch drawing
     private BitmapFont font;                 // font
@@ -54,7 +62,7 @@ public class GameScreen extends ScreenAdapter {
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    private boolean debugg = true;                                     // should be used whenever adding debugg lines to allow easy disabling
+    private boolean debugg = false;                                    // should be used whenever adding debugg lines to allow easy disabling
 
     public GameScreen(Main game) {
         this.game = game;
@@ -68,19 +76,18 @@ public class GameScreen extends ScreenAdapter {
         font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
 
-        // Just initializes all onscreen objects - this is so they all overlap get assigned a random location each
-        // this location SHOULD avoid some parts of the map when drawn - like water or paths
-        player = new Player(playerTexture,0.06f);
+        // populating arrays
+        player = new Player(playerTexture,PLAYER_SCALE);
 
-        geese.add(new Goose(gooseTexture,1.5f));
-        geese.add(new Goose(gooseTexture,1.5f));
-        geese.add(new Goose(gooseTexture,1.5f));
-        geese.add(new Goose(gooseTexture,1.5f));
-
-        worldObjects.add(new Tree(treeTexture, 2f));
-        worldObjects.add(new Tree(treeTexture, 2f));
-        worldObjects.add(new Tree(treeTexture, 2f));
-        worldObjects.add(new Rock(rockTexture, 2f));
+        for (int i = 0; i < GEESE_AMOUNT; ++i) {
+            geese.add(new Goose(gooseTexture, GOOSE_SCALE));
+        }
+        for (int i = 0; i < ROCK_AMOUNT; ++i) {
+            worldObjects.add(new Rock(rockTexture, WORLD_OBJECTS_SCALE));
+        }
+        for (int i = 0; i < TREE_AMOUNT; ++i) {
+            worldObjects.add(new Tree(treeTexture, WORLD_OBJECTS_SCALE));
+        }
 
         // Repositions Geese and worldObjects
         // checks over all world objects and geese and the player for legal spawn position
@@ -92,15 +99,13 @@ public class GameScreen extends ScreenAdapter {
         }
 
         // Create inventory slots
-        invSlots.add(new InventorySlot(1));
-        invSlots.add(new InventorySlot(2));
-        invSlots.add(new InventorySlot(3));
-        invSlots.add(new InventorySlot(4));
-        invSlots.add(new InventorySlot(5));
+        for (int i = 0; i < INVENTORY_AMOUNT; ++i) {
+            invSlots.add(new InventorySlot(i+1));
+        }
 
         // Readies camera
         camera = new OrthographicCamera();
-        viewport = new FitViewport(WORLD_WIDTH/2f, WORLD_HEIGHT/2f, camera);
+        viewport = new FitViewport(WORLD_WIDTH/3f, WORLD_HEIGHT/3f, camera);
         viewport.apply();
 
         // Readies UI camera
