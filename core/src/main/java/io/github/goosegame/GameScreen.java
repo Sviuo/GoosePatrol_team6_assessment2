@@ -19,14 +19,14 @@ import com.badlogic.gdx.utils.Array;
 
 public class GameScreen extends ScreenAdapter {
     //Constants
-    public static float WORLD_HEIGHT = 1080;
-    public static float WORLD_WIDTH = 1920;
+    public static float WORLD_HEIGHT = 1080;   // world height
+    public static float WORLD_WIDTH = 1920;    // world width
 
     // Render objects
-    private SpriteBatch batch;
-    private BitmapFont font;
-    private ShapeRenderer shapeRenderer;
-    private FitViewport viewport;
+    private SpriteBatch batch;               // used for batch drawing
+    private BitmapFont font;                 // font
+    private ShapeRenderer shapeRenderer;     // shape render - used for batch drawing shapes
+    private FitViewport viewport;            // game view
 
     // Assets
     private final Texture playerTexture = new Texture("player.png");         // player texture
@@ -56,12 +56,11 @@ public class GameScreen extends ScreenAdapter {
     private boolean paused;                                            // true paused, false not paused
     private boolean debugg = true;                                     // should be used whenever adding debugg lines to allow easy disabling
 
-
     public GameScreen(Main game) {
         this.game = game;
     }
 
-    /* 1280x720.
+    /* 1920x1080.
     * this is called every time the window is set.*/
     @Override
     public void show() {
