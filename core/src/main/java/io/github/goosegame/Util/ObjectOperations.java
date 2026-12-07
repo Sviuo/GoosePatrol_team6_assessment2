@@ -7,35 +7,43 @@ import io.github.goosegame.*;
 
 public class ObjectOperations {
 
-    public static void separate(Entity target, Object actor) {
+    /**
+     * Separates 2 overlapping objects. Entity will always be the one acted on as worldObjects SHOULD be static and not able to be moved
+     * @param target moves for the 'actor'
+     * @param obj 'actor' the one that remains still
+     * @throws  IllegalArgumentException when obj is not of type Entity or WorldObject
+     */
+    public static void separate(Entity target, Object obj) throws IllegalArgumentException {
         float distance;
         float minDistance;
-        if (actor instanceof Entity) {
-             distance= Vector2.dst(target.hitbox.x, target.hitbox.y, ((Entity)actor).hitbox.x, ((Entity)actor).hitbox.y);
-             minDistance = target.hitbox.radius + ((Entity)actor).hitbox.radius;
+        if (obj instanceof Entity actor ) {
+             distance= Vector2.dst(target.hitbox.x, target.hitbox.y, actor.hitbox.x, actor.hitbox.y);
+             minDistance = target.hitbox.radius + actor.hitbox.radius;
 
             if (distance < minDistance && distance > 0) {
                 float overlap = minDistance - distance;
                 // Push each goose away from the other by half the overlap distance
-                Vector2 separationDir = new Vector2(target.hitbox.x - ((Entity)actor).hitbox.x, target.hitbox.y - ((Entity)actor).hitbox.y).nor();
+                Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
 
                 target.hitbox.x += separationDir.x * (overlap * 0.5f);
                 target.hitbox.y += separationDir.y * (overlap * 0.5f);
             }
         }
-    }
+        else if (obj instanceof WorldObject actor) {
+            distance= Vector2.dst(target.hitbox.x, target.hitbox.y, actor.hitbox.x, actor.hitbox.y);
+            minDistance = target.hitbox.radius + actor.hitbox.radius;
 
-    public static void separate(Entity target, WorldObject actor) {
-        float distance = Vector2.dst(target.hitbox.x, target.hitbox.y, actor.hitbox.x, actor.hitbox.y);
-        float minDistance = target.hitbox.radius + actor.hitbox.radius;
+            if (distance < minDistance && distance > 0) {
+                float overlap = minDistance - distance;
+                // Push each goose away from the other by half the overlap distance
+                Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
 
-        if (distance < minDistance && distance > 0) {
-            float overlap = minDistance - distance;
-            // Push each goose away from the other by half the overlap distance
-            Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
-
-            target.hitbox.x += separationDir.x * (overlap * 0.5f);
-            target.hitbox.y += separationDir.y * (overlap * 0.5f);
+                target.hitbox.x += separationDir.x * (overlap * 0.5f);
+                target.hitbox.y += separationDir.y * (overlap * 0.5f);
+            }
+        }
+        else {
+            throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
         }
     }
 
@@ -67,9 +75,9 @@ public class ObjectOperations {
         float x;
         float y;
 
-        if (obj instanceof Entity) {
-            x = (float) Math.random() * GameScreen.WORLD_WIDTH/2f - ((Entity) obj).getWidth();
-            y = (float) Math.random() * GameScreen.WORLD_HEIGHT/2f - ((Entity) obj).getHeight();
+        if (obj instanceof Entity entity) {
+            x = (float) Math.random() * GameScreen.WORLD_WIDTH/2f - entity.getWidth();
+            y = (float) Math.random() * GameScreen.WORLD_HEIGHT/2f - entity.getHeight();
 
             y += playerRange;
             x += playerRange;
@@ -80,12 +88,12 @@ public class ObjectOperations {
             if (Math.random() > 0.5) {
                 y *= -1;
             }
-            ((Entity) obj).setCentreX(x);
-            ((Entity) obj).setCentreY(y);
+            entity.setCentreX(x);
+            entity.setCentreY(y);
         }
-        else if (obj instanceof WorldObject) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - ((WorldObject) obj).getWidth());
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - ((WorldObject) obj).getHeight());
+        else if (obj instanceof WorldObject worldObject) {
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - worldObject.getWidth());
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - worldObject.getHeight());
 
             x += playerRange;
             y += playerRange;
@@ -96,8 +104,8 @@ public class ObjectOperations {
             if (Math.random() > 0.5) {
                 y *= -1;
             }
-            ((WorldObject) obj).setCentreX(x);
-            ((WorldObject) obj).setCentreY(y);
+            worldObject.setCentreX(x);
+            worldObject.setCentreY(y);
         }
         else {
             throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
@@ -117,31 +125,31 @@ public class ObjectOperations {
     //  ^^ yes we do always invert it, but for readability
     // isOverlapping SHOULD return true when overlapping - not false.
     private static boolean isOverlapping(Object obj, Array<Goose> geese, Array<WorldObject> worldObjects, Player player) throws IllegalArgumentException {
-        if (obj instanceof Entity) {
-            if (((Entity) obj).overlaps(player)) return true;
+        if (obj instanceof Entity entity) {
+            if (entity.overlaps(player)) return true;
 
             for (int i = 0; i < geese.size; ++i) {
-                if (((Entity) obj).overlaps(geese.get(i))) {
+                if (entity.overlaps(geese.get(i))) {
                     return true;
                 }
             }
             for (int i = 0; i < worldObjects.size; ++i) {
-                if (((Entity) obj).overlaps(worldObjects.get(i))) {
+                if (entity.overlaps(worldObjects.get(i))) {
                     return true;
                 }
             }
             return false;
         }
-        else if(obj instanceof WorldObject) {
-            if (((WorldObject) obj).overlaps(player)) return true;
+        else if(obj instanceof WorldObject worldObject) {
+            if (worldObject.overlaps(player)) return true;
 
             for (int i = 0; i < geese.size; ++i) {
-                if (((WorldObject) obj).overlaps(geese.get(i))) {
+                if (worldObject.overlaps(geese.get(i))) {
                     return true;
                 }
             }
             for (int i = 0; i < worldObjects.size; ++i) {
-                if (((WorldObject) obj).overlaps(worldObjects.get(i))) {
+                if (worldObject.overlaps(worldObjects.get(i))) {
                     return true;
                 }
             }
