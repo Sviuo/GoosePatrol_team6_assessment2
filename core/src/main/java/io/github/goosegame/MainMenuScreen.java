@@ -31,7 +31,7 @@ public class MainMenuScreen implements Screen {
         font.draw(batch, "GOOSE GAME", 500, 400);
 
         font.getData().setScale(1.5f);
-        font.draw(batch, "Press ENTER to play", 480, 340);
+        font.draw(batch, "Press ENTER to play", 500, 340);
 
         batch.end();
 

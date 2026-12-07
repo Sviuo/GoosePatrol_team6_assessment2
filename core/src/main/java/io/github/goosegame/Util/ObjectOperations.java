@@ -62,6 +62,9 @@ public class ObjectOperations {
         }
     }
 
+
+    // --- Helper methods --- //
+
     /**
      * Sets the position of an object to a 'random' location.
      * @param obj object to set the position of

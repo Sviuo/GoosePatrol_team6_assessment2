@@ -214,17 +214,6 @@ public class GameScreen extends ScreenAdapter {
 
         Gdx.gl.glLineWidth(1);
 
-        // Draws some text in a batch
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-
-        font.getData().setScale(1f);
-        font.draw(batch, "Goose Game", 50, 300);
-        font.draw(batch, "Use arrow keys to move", 50, 260);
-        font.draw(batch, "Use number keys to use items", 50, 220);
-        font.draw(batch, "Avoid the geese!", 50, 180);
-
-        batch.end();
 
         // drawing world objects + entities
         batch.begin();
@@ -268,23 +257,30 @@ public class GameScreen extends ScreenAdapter {
 
         batch.begin();
 
-        // draws inventory icons for items
-        for (Item item : items) item.invSlot.drawIcon(batch);
+        if (!paused) {
+            // draws inventory icons for items
+            for (Item item : items) item.invSlot.drawIcon(batch);
 
-        font.getData().setScale(2f);
+            font.getData().setScale(2f);
 
-        float text_x = Gdx.graphics.getWidth() * 0.01f;
-        float text_y = Gdx.graphics.getHeight() * 0.99f - font.getLineHeight();
+            float text_x = Gdx.graphics.getWidth() * 0.01f;
+            float text_y = Gdx.graphics.getHeight() * 0.99f - font.getLineHeight();
 
-        font.draw(batch, "Time Remaining: " + (int) gameTimer, text_x, text_y);
-        font.draw(batch, "Items Used: " + player.getItemUsedCount(), text_x, text_y - font.getLineHeight() - 10);
+            font.draw(batch, "Time Remaining: " + (int) gameTimer, text_x, text_y);
+            font.draw(batch, "Items Used: " + player.getItemUsedCount(), text_x, text_y - font.getLineHeight() - 10);
+        }
 
         if (paused) {
+            Gdx.gl.glClearColor(39 / 255f, 110 / 255f, 58 / 255f, 1);
+            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
             font.getData().setScale(3);
-            font.draw(batch, "PAUSED", 500, 400);
+            font.draw(batch, "PAUSED", 500, 500);
 
             font.getData().setScale(1.5f);
-            font.draw(batch, "Press ESC to resume", 480, 340);
+            font.draw(batch, "Press ESC to resume", 480, 300);
+            font.draw(batch, "Use arrow keys to move", 480, 260);
+            font.draw(batch, "Use number keys to use items", 480, 220);
+            font.draw(batch, "Avoid the geese!", 480, 180);
         }
         batch.end();
     }
