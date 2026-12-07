@@ -4,12 +4,15 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.Texture;
+import io.github.goosegame.Items.Megaphone;
 import io.github.goosegame.Util.ObjectOperations;
 
 public class Goose extends Entity {
     float GOOSE_DETECTION_RANGE = 400f;
 
     public Item targetedItem;
+    float targetX;
+    float targetY;
 
     private float scareDuration = 0f;
     private static float hitbox_radius = 10f;
@@ -33,23 +36,25 @@ public class Goose extends Entity {
 
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Player player) {
         // X,Y of target position for the goose
-        float targetX;
-        float targetY;
+
 
         // Decrement scare timer
-        if (scareDuration >= 0) {
+        if (scareDuration > 0) {
             scareDuration -= delta;
-            return;
-        }
-
-        // sets goose target to be either placed item or player.
-        if (targetedItem != null) {
-            targetX = targetedItem.getX();
-            targetY = targetedItem.getY();
+            if (targetedItem != null) {
+                targetX = targetedItem.getPlacedX();
+                targetY = targetedItem.getPlacedY();
+            }
         }
         else {
-            targetX = player.getCentreX();
-            targetY = player.getCentreY();
+            // sets goose target to be either placed item or player.
+            if (targetedItem != null) {
+                targetX = targetedItem.getPlacedX();
+                targetY = targetedItem.getPlacedY();
+            } else {
+                targetX = player.getCentreX();
+                targetY = player.getCentreY();
+            }
         }
 
         // gets SLD from goose to target
@@ -60,11 +65,20 @@ public class Goose extends Entity {
         velocity.y = dy;
         velocity.nor();
 
-        if (distance > 0 && distance < 400 && scareDuration < 0) {
+        // checks goose is scared and has a targeted item
+        // NOT A BUG - if goose scared and in range it triggers both of these statements.
+        //      - this gives geese double speed (they are supposed to be scared after all)
+        if (scareDuration > 0) {
+            velocity.scl(-1);
+            hitbox.x += velocity.x * speed * delta;
+            hitbox.y += velocity.y * speed * delta;
+        }
+        if ((distance > 0 && distance < 400 ) ) {
             // moves goose hitbox based on velocity
             hitbox.x += velocity.x * speed * delta;
             hitbox.y += velocity.y * speed * delta;
         }
+
 
         for (int i = 0; i < geese.size; ++i) {
             if (geese.get(i).hitbox.overlaps(this.hitbox) && this != geese.get(i)) {

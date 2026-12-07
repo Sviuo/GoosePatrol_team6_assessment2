@@ -34,13 +34,13 @@ public class Seeds extends Item {
 
         x = player.getCentreX();
         y = player.getCentreY();
+        placedX = x;
+        placedY = y;
 
         invSlot.clearItem();
     }
 
-
-    @Override
-    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch batch, float delta) {
+    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta) {
 
         if (state == 2) {
 

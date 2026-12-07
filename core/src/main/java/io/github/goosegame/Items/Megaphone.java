@@ -16,6 +16,7 @@ public class Megaphone extends Item {
     private float radius = 200;
     private float displayRadius = 0;
 
+
     public Megaphone(Texture texture, int n_x, int n_y) {
         super(texture, n_x, n_y);
     }
@@ -33,11 +34,15 @@ public class Megaphone extends Item {
         x = player.getCentreX();
         y = player.getCentreY();
 
+        placedX = x;
+        placedY = y;
+
         invSlot.clearItem();
 
         for (Goose goose : geese) {
             if (goose.distanceFromPlayer(player) < radius) {
-                goose.scare(5);
+                goose.scare(3);
+                goose.targetedItem = this;
             }
         }
     }
@@ -46,7 +51,7 @@ public class Megaphone extends Item {
     Megaphone persistent effect is drawing the radius of effect, and a visual circle representing a sound wave.
     Draws a gradually increasing white circle, and a static red circle.
      */
-    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch batch, float delta) {
+    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta) {
         if (state == 2) {
             shapeRenderer.setColor(1, 1, 1, 1);
 
@@ -56,6 +61,12 @@ public class Megaphone extends Item {
 
             shapeRenderer.setColor(1, 0, 0, 1);
             shapeRenderer.circle(x, y, radius);
+
+            for (Goose goose : geese) {
+                if (distFromGoose(goose) < radius) {
+                    goose.targetedItem = this;
+                }
+            }
 
             if (displayRadius > radius) {
                 state = -1;

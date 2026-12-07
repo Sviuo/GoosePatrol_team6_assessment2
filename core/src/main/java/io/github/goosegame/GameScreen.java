@@ -1,22 +1,14 @@
 package io.github.goosegame;
-
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Texture;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
-
 import io.github.goosegame.Items.Seeds;
 import io.github.goosegame.Items.Megaphone;
-import io.github.goosegame.Util.*;
-
 import com.badlogic.gdx.graphics.OrthographicCamera;
-
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-
-
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -25,7 +17,6 @@ import com.badlogic.gdx.utils.Array;
 
 
 
-// Screen requires show, render, resize, pause, resume, hide, dispose
 public class GameScreen extends ScreenAdapter {
     //Constants
     protected static float WORLD_HEIGHT = 1080;
@@ -44,12 +35,13 @@ public class GameScreen extends ScreenAdapter {
     private final Texture treeTexture = new Texture("tree.png");
     private final Texture megaphoneTexture = new Texture("megaphone.png");
     private final Texture seedTexture = new Texture("seeds.png");
+    private final Texture campusTexture = new Texture("Campus.png");
 
-    // Camera type to follow the player instead of staying still. Meets requirement.
+    // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;
     private OrthographicCamera uiCamera;
 
-    // Contains all the world object classes.
+    // Contains all the world objects.
     private Array<WorldObject> worldObjects = new Array<>();
     private Array<Item> items = new Array<>();
     private Array<InventorySlot> invSlots = new Array<>();
@@ -65,7 +57,6 @@ public class GameScreen extends ScreenAdapter {
     private boolean debugg = true;
 
 
-
     public GameScreen(Main game) {
         this.game = game;
     }
@@ -79,17 +70,17 @@ public class GameScreen extends ScreenAdapter {
         shapeRenderer = new ShapeRenderer();
 
         // Adds goose to geese and instantiates player
-        player = new Player(playerTexture, 0, 0, 0.08f);
+        player = new Player(playerTexture, 0, 0, 0.06f);
         geese.add(new Goose(gooseTexture, 200, 300, 1.5f));
         geese.add(new Goose(gooseTexture, 300, 300, 1.5f));
         geese.add(new Goose(gooseTexture, 400, 250, 1.5f));
         geese.add(new Goose(gooseTexture, 600, 300, 1.5f));
 
         // Creates world objects
-        worldObjects.add(new Tree(treeTexture, 290, 150, 3f));
+        worldObjects.add(new Tree(treeTexture, 290, 150, 2f));
         worldObjects.add(new Tree(treeTexture, 50, -100, 2f));
-        worldObjects.add(new Tree(treeTexture, 190, -220, 2.5f));
-        worldObjects.add(new Rock(rockTexture, -200, 270, 3f));
+        worldObjects.add(new Tree(treeTexture, 190, -220, 2f));
+        worldObjects.add(new Rock(rockTexture, -200, 270, 2f));
 
         // Create inventory slots
         invSlots.add(new InventorySlot(1));
@@ -100,7 +91,7 @@ public class GameScreen extends ScreenAdapter {
 
         // Readies camera
         camera = new OrthographicCamera();
-        viewport = new FitViewport(1280, 720, camera);
+        viewport = new FitViewport(WORLD_WIDTH/2f, WORLD_HEIGHT/2f, camera);
         viewport.apply();
 
         // Readies UI camera
@@ -191,23 +182,24 @@ public class GameScreen extends ScreenAdapter {
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glLineWidth(3);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
+        batch.draw(campusTexture, -WORLD_WIDTH/2f, -WORLD_HEIGHT/2f);
 
-        // Iterate through each world object and draw it.
+        batch.end();
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+
+        // resets goose targeted item - if an item is supposed to be targeted,
+        // this overwrites the null that is set here in the items class - usually update method
         for (Goose goose : geese) {
             goose.targetedItem = null;
         }
-
         // Iterates through and draws any placed items
         for (Item item : items) {
-            item.drawPlaced(geese, shapeRenderer, batch, delta);
+            item.drawPlaced(geese, shapeRenderer, delta);
         }
-
         shapeRenderer.end();
-        batch.end();
 
         Gdx.gl.glLineWidth(1);
 
@@ -229,7 +221,7 @@ public class GameScreen extends ScreenAdapter {
         for (WorldObject obj : worldObjects) {
             obj.draw(batch);
         }
-        // Iterates through and draws all item objects in items.
+        // Iterates through and draws all items on the ground
         for (Item item : items) {
             item.drawItem(batch);
         }
@@ -256,12 +248,17 @@ public class GameScreen extends ScreenAdapter {
         batch.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
 
-        batch.begin();
+        // draws inventory 'slots' - black boxes
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-
         for (InventorySlot invSlot : invSlots) {
-            invSlot.draw(batch, shapeRenderer);
+            invSlot.drawSlot(shapeRenderer);
         }
+        shapeRenderer.end();
+
+        batch.begin();
+
+        // draws inventory icons for items
+        for (Item item : items) item.invSlot.drawIcon(batch);
 
         font.getData().setScale(2f);
 
@@ -279,7 +276,6 @@ public class GameScreen extends ScreenAdapter {
             font.draw(batch, "Press ESC to resume", 480, 340);
         }
         batch.end();
-        shapeRenderer.end();
     }
 
     @Override

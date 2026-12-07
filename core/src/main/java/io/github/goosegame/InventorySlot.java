@@ -1,7 +1,5 @@
 package io.github.goosegame;
 
-import com.badlogic.gdx.Gdx;
-
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
@@ -15,15 +13,21 @@ public class InventorySlot {
         index = n_index;
     }
 
-    public void draw(SpriteBatch spriteBatch, ShapeRenderer shapeRenderer) {
+    public void drawSlot(ShapeRenderer shapeRenderer) {
         float x = 0;
 
         x = WIDTH * (index - 1) ;
 
         shapeRenderer.setColor(0, 0, 0, 1);
         shapeRenderer.rect(x, 0, WIDTH, WIDTH);
+    }
+
+    public void drawIcon(SpriteBatch spriteBatch) {
+
+        float x = WIDTH * (index - 1);
 
         if (myItem != null) {
+            // use width twice as we are drawing the texture to fit in our square invSlot
             spriteBatch.draw(myItem.getTexture(), x, 0, WIDTH, WIDTH);
         }
     }

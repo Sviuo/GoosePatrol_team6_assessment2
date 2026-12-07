@@ -28,10 +28,13 @@ public abstract class Item {
     protected float size = 50;        // size of texture
     protected Texture texture;        // texture of item
     protected int state = 1;          // state of item
+    protected float placedX;            // returns pos X of placed item if placed
+    protected float placedY;            // return pos Y of placed item if placed
 
     public Item(Texture texture, int n_x, int n_y) {
         x = n_x;
-        y = n_y;
+        y = n_y;;
+
         this.texture = texture;
     }
 
@@ -60,7 +63,7 @@ public abstract class Item {
     }
 
     // --- abstract methods --- //
-    public abstract void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, SpriteBatch spriteBatch, float delta);
+    public abstract void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta);
     public abstract void useItem(Player player, Array<Goose> geese);
 
     // --- getters and setters --- //
@@ -80,4 +83,6 @@ public abstract class Item {
     public void setInventorySlot(InventorySlot n_invSlot) {
         invSlot = n_invSlot;
     }
+    public float getPlacedX() {return placedX;}
+    public float getPlacedY() {return placedY;}
 }
