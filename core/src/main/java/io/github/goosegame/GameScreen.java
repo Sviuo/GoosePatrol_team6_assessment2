@@ -17,7 +17,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 
 
-
 public class GameScreen extends ScreenAdapter {
     //Constants
     public static float WORLD_HEIGHT = 1080;
@@ -30,32 +29,32 @@ public class GameScreen extends ScreenAdapter {
     private FitViewport viewport;
 
     // Assets
-    private final Texture playerTexture = new Texture("player.png");
-    private final Texture gooseTexture = new Texture("goose.png");
-    private final Texture rockTexture = new Texture("rock.png");
-    private final Texture treeTexture = new Texture("tree.png");
-    private final Texture megaphoneTexture = new Texture("megaphone.png");
-    private final Texture seedTexture = new Texture("seeds.png");
-    private final Texture campusTexture = new Texture("Campus.png");
+    private final Texture playerTexture = new Texture("player.png");         // player texture
+    private final Texture gooseTexture = new Texture("goose.png");           // goose texture
+    private final Texture rockTexture = new Texture("rock.png");             // rock texture
+    private final Texture treeTexture = new Texture("tree.png");             // tree texture
+    private final Texture megaphoneTexture = new Texture("megaphone.png");   // megaphone texture
+    private final Texture seedTexture = new Texture("seeds.png");            // seed texture
+    private final Texture campusTexture = new Texture("Campus.png");         // background texture
 
     // Camera type to follow the player instead of staying still.
-    private OrthographicCamera camera;
-    private OrthographicCamera uiCamera;
+    private OrthographicCamera camera;                        // main camera
+    private OrthographicCamera uiCamera;                      // UI camera
 
     // Contains all the world objects.
-    private final Array<WorldObject> worldObjects = new Array<>();
-    private final Array<Item> items = new Array<>();
-    private final Array<InventorySlot> invSlots = new Array<>();
-    private final Array<Goose> geese = new Array<>();
-    private Player player;
-    private final Main game;
+    private final Array<WorldObject> worldObjects = new Array<>();     // all placed worldObjects - i.e trees and rocks
+    private final Array<Item> items = new Array<>();                   // all game items - not just inventory
+    private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
+    private final Array<Goose> geese = new Array<>();                  // all geese
+    private Player player;                                             // player object
+    private final Main game;                                           // Main object - used for game.setScreen, allows screens
 
     // time keeping
-    private float gameTimer;
+    private float gameTimer;                                           // time left of the game
 
     // status flags
-    private boolean paused;
-    private boolean debugg = true;
+    private boolean paused;                                            // true paused, false not paused
+    private boolean debugg = true;                                     // should be used whenever adding debugg lines to allow easy disabling
 
 
     public GameScreen(Main game) {
@@ -117,7 +116,7 @@ public class GameScreen extends ScreenAdapter {
         items.add(seeds);
         items.add(megaphone);
 
-        // Setting state to 0 - intial items
+        // Setting state to 0 - initial items
         invSlots.get(0).setItem(seeds);
         seeds.setState(0);
         seeds.setInventorySlot(invSlots.get(0));
