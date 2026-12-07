@@ -22,7 +22,7 @@ public class Seeds extends Item {
     private float radius = 100;
     private static float SCALE = 0.5f;
 
-    public Seeds(Texture texture, int n_x, int n_y) {
+    public Seeds(Texture texture, float n_x, float n_y) {
         super(texture, n_x, n_y, SCALE);
         radius *= SCALE;
     }
@@ -35,8 +35,8 @@ public class Seeds extends Item {
         state = 2;
         texture = new Texture("openseeds.png");
 
-        x = player.getX();
-        y = player.getY();
+        x = player.getCentreX();
+        y = player.getCentreY();
         placedX = x;
         placedY = y;
 
@@ -78,5 +78,10 @@ public class Seeds extends Item {
             font.draw(spriteBatch, String.valueOf(Math.round(health)), x, y - 20);
         }
 
+    }
+
+    @Override
+    public void update(float delta, Array<Goose> geese, Player player) {
+        // not needed yet
     }
 }

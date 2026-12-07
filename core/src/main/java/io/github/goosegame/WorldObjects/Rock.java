@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Shape2D;
 
+import io.github.goosegame.GameScreen;
 import io.github.goosegame.WorldObject;
 
 public class Rock extends WorldObject {
@@ -18,7 +19,11 @@ public class Rock extends WorldObject {
     }
 
     public Rock(Texture texture, float scale) {
-        super(texture, 0, 0, hitbox_radius, scale, true);
+        super(texture,
+            GameScreen.WORLD_CENTRE_X,
+            GameScreen.WORLD_CENTRE_Y,
+            hitbox_radius, scale,
+            true);
     }
 
 }

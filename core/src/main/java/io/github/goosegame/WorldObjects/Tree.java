@@ -1,11 +1,13 @@
 package io.github.goosegame.WorldObjects;
 
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Circle;
 
+import io.github.goosegame.GameScreen;
 import io.github.goosegame.WorldObject;
 
 public class Tree extends WorldObject {
@@ -30,6 +32,10 @@ public class Tree extends WorldObject {
      * @param scale scales tree - scales hitbox too
      */
     public Tree(Texture texture, float scale) {
-        super(texture, 0 ,0, hitbox_radius, scale, true);
+        super(texture,
+            GameScreen.WORLD_CENTRE_X,
+            GameScreen.WORLD_CENTRE_Y,
+            hitbox_radius, scale,
+            true);
     }
 }

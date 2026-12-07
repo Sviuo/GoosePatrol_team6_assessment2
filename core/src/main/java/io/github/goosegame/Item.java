@@ -22,8 +22,9 @@ States:
 
 public abstract class Item {
     // --- attributes --- //
-    protected float x;                // x pos
-    protected float y;                // y pos
+    protected float x;                      // x pos
+    protected float y;                      // y pos
+    public final float SCALE;               // scale of the placed megaphone
     protected InventorySlot invSlot;  // slot connected to item
     protected float size = 50;        // size of texture
     protected Texture texture;        // texture of item
@@ -31,11 +32,12 @@ public abstract class Item {
     protected float placedX;            // returns pos X of placed item if placed
     protected float placedY;            // return pos Y of placed item if placed
 
-    public Item(Texture texture, int n_x, int n_y) {
+    public Item(Texture texture, float n_x, float n_y, float SCALE) {
         x = n_x;
-        y = n_y;;
-
+        y = n_y;
+        this.SCALE = SCALE;
         this.texture = texture;
+        size *= SCALE;
     }
 
     public void drawItem(SpriteBatch spriteBatch) {
@@ -45,7 +47,7 @@ public abstract class Item {
             return;
         }
         System.out.println("Drawing sprite!");
-        spriteBatch.draw(texture, x - size / 2, y - size / 2, size, size);
+        spriteBatch.draw(texture, x - (size / 2), y - (size / 2), size, size);
     }
 
     public double distFromPlayer(Player player) {
@@ -63,6 +65,7 @@ public abstract class Item {
     }
 
     // --- abstract methods --- //
+    public abstract void update(float delta, Array<Goose> geese, Player player);
     public abstract void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta);
     public abstract void useItem(Player player, Array<Goose> geese);
 

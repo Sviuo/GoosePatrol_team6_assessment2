@@ -1,6 +1,9 @@
 package io.github.goosegame;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
@@ -19,8 +22,10 @@ import com.badlogic.gdx.utils.Array;
 
 public class GameScreen extends ScreenAdapter {
     //Constants
-    public static float WORLD_HEIGHT = 1080;   // world height
-    public static float WORLD_WIDTH = 1920;    // world width
+    public static float WORLD_HEIGHT = 1080;               // world height
+    public static float WORLD_WIDTH = 1920;                // world width
+    public static float WORLD_CENTRE_X = WORLD_WIDTH/2f;   // half world width
+    public static float WORLD_CENTRE_Y = WORLD_HEIGHT/2f;  // half world height
 
     public int INVENTORY_AMOUNT = 5;           // number of inventory spaces
     public float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
@@ -31,19 +36,21 @@ public class GameScreen extends ScreenAdapter {
     public int TREE_AMOUNT = 10;               // number of trees to be drawn
 
     // Render objects
-    private SpriteBatch batch;               // used for batch drawing
-    private BitmapFont font;                 // font
-    private ShapeRenderer shapeRenderer;     // shape render - used for batch drawing shapes
-    private FitViewport viewport;            // game view
+    private SpriteBatch batch;                      // used for batch drawing
+    private BitmapFont font;                        // font
+    private ShapeRenderer shapeRenderer;            // shape render - used for batch drawing shapes
+    private FitViewport viewport;                   // game view
+    private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
+    private final Texture megaphoneTexture = new Texture("megaphone.png");   // megaphone texture
     private final Texture playerTexture = new Texture("player.png");         // player texture
     private final Texture gooseTexture = new Texture("goose.png");           // goose texture
     private final Texture rockTexture = new Texture("rock.png");             // rock texture
     private final Texture treeTexture = new Texture("tree.png");             // tree texture
-    private final Texture megaphoneTexture = new Texture("megaphone.png");   // megaphone texture
     private final Texture seedTexture = new Texture("seeds.png");            // seed texture
     private final Texture campusTexture = new Texture("Campus.png");         // background texture
+    private final TiledMap campusMap = new TmxMapLoader().load("Campus.tmx");
 
     // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;                        // main camera
@@ -75,9 +82,10 @@ public class GameScreen extends ScreenAdapter {
         batch = new SpriteBatch();
         font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
+        renderer = new OrthogonalTiledMapRenderer(campusMap, 1f);
 
         // populating arrays
-        player = new Player(playerTexture,PLAYER_SCALE);
+        player = new Player(playerTexture,GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, PLAYER_SCALE);
 
         for (int i = 0; i < GEESE_AMOUNT; ++i) {
             geese.add(new Goose(gooseTexture, GOOSE_SCALE));
@@ -114,8 +122,8 @@ public class GameScreen extends ScreenAdapter {
                 Gdx.graphics.getHeight());
 
         // Give startup seed to player's inventory slot
-        Seeds seeds = new Seeds(seedTexture, 0, 0);
-        Megaphone megaphone = new Megaphone(megaphoneTexture, 0, 0);
+        Seeds seeds = new Seeds(seedTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y);
+        Megaphone megaphone = new Megaphone(megaphoneTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y);
 
         items.add(seeds);
         items.add(megaphone);
@@ -137,6 +145,10 @@ public class GameScreen extends ScreenAdapter {
     public boolean update(float delta) {
         gameTimer -= delta;
         player.update(delta, worldObjects, geese, items, invSlots);
+
+        for (Item item : items) {
+            item.update(delta, geese, player);
+        }
 
         for (Goose goose : geese) {
             goose.update(delta, worldObjects, geese, player);
@@ -172,18 +184,22 @@ public class GameScreen extends ScreenAdapter {
 
         // readies camera on the player
         // clamps camera values - camera detaches near world border to allow player to visit border
-        float clampedX = com.badlogic.gdx.math.MathUtils.clamp(
-            player.getCentreX(),
-            (-WORLD_WIDTH/2f)+viewport.getWorldWidth()/2f,
-            (WORLD_WIDTH/2f)-viewport.getWorldWidth()/2f);
-        float clampedY = com.badlogic.gdx.math.MathUtils.clamp(
-            player.getCentreY(),
-            (-WORLD_HEIGHT/2f)+viewport.getWorldHeight()/2f,
-            (WORLD_HEIGHT/2f)-viewport.getWorldHeight()/2f);
+        float clampedX = com.badlogic.gdx.math.MathUtils.clamp(player.getCentreX(),
+            0 + viewport.getWorldWidth()/2f,
+            WORLD_WIDTH - viewport.getWorldWidth()/2f);
+
+        float clampedY = com.badlogic.gdx.math.MathUtils.clamp(player.getCentreY(),
+            0 + viewport.getWorldHeight()/2f,
+            WORLD_HEIGHT - viewport.getWorldHeight()/2f);
 
 
         camera.position.set(clampedX, clampedY, 0.0f);
         camera.update();
+
+        renderer.setView(camera);
+        renderer.render();
+
+
         batch.setProjectionMatrix(viewport.getCamera().combined);
         camera.update();
 
@@ -196,19 +212,9 @@ public class GameScreen extends ScreenAdapter {
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glLineWidth(3);
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
 
-        batch.draw(campusTexture, -WORLD_WIDTH/2f, -WORLD_HEIGHT/2f);
-
-        batch.end();
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
 
-        // resets goose targeted item - if an item is supposed to be targeted,
-        // this overwrites the null that is set here in the items class - usually update method
-        for (Goose goose : geese) {
-            goose.targetedItem = null;
-        }
         // Iterates through and draws any placed items
         for (Item item : items) {
             item.drawPlaced(geese, shapeRenderer, delta);
@@ -219,6 +225,7 @@ public class GameScreen extends ScreenAdapter {
 
 
         // drawing world objects + entities
+        batch.setProjectionMatrix(camera.combined);
         batch.begin();
         // Iterate through each world object and draw it.
         for (WorldObject obj : worldObjects) {
@@ -236,7 +243,8 @@ public class GameScreen extends ScreenAdapter {
         // Closes the batch
         batch.end();
 
-        // drawing hitboxes -- debugging
+        // -- debugging --
+        // draws hitboxes for geese, player and worldObjects
         if (debugg) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -245,7 +253,6 @@ public class GameScreen extends ScreenAdapter {
             player.drawHitbox(shapeRenderer);
             shapeRenderer.end();
         }
-
 
         // --- Draw UI --- //
         batch.setProjectionMatrix(uiCamera.combined);

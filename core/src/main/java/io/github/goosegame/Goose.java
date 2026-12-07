@@ -8,7 +8,7 @@ import io.github.goosegame.Items.Megaphone;
 import io.github.goosegame.Util.ObjectOperations;
 
 public class Goose extends Entity {
-    float GOOSE_DETECTION_RANGE = 400f;
+    float GOOSE_DETECTION_RANGE = 100000f;
 
     public Item targetedItem;
     float targetX;
@@ -18,24 +18,28 @@ public class Goose extends Entity {
     private static float hitbox_radius = 10f;
 
     // --- Constructors --- //
+
     /**
      * Goose object
+     *
      * @param texture texture of goose object
-     * @param startX x pos
-     * @param startY y pos
-     * @param scale scale of goose - scales hitbox too
+     * @param startX  x pos
+     * @param startY  y pos
+     * @param scale   scale of goose - scales hitbox too
      */
     public Goose(Texture texture, float startX, float startY, float scale) {
         super(texture, startX, startY, hitbox_radius, scale);
         this.speed = 70;
     }
+
     /**
      * Default start pos is (0,0)
+     *
      * @param texture texture of goose object
-     * @param scale scale of goose - scales hitbox too
+     * @param scale   scale of goose - scales hitbox too
      */
     public Goose(Texture texture, float scale) {
-        super(texture, 0, 0, hitbox_radius, scale);
+        super(texture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, hitbox_radius, scale);
         this.speed = 70;
     }
 
@@ -53,9 +57,6 @@ public class Goose extends Entity {
     }
 
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Player player) {
-        // X,Y of target position for the goose
-
-
         // Decrement scare timer
         if (scareDuration > 0) {
             scareDuration -= delta;
@@ -63,22 +64,22 @@ public class Goose extends Entity {
                 targetX = targetedItem.getPlacedX();
                 targetY = targetedItem.getPlacedY();
             }
-        }
-        else {
-            // sets goose target to be either placed item or player.
-            if (targetedItem != null) {
-                targetX = targetedItem.getPlacedX();
-                targetY = targetedItem.getPlacedY();
-            } else {
-                targetX = player.getCentreX();
-                targetY = player.getCentreY();
+        } else {
+                // sets goose target to be either placed item or player.
+                if (targetedItem != null) {
+                    targetX = targetedItem.getPlacedX();
+                    targetY = targetedItem.getPlacedY();
+                } else {
+                    targetX = player.getCentreX();
+                    targetY = player.getCentreY();
+                }
             }
-        }
+
 
         // gets SLD from goose to target
         float dx = targetX - hitbox.x;
         float dy = targetY - hitbox.y;
-        float distance = (float) Math.sqrt(dx*dx + dy*dy);
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
         velocity.x = dx;
         velocity.y = dy;
         velocity.nor();
@@ -91,7 +92,7 @@ public class Goose extends Entity {
             hitbox.x += velocity.x * speed * delta;
             hitbox.y += velocity.y * speed * delta;
         }
-        if ((distance > 0 && distance < 400 ) ) {
+        if ((distance > 0 && distance < GOOSE_DETECTION_RANGE)) {
             // moves goose hitbox based on velocity
             hitbox.x += velocity.x * speed * delta;
             hitbox.y += velocity.y * speed * delta;
@@ -105,7 +106,12 @@ public class Goose extends Entity {
         }
 
         for (int i = 0; i < worldObjects.size; ++i) {
-            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i));
+            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable())
+                ObjectOperations.separate(this, worldObjects.get(i));
         }
+
+        targetedItem = null;
     }
 }
+
+

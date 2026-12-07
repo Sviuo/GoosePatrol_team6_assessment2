@@ -80,34 +80,22 @@ public class ObjectOperations {
         float y;
 
         if (obj instanceof Entity entity) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - entity.getWidth());
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - entity.getHeight());
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - entity.getWidth() - border);
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - entity.getHeight() - border);
 
             y += playerRange;
             x += playerRange;
 
-            if (Math.random() > 0.5) {
-                x *= -1;
-            }
-            if (Math.random() > 0.5) {
-                y *= -1;
-            }
             entity.setCentreX(x);
             entity.setCentreY(y);
         }
         else if (obj instanceof WorldObject worldObject) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH/2f - worldObject.getWidth() - border);
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT/2f - worldObject.getHeight() - border);
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - worldObject.getWidth() - border);
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - worldObject.getHeight() - border);
 
             x += playerRange;
             y += playerRange;
 
-            if (Math.random() > 0.5) {
-                x *= -1;
-            }
-            if (Math.random() > 0.5) {
-                y *= -1;
-            }
             worldObject.setCentreX(x);
             worldObject.setCentreY(y);
         }

@@ -22,9 +22,6 @@ public abstract class Entity {
         this.hitbox.setPosition(startX, startY);
     }
 
-    public Entity() {
-    }
-
     public void draw(SpriteBatch batch) {
         batch.draw(texture, getX(), getY(), getWidth(), getHeight());
     }

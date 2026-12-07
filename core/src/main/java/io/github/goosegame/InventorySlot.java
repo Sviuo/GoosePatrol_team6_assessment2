@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class InventorySlot {
 
-    private float WIDTH = 150f;
+    private float WIDTH = 100f;
     private Item myItem;
     private int index;
 

@@ -29,7 +29,7 @@ public class Player extends Entity {
      * @param scale scale of player - scales hitbox too
      */
     public Player(Texture texture, float scale) {
-        super(texture, 0, 0, hitbox_radius, scale);
+        super(texture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, hitbox_radius, scale);
         this.speed = 120;
     }
 
@@ -45,25 +45,24 @@ public class Player extends Entity {
 
     private void tryPickupItem(Array<Item> items, Array<InventorySlot> invSlots) {
         for (Item item : items) {
-                if (item.distFromPlayer(this) < 60 && item.state == 1) {
-
-                    for (InventorySlot invSlot : invSlots) {
-                        if (invSlot.getItem() == null) {
-                            invSlot.setItem(item);
-                            item.setState(0);
-                            item.setInventorySlot(invSlot);
-                            break;
-                        }
-                    }
+            if (!(item.distFromPlayer(this) < 60 && item.state == 1)) {
+               continue;
+            }
+            for (InventorySlot invSlot : invSlots) {
+                if (invSlot.getItem() == null) {
+                    invSlot.setItem(item);
+                    item.setState(0);
+                    item.setInventorySlot(invSlot);
+                    break;
                 }
             }
+        }
     }
 
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Array<Item> items, Array<InventorySlot> invSlots) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             tryPickupItem(items, invSlots);
         }
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
 
             if (invSlots.get(0).getItem() == null) {
@@ -92,16 +91,16 @@ public class Player extends Entity {
         // updates velocity based on arrow keys. Doesn't increase velocity when at world boundary.
         velocity.set(0,0);
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            if (getCentreX()-getWidth()/2f > -GameScreen.WORLD_WIDTH/2f)velocity.x -= 1;
+            if (getCentreX()-(getWidth()/2f) > 0) velocity.x -= 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            if (getCentreX()+getWidth()/2f < GameScreen.WORLD_WIDTH/2f) velocity.x += 1;
+            if (getCentreX()+(getWidth()/2f) < GameScreen.WORLD_WIDTH) velocity.x += 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            if (getCentreY()+getHeight()/2f < GameScreen.WORLD_HEIGHT/2f) velocity.y += 1;
+            if (getCentreY()+(getHeight()/2f) < GameScreen.WORLD_HEIGHT) velocity.y += 1;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            if (getCentreY()-getHeight()/2f > -GameScreen.WORLD_HEIGHT/2f) velocity.y -= 1;
+            if (getCentreY()-(getHeight()/2f) > 0) velocity.y -= 1;
         }
 
         velocity.nor();
