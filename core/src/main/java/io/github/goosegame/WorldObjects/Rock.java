@@ -17,4 +17,8 @@ public class Rock extends WorldObject {
         super(texture, n_x, n_y, hitbox_radius, scale, true);
     }
 
+    public Rock(Texture texture, float scale) {
+        super(texture, 0, 0, hitbox_radius, scale, true);
+    }
+
 }

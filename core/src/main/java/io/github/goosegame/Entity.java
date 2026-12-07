@@ -22,6 +22,9 @@ public abstract class Entity {
         this.hitbox.setPosition(startX, startY);
     }
 
+    public Entity() {
+    }
+
     public void draw(SpriteBatch batch) {
         batch.draw(texture, getX(), getY(), getWidth(), getHeight());
     }
@@ -64,4 +67,6 @@ public abstract class Entity {
     public float getHeight() {
         return texture.getHeight()*scale;
     }
+    public void setCentreX(float n_x) {hitbox.x = n_x;}
+    public void setCentreY(float n_y) {hitbox.y = n_y;}
 }

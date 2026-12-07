@@ -1,6 +1,7 @@
 package io.github.goosegame;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Texture;
+import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
 import io.github.goosegame.Items.Seeds;
@@ -19,8 +20,8 @@ import com.badlogic.gdx.utils.Array;
 
 public class GameScreen extends ScreenAdapter {
     //Constants
-    protected static float WORLD_HEIGHT = 1080;
-    protected static float WORLD_WIDTH = 1920;
+    public static float WORLD_HEIGHT = 1080;
+    public static float WORLD_WIDTH = 1920;
 
     // Render objects
     private SpriteBatch batch;
@@ -42,12 +43,12 @@ public class GameScreen extends ScreenAdapter {
     private OrthographicCamera uiCamera;
 
     // Contains all the world objects.
-    private Array<WorldObject> worldObjects = new Array<>();
-    private Array<Item> items = new Array<>();
-    private Array<InventorySlot> invSlots = new Array<>();
-    private Array<Goose> geese = new Array<>();
+    private final Array<WorldObject> worldObjects = new Array<>();
+    private final Array<Item> items = new Array<>();
+    private final Array<InventorySlot> invSlots = new Array<>();
+    private final Array<Goose> geese = new Array<>();
     private Player player;
-    private Main game;
+    private final Main game;
 
     // time keeping
     private float gameTimer;
@@ -69,18 +70,28 @@ public class GameScreen extends ScreenAdapter {
         font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
 
-        // Adds goose to geese and instantiates player
-        player = new Player(playerTexture, 0, 0, 0.06f);
-        geese.add(new Goose(gooseTexture, 200, 300, 1.5f));
-        geese.add(new Goose(gooseTexture, 300, 300, 1.5f));
-        geese.add(new Goose(gooseTexture, 400, 250, 1.5f));
-        geese.add(new Goose(gooseTexture, 600, 300, 1.5f));
+        // Just initializes all onscreen objects - this is so they all overlap get assigned a random location each
+        // this location SHOULD avoid some parts of the map when drawn - like water or paths
+        player = new Player(playerTexture,0.06f);
 
-        // Creates world objects
-        worldObjects.add(new Tree(treeTexture, 290, 150, 2f));
-        worldObjects.add(new Tree(treeTexture, 50, -100, 2f));
-        worldObjects.add(new Tree(treeTexture, 190, -220, 2f));
-        worldObjects.add(new Rock(rockTexture, -200, 270, 2f));
+        geese.add(new Goose(gooseTexture,1.5f));
+        geese.add(new Goose(gooseTexture,1.5f));
+        geese.add(new Goose(gooseTexture,1.5f));
+        geese.add(new Goose(gooseTexture,1.5f));
+
+        worldObjects.add(new Tree(treeTexture, 2f));
+        worldObjects.add(new Tree(treeTexture, 2f));
+        worldObjects.add(new Tree(treeTexture, 2f));
+        worldObjects.add(new Rock(rockTexture, 2f));
+
+        // Repositions Geese and worldObjects
+        // checks over all world objects and geese and the player for legal spawn position
+        for (Goose goose : geese) {
+            ObjectOperations.placeObject(goose, geese, worldObjects, player);
+        }
+        for (WorldObject obj : worldObjects) {
+            ObjectOperations.placeObject(obj, geese, worldObjects, player);
+        }
 
         // Create inventory slots
         invSlots.add(new InventorySlot(1));

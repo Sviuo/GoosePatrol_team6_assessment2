@@ -8,15 +8,32 @@ import io.github.goosegame.Util.ObjectOperations;
 
 public class Player extends Entity {
 
-
     private int itemsUsed;
     private static float hitbox_radius = 280f;
 
+    // --- Constructors --- //
+    /**
+     * Player object
+     * @param texture texture of player object
+     * @param startX x pos
+     * @param startY y pos
+     * @param scale scale of player - scales hitbox too
+     */
     public Player(Texture texture, float startX, float startY, float scale) {
         super(texture, startX, startY, hitbox_radius, scale);
         this.speed = 120;
     }
+    /**
+     * Default start pos is (0,0)
+     * @param texture texture of player object
+     * @param scale scale of player - scales hitbox too
+     */
+    public Player(Texture texture, float scale) {
+        super(texture, 0, 0, hitbox_radius, scale);
+        this.speed = 120;
+    }
 
+    // --- Methods --- //
     public void addItemUsed() {
         itemsUsed += 1;
     }

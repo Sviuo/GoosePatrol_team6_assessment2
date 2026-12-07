@@ -13,7 +13,23 @@ public class Tree extends WorldObject {
     private int size;
     private static float hitbox_radius = 15f;
 
+    /**
+     * Tree object
+     * @param texture tree texture
+     * @param n_x x pos
+     * @param n_y y pos
+     * @param scale scales tree - scales hitbox too
+     */
     public Tree(Texture texture, float n_x, float n_y, float scale) {
         super(texture, n_x, n_y, hitbox_radius, scale, true);
+    }
+
+    /**
+     * Creates tree at (0,0)
+     * @param texture tree texture
+     * @param scale scales tree - scales hitbox too
+     */
+    public Tree(Texture texture, float scale) {
+        super(texture, 0 ,0, hitbox_radius, scale, true);
     }
 }

@@ -49,6 +49,18 @@ public abstract class WorldObject {
         ((Circle) hitbox).setRadius(rad);
     }
 
+    public boolean overlaps(Object other) {
+        if (other instanceof WorldObject && other != this) {
+            return ((WorldObject) other).hitbox.overlaps(this.hitbox);
+        }
+        if (other instanceof Entity){
+            return ((Entity) other).hitbox.overlaps(this.hitbox);
+        }
+        else {
+            return false;
+        }
+    }
+
     public float getX() {
         return hitbox.x - getWidth()/2f;
     }
@@ -67,4 +79,6 @@ public abstract class WorldObject {
     public float getHeight() {
         return texture.getHeight() * SCALE;
     }
+    public void setCentreX(float n_x) {hitbox.x = n_x;}
+    public void setCentreY(float n_y) {hitbox.y = n_y;}
 }

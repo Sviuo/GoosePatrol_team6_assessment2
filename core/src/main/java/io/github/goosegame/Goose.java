@@ -17,11 +17,29 @@ public class Goose extends Entity {
     private float scareDuration = 0f;
     private static float hitbox_radius = 10f;
 
+    // --- Constructors --- //
+    /**
+     * Goose object
+     * @param texture texture of goose object
+     * @param startX x pos
+     * @param startY y pos
+     * @param scale scale of goose - scales hitbox too
+     */
     public Goose(Texture texture, float startX, float startY, float scale) {
         super(texture, startX, startY, hitbox_radius, scale);
         this.speed = 70;
     }
+    /**
+     * Default start pos is (0,0)
+     * @param texture texture of goose object
+     * @param scale scale of goose - scales hitbox too
+     */
+    public Goose(Texture texture, float scale) {
+        super(texture, 0, 0, hitbox_radius, scale);
+        this.speed = 70;
+    }
 
+    // --- methods --- //
     public double distanceFromPlayer(Player player) {
         float dist_x = player.getCentreX() - getCentreX();
         float dist_y = player.getCentreY() - getCentreY();
