@@ -43,14 +43,14 @@ public class GameScreen extends ScreenAdapter {
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    private final Texture megaphoneTexture = new Texture("megaphone.png");   // megaphone texture
-    private final Texture playerTexture = new Texture("player.png");         // player texture
-    private final Texture gooseTexture = new Texture("goose.png");           // goose texture
-    private final Texture rockTexture = new Texture("rock.png");             // rock texture
-    private final Texture treeTexture = new Texture("tree.png");             // tree texture
-    private final Texture seedTexture = new Texture("seeds.png");            // seed texture
-    private final Texture campusTexture = new Texture("Campus.png");         // background texture
-    private final TiledMap campusMap = new TmxMapLoader().load("Campus.tmx");
+    public static final TiledMap campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");   // background tiled map
+    private final Texture megaphoneTexture = new Texture("megaphone.png");         // megaphone texture
+    private final Texture playerTexture = new Texture("player.png");               // player texture
+    private final Texture gooseTexture = new Texture("goose.png");                 // goose texture
+    private final Texture rockTexture = new Texture("rock.png");                   // rock texture
+    private final Texture treeTexture = new Texture("tree.png");                   // tree texture
+    private final Texture seedTexture = new Texture("seeds.png");                  // seed texture
+
 
     // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;                        // main camera
@@ -197,7 +197,7 @@ public class GameScreen extends ScreenAdapter {
         camera.update();
 
         renderer.setView(camera);
-        renderer.render();
+        renderer.render();;
 
 
         batch.setProjectionMatrix(viewport.getCamera().combined);

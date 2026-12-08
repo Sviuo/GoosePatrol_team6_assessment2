@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class Megaphone extends Item {
 
-    private float radius = 90;
+    private float radius = 150;
     private float displayRadius = 0;
     private static float SCALE = 0.5f;
     private float megaphoneDuration = 2f;
@@ -21,6 +21,7 @@ public class Megaphone extends Item {
 
     public Megaphone(Texture texture, float n_x, float n_y) {
         super(texture, n_x, n_y, SCALE);
+        radius *= SCALE;
     }
 
     /*

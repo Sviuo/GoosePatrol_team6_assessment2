@@ -19,7 +19,7 @@ public class Seeds extends Item {
     private BitmapFont font = new BitmapFont();
 
     private float health = 10;
-    private float radius = 100;
+    private float radius = 150;
     private static float SCALE = 0.5f;
 
     public Seeds(Texture texture, float n_x, float n_y) {

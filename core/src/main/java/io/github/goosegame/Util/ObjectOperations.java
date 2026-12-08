@@ -4,6 +4,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.*;
 
+import java.util.ArrayList;
+
 
 public class ObjectOperations {
 
@@ -63,6 +65,7 @@ public class ObjectOperations {
     }
 
 
+
     // --- Helper methods --- //
 
     /**
@@ -73,8 +76,8 @@ public class ObjectOperations {
      */
     private static void setMapPos(Object obj, Player player) throws IllegalArgumentException {
 
-        float playerRange = player.getWidth()*2; // stops things spawning too close to player - better than a value as it scales with the player
-        float border = 30f;                      // creates a bit of space around the edge of the map where things won't spawn
+        float playerRange = player.getWidth() * 22; // stops things spawning too close to player - better than a value as it scales with the player
+        float border = 100f;                        // creates a bit of space around the edge of the map where things won't spawn
 
         float x;
         float y;
