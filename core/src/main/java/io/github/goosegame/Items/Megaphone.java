@@ -1,19 +1,18 @@
 package io.github.goosegame.Items;
 
 import io.github.goosegame.Item;
-import io.github.goosegame.Player;
-import io.github.goosegame.Goose;
+import io.github.goosegame.Entities.Player;
+import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 
 public class Megaphone extends Item {
 
-    private float radius = 150;
+    private float radius = 250;
     private float displayRadius;
     private static float SCALE = 0.5f;
     private float megaphoneDuration = 2f;

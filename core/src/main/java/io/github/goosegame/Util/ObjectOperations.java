@@ -3,6 +3,8 @@ package io.github.goosegame.Util;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.*;
+import io.github.goosegame.Entities.Goose;
+import io.github.goosegame.Entities.Player;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
 
@@ -118,8 +120,8 @@ public class ObjectOperations {
     // isOverlapping SHOULD return true when overlapping - not false.
     private static boolean isValid(Object obj, Array<Goose> geese, Array<WorldObject> worldObjects, Player player) throws IllegalArgumentException {
         if (obj instanceof Entity entity) {
-
-            if (TiledOperations.propertyApplies(entity, "building") || TiledOperations.propertyApplies(entity, "tree") || TiledOperations.propertyApplies(entity, "rock")) return false;
+            if (!TiledOperations.propertyAppliesAbsolute(entity, "water"))
+                return false;
 
             if (entity.overlaps(player)) return false;
 
@@ -134,10 +136,10 @@ public class ObjectOperations {
                 }
             }
             return true;
-        }
-        else if(obj instanceof WorldObject worldObject) {
+        } else if (obj instanceof WorldObject worldObject) {
 
-            if (TiledOperations.propertyApplies(worldObject, "water") || TiledOperations.propertyAppliesAbsolute(worldObject, "building")) return false;
+            if (TiledOperations.propertyApplies(worldObject, "water") || TiledOperations.propertyAppliesAbsolute(worldObject, "building"))
+                return false;
 
             if (worldObject.overlaps(player)) return false;
 
@@ -152,12 +154,11 @@ public class ObjectOperations {
                 }
             }
 
-            if (worldObject instanceof Rock ) return (TiledOperations.propertyAppliesAbsolute(worldObject, "rock"));
+            if (worldObject instanceof Rock) return (TiledOperations.propertyAppliesAbsolute(worldObject, "rock"));
             if (worldObject instanceof Tree) return (TiledOperations.propertyAppliesAbsolute(worldObject, "tree"));
 
-            return false;
-        }
-        else {
+            return true; // incase new object passed in so while loop doesn't cause game to hang
+        } else {
             throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
         }
     }

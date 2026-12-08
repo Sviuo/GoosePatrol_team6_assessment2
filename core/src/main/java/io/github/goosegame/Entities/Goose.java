@@ -1,11 +1,12 @@
-package io.github.goosegame;
+package io.github.goosegame.Entities;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.Texture;
-import io.github.goosegame.Items.Megaphone;
+import io.github.goosegame.Entity;
+import io.github.goosegame.GameScreen;
+import io.github.goosegame.Item;
 import io.github.goosegame.Util.ObjectOperations;
+import io.github.goosegame.WorldObject;
 
 public class Goose extends Entity {
     float GOOSE_DETECTION_RANGE = 100000f;
@@ -14,6 +15,7 @@ public class Goose extends Entity {
     float targetX;
     float targetY;
 
+    private final float SCARED_SPEED_MULT = 1.25f;
     private float scareDuration = 0f;
     private static float hitbox_radius = 10f;
 
@@ -85,14 +87,12 @@ public class Goose extends Entity {
         velocity.nor();
 
         // checks goose is scared and has a targeted item
-        // NOT A BUG - if goose scared and in range it triggers both of these statements.
-        //      - this gives geese double speed (they are supposed to be scared after all)
         if (scareDuration > 0) {
             velocity.scl(-1);
-            hitbox.x += velocity.x * speed * delta;
-            hitbox.y += velocity.y * speed * delta;
+            hitbox.x += velocity.x * speed * delta * SCARED_SPEED_MULT;
+            hitbox.y += velocity.y * speed * delta * SCARED_SPEED_MULT;
         }
-        if ((distance > 0 && distance < GOOSE_DETECTION_RANGE)) {
+        else if ((distance > 0 && distance < GOOSE_DETECTION_RANGE)) {
             // moves goose hitbox based on velocity
             hitbox.x += velocity.x * speed * delta;
             hitbox.y += velocity.y * speed * delta;
