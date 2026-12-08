@@ -60,20 +60,24 @@ public class TiledOperations {
         int n_x = (int) (x/5);
         int n_y = (int) (y/5);
 
+        TiledMapTileLayer.Cell cell;
+
         switch (property) {
             case "water" -> {
-                return (waterLayer.getCell(n_x, n_y)) != null;
+                cell = waterLayer.getCell(n_x, n_y);
+                return cell != null && cell.getTile().getProperties().containsKey("waterPresent");
             }
             case "rock" -> {
-                return (rockLayer.getCell(n_x, n_y)) != null;
+                cell = rockLayer.getCell(n_x, n_y);
+                return cell != null && cell.getTile().getProperties().containsKey("rockPlaceable");
             }
             case "tree" -> {
-                // slight problem on the tree layer where i put some tiles where they shouldn't have gone
-                TiledMapTileLayer.Cell treeCell = treeLayer.getCell(n_x, n_y);
-                return treeCell != null && treeCell.getTile().getProperties().containsKey("treePlaceable");
+                cell = treeLayer.getCell(n_x, n_y);
+                return cell != null && cell.getTile().getProperties().containsKey("treePlaceable");
             }
             case "building" -> {
-                return (buildingLayer.getCell(n_x, n_y)) != null;
+                cell = buildingLayer.getCell(n_x, n_y);
+                return cell != null && cell.getTile().getProperties().containsKey("buildingPresent");
             }
         }
         return false;

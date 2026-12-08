@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="Marker" tilewidth="5" tileheight="5" tilecount="100" columns="10">
+<tileset version="1.10" tiledversion="1.12.2" name="SELECT" tilewidth="5" tileheight="5" tilecount="100" columns="10">
  <image source="SELECT.png" width="50" height="50"/>
  <tile id="0">
   <properties>
