@@ -112,6 +112,10 @@ public class Goose extends Entity {
 
         targetedItem = null;
     }
+
+    public boolean isScared() {
+        return scareDuration > 0;
+    }
 }
 
 

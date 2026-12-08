@@ -47,8 +47,6 @@ public class Seeds extends Item {
 
         if (state == 2) {
 
-            health -=  delta;
-
             shapeRenderer.setColor(1, 0, 0, 1);
             shapeRenderer.circle(x, y, radius, 32);
 
@@ -56,10 +54,6 @@ public class Seeds extends Item {
                 if (distFromGoose(goose) < radius) {
                     goose.targetedItem = this;
                 }
-            }
-
-            if (health < 0) {
-                state = -1;
             }
         }
 
@@ -71,7 +65,6 @@ public class Seeds extends Item {
         if (state < 1) {
             return;
         }
-
         spriteBatch.draw(texture, x - (size/2f), y - (size/2f), size, size);
 
         if (state == 2) {
@@ -82,6 +75,13 @@ public class Seeds extends Item {
 
     @Override
     public void update(float delta, Array<Goose> geese, Player player) {
-        // not needed yet
+
+        if (state == 2)  {
+            health -=  delta;
+        }
+
+        if (health < 0) {
+            state = -1;
+        }
     }
 }

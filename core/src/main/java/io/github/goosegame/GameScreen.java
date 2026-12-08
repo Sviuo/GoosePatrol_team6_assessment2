@@ -32,7 +32,7 @@ public class GameScreen extends ScreenAdapter {
     public float PLAYER_SCALE = 0.03f;         // scales size of player
     public float GOOSE_SCALE = 0.6f;           // scales size of geese
     public int GEESE_AMOUNT = 30;              // number of geese to be drawn
-    public int ROCK_AMOUNT = 30;               // number of rocks to be drawn
+    public int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     public int TREE_AMOUNT = 30;               // number of trees to be drawn
 
     // Render objects
