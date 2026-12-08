@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-up" width="384" height="216" tilewidth="5" tileheight="5" infinite="0" nextlayerid="3" nextobjectid="1">
- <imagelayer id="2" name="Image Layer 1">
-  <image source="Campus.png" width="1920" height="1080"/>
- </imagelayer>
-</map>

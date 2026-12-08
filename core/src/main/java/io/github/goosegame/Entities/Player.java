@@ -1,15 +1,18 @@
-package io.github.goosegame;
+package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.*;
 import io.github.goosegame.Util.ObjectOperations;
+import io.github.goosegame.Util.TiledOperations;
 
 public class Player extends Entity {
 
     private int itemsUsed;
     private static float hitbox_radius = 280f;
+    private static final float SLOWED_MULT = 0.7f;
 
     // --- Constructors --- //
     /**
@@ -45,7 +48,7 @@ public class Player extends Entity {
 
     private void tryPickupItem(Array<Item> items, Array<InventorySlot> invSlots) {
         for (Item item : items) {
-            if (!(item.distFromPlayer(this) < 60 && item.state == 1)) {
+            if (!(item.distFromPlayer(this) < 60 && item.getState() == 1)) {
                continue;
             }
             for (InventorySlot invSlot : invSlots) {
@@ -104,11 +107,19 @@ public class Player extends Entity {
         }
 
         velocity.nor();
-        hitbox.x += velocity.x * speed * delta;
-        hitbox.y += velocity.y * speed * delta;
+        // only triggers when player is completely surrounded by water
+        if (TiledOperations.propertyAppliesAbsolute(this, "water")) {
+            hitbox.x += velocity.x * speed * SLOWED_MULT * delta;
+            hitbox.y += velocity.y * speed * SLOWED_MULT * delta;
+        }
+        else {
+            hitbox.x += velocity.x * speed * delta;
+            hitbox.y += velocity.y * speed * delta;
+        }
 
         for (int i = 0; i < worldObjects.size; ++i) {
             if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i));
         }
+
     }
 }

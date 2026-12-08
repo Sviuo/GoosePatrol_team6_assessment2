@@ -81,4 +81,5 @@ public abstract class WorldObject {
     }
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}
+    public float getHitbox_radius() {return hitbox_rad;}
 }

@@ -13,7 +13,7 @@ import io.github.goosegame.WorldObject;
 public class Tree extends WorldObject {
 
     private int size;
-    private static float hitbox_radius = 15f;
+    private static float hitbox_radius = 14f;
 
     /**
      * Tree object

@@ -4,7 +4,11 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import io.github.goosegame.Entities.Collider;
+import io.github.goosegame.Entities.Goose;
+import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Util.ObjectOperations;
+import io.github.goosegame.Util.TiledOperations;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
 import io.github.goosegame.Items.Seeds;
@@ -31,9 +35,9 @@ public class GameScreen extends ScreenAdapter {
     public float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     public float PLAYER_SCALE = 0.03f;         // scales size of player
     public float GOOSE_SCALE = 0.6f;           // scales size of geese
-    public int GEESE_AMOUNT = 20;              // number of geese to be drawn
-    public int ROCK_AMOUNT = 10;               // number of rocks to be drawn
-    public int TREE_AMOUNT = 10;               // number of trees to be drawn
+    public int GEESE_AMOUNT = 30;              // number of geese to be drawn
+    public int ROCK_AMOUNT = 20;               // number of rocks to be drawn
+    public int TREE_AMOUNT = 30;               // number of trees to be drawn
 
     // Render objects
     private SpriteBatch batch;                      // used for batch drawing
@@ -43,20 +47,21 @@ public class GameScreen extends ScreenAdapter {
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    private final Texture megaphoneTexture = new Texture("megaphone.png");   // megaphone texture
-    private final Texture playerTexture = new Texture("player.png");         // player texture
-    private final Texture gooseTexture = new Texture("goose.png");           // goose texture
-    private final Texture rockTexture = new Texture("rock.png");             // rock texture
-    private final Texture treeTexture = new Texture("tree.png");             // tree texture
-    private final Texture seedTexture = new Texture("seeds.png");            // seed texture
-    private final Texture campusTexture = new Texture("Campus.png");         // background texture
-    private final TiledMap campusMap = new TmxMapLoader().load("Campus.tmx");
+    public static TiledMap campusMap;                                                   // background tiled map
+    private final Texture megaphoneTexture = new Texture("megaphone.png");         // megaphone texture
+    private final Texture playerTexture = new Texture("player.png");               // player texture
+    private final Texture gooseTexture = new Texture("goose.png");                 // goose texture
+    private final Texture rockTexture = new Texture("rock.png");                   // rock texture
+    private final Texture treeTexture = new Texture("tree.png");                   // tree texture
+    private final Texture seedTexture = new Texture("seeds.png");                  // seed texture
+
 
     // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;                        // main camera
     private OrthographicCamera uiCamera;                      // UI camera
 
     // Contains all the world objects.
+    private Array<Collider> worldCollision;                      // all colliders for buildings
     private final Array<WorldObject> worldObjects = new Array<>();     // all placed worldObjects - i.e trees and rocks
     private final Array<Item> items = new Array<>();                   // all game items - not just inventory
     private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
@@ -79,6 +84,8 @@ public class GameScreen extends ScreenAdapter {
     * this is called every time the window is set.*/
     @Override
     public void show() {
+        campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
+        worldCollision = TiledOperations.tileColliders("building");
         batch = new SpriteBatch();
         font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
@@ -138,13 +145,17 @@ public class GameScreen extends ScreenAdapter {
 
         // Setting/Resetting pause state and timer
         gameTimer = 300f;
-        paused = false;
+        paused = true;
     }
 
     /* Updates entities and other things reliant on delta */
     public boolean update(float delta) {
         gameTimer -= delta;
         player.update(delta, worldObjects, geese, items, invSlots);
+
+        for (Collider collider : worldCollision) {
+            collider.update(delta, geese, player);
+        }
 
         for (Item item : items) {
             item.update(delta, geese, player);
@@ -159,7 +170,11 @@ public class GameScreen extends ScreenAdapter {
                 dispose();
                 return false;
             }
+            goose.clampToWorld();
         }
+        player.clampToWorld();
+        // clamps needed after collider update so they cant push things out of bounds
+
         return true;
     }
 
@@ -197,7 +212,7 @@ public class GameScreen extends ScreenAdapter {
         camera.update();
 
         renderer.setView(camera);
-        renderer.render();
+        renderer.render();;
 
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
@@ -227,15 +242,19 @@ public class GameScreen extends ScreenAdapter {
         // drawing world objects + entities
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        // Iterate through each world object and draw it.
-        for (WorldObject obj : worldObjects) {
-            obj.draw(batch);
-        }
+
         // Iterates through and draws all items on the ground
         for (Item item : items) {
             item.drawItem(batch);
         }
+
         player.draw(batch);
+
+        // Iterate through each world object and draw it.
+        for (WorldObject obj : worldObjects) {
+            obj.draw(batch);
+        }
+
         // Iterates through and draws all goose objects in geese.
         for (Goose goose : geese) {
             goose.draw(batch);
@@ -250,6 +269,7 @@ public class GameScreen extends ScreenAdapter {
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             for (WorldObject obj : worldObjects) obj.drawHitbox(shapeRenderer);
             for (Goose goose : geese) goose.drawHitbox(shapeRenderer);
+            for (Collider collider : worldCollision) collider.drawHitbox(shapeRenderer);
             player.drawHitbox(shapeRenderer);
             shapeRenderer.end();
         }
@@ -314,5 +334,6 @@ public class GameScreen extends ScreenAdapter {
         treeTexture.dispose();
         seedTexture.dispose();
         megaphoneTexture.dispose();
+        campusMap.dispose();
     }
 }
