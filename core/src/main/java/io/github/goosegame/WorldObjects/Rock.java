@@ -12,7 +12,7 @@ import io.github.goosegame.WorldObject;
 public class Rock extends WorldObject {
 
     private int size;
-    private static float hitbox_radius = 15f;
+    private static float hitbox_radius = 10f;
 
     public Rock(Texture texture, float n_x, float n_y, float scale) {
         super(texture, n_x, n_y, hitbox_radius, scale, true);

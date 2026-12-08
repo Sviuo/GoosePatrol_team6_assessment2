@@ -16,7 +16,7 @@ public class TiledOperations {
     protected static final TiledMapTileLayer buildingLayer = (TiledMapTileLayer) map.getLayers().get("Buildings");
 
     /**
-     * Checks tiles in hotbox for property - it applies to the object if property is present
+     * Checks at least 1 tile in hotbox for property
      * @param obj object to check for
      * @param property layer property
      * @return true/false
@@ -30,6 +30,24 @@ public class TiledOperations {
 
         return false;
     }
+
+    /**
+     * Checks all tiles in hotbox have property
+     * @param obj object to check for
+     * @param property layer property
+     * @return true/false
+     */
+    public static boolean propertyAppliesAbsolute(Object obj, String property) {
+        ArrayList<ArrayList<Integer>> tiles = getTiles(obj);
+
+        for (ArrayList<Integer> pos : tiles) {
+            if (!hasProperty(property, pos.get(0), pos.get(1))) return false;
+        }
+
+        return true;
+    }
+
+
 
     /**
      * Checks if a tile has a property - converts from position to world units inside
@@ -50,7 +68,9 @@ public class TiledOperations {
                 return (rockLayer.getCell(n_x, n_y)) != null;
             }
             case "tree" -> {
-                return (treeLayer.getCell(n_x, n_y)) != null;
+                // slight problem on the tree layer where i put some tiles where they shouldn't have gone
+                TiledMapTileLayer.Cell treeCell = treeLayer.getCell(n_x, n_y);
+                return treeCell != null && treeCell.getTile().getProperties().containsKey("treePlaceable");
             }
             case "building" -> {
                 return (buildingLayer.getCell(n_x, n_y)) != null;
@@ -69,7 +89,7 @@ public class TiledOperations {
         ArrayList<ArrayList<Integer>> output = new ArrayList<>();
         if (obj instanceof Entity entity) {
             for (int i = (int) (entity.getCentreX() - entity.getHitbox_radius()); i <= (int) (entity.getCentreX() + entity.getHitbox_radius()); ++i) {
-                for (int j = (int) (entity.getCentreY() - entity.getHitbox_radius()); i <= (int) (entity.getCentreY() + entity.getHitbox_radius()); ++i) {
+                for (int j = (int) (entity.getCentreY() - entity.getHitbox_radius()); j <= (int) (entity.getCentreY() + entity.getHitbox_radius()); ++j) {
                     ArrayList<Integer> pair = new ArrayList<>(2);
                     pair.add(i);
                     pair.add(j);
@@ -78,7 +98,7 @@ public class TiledOperations {
             }
         } else if (obj instanceof WorldObject worldObject) {
             for (int i = (int) (worldObject.getCentreX() - worldObject.getHitbox_radius()); i <= (int) (worldObject.getCentreX() + worldObject.getHitbox_radius()); ++i) {
-                for (int j = (int) (worldObject.getCentreY() - worldObject.getHitbox_radius()); i <= (int) (worldObject.getCentreY() + worldObject.getHitbox_radius()); ++i) {
+                for (int j = (int) (worldObject.getCentreY() - worldObject.getHitbox_radius()); j <= (int) (worldObject.getCentreY() + worldObject.getHitbox_radius()); ++j) {
                     ArrayList<Integer> pair = new ArrayList<>(2);
                     pair.add(i);
                     pair.add(j);

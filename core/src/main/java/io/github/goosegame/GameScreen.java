@@ -31,9 +31,9 @@ public class GameScreen extends ScreenAdapter {
     public float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     public float PLAYER_SCALE = 0.03f;         // scales size of player
     public float GOOSE_SCALE = 0.6f;           // scales size of geese
-    public int GEESE_AMOUNT = 20;              // number of geese to be drawn
-    public int ROCK_AMOUNT = 10;               // number of rocks to be drawn
-    public int TREE_AMOUNT = 10;               // number of trees to be drawn
+    public int GEESE_AMOUNT = 30;              // number of geese to be drawn
+    public int ROCK_AMOUNT = 30;               // number of rocks to be drawn
+    public int TREE_AMOUNT = 30;               // number of trees to be drawn
 
     // Render objects
     private SpriteBatch batch;                      // used for batch drawing
@@ -43,7 +43,7 @@ public class GameScreen extends ScreenAdapter {
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    public static final TiledMap campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");   // background tiled map
+    public static TiledMap campusMap;                                                   // background tiled map
     private final Texture megaphoneTexture = new Texture("megaphone.png");         // megaphone texture
     private final Texture playerTexture = new Texture("player.png");               // player texture
     private final Texture gooseTexture = new Texture("goose.png");                 // goose texture
@@ -79,6 +79,7 @@ public class GameScreen extends ScreenAdapter {
     * this is called every time the window is set.*/
     @Override
     public void show() {
+        campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
         batch = new SpriteBatch();
         font = new BitmapFont();
         shapeRenderer = new ShapeRenderer();
@@ -138,7 +139,7 @@ public class GameScreen extends ScreenAdapter {
 
         // Setting/Resetting pause state and timer
         gameTimer = 300f;
-        paused = false;
+        paused = true;
     }
 
     /* Updates entities and other things reliant on delta */
@@ -314,5 +315,6 @@ public class GameScreen extends ScreenAdapter {
         treeTexture.dispose();
         seedTexture.dispose();
         megaphoneTexture.dispose();
+        campusMap.dispose();
     }
 }

@@ -3,8 +3,8 @@ package io.github.goosegame.Util;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.*;
-
-import java.util.ArrayList;
+import io.github.goosegame.WorldObjects.Rock;
+import io.github.goosegame.WorldObjects.Tree;
 
 
 public class ObjectOperations {
@@ -60,7 +60,7 @@ public class ObjectOperations {
         boolean valid = false;
         while (!valid) {
             setMapPos(obj, player);
-            valid = (!isOverlapping(obj, geese, worldObjects, player));
+            valid = (isValid(obj, geese, worldObjects, player));
         }
     }
 
@@ -75,29 +75,26 @@ public class ObjectOperations {
      * @throws IllegalArgumentException when obj is not of type Entity or WorldObject
      */
     private static void setMapPos(Object obj, Player player) throws IllegalArgumentException {
-
-        float playerRange = player.getWidth() * 22; // stops things spawning too close to player - better than a value as it scales with the player
-        float border = 100f;                        // creates a bit of space around the edge of the map where things won't spawn
-
+        float border = 50f;                        // creates a bit of space around the edge of the map where things won't spawn
         float x;
         float y;
 
         if (obj instanceof Entity entity) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - entity.getWidth() - border);
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - entity.getHeight() - border);
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - entity.getWidth() - 2*border);
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - entity.getHeight() - 2*border);
 
-            y += playerRange;
-            x += playerRange;
+            x += border;
+            y += border;
 
             entity.setCentreX(x);
             entity.setCentreY(y);
         }
         else if (obj instanceof WorldObject worldObject) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - worldObject.getWidth() - border);
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - worldObject.getHeight() - border);
+            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - worldObject.getWidth() - 2*border);
+            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - worldObject.getHeight() - 2*border);
 
-            x += playerRange;
-            y += playerRange;
+            x += border;
+            y += border;
 
             worldObject.setCentreX(x);
             worldObject.setCentreY(y);
@@ -119,35 +116,45 @@ public class ObjectOperations {
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     //  ^^ yes we do always invert it, but for readability
     // isOverlapping SHOULD return true when overlapping - not false.
-    private static boolean isOverlapping(Object obj, Array<Goose> geese, Array<WorldObject> worldObjects, Player player) throws IllegalArgumentException {
+    private static boolean isValid(Object obj, Array<Goose> geese, Array<WorldObject> worldObjects, Player player) throws IllegalArgumentException {
         if (obj instanceof Entity entity) {
-            if (entity.overlaps(player)) return true;
+
+            if (TiledOperations.propertyApplies(entity, "building") || TiledOperations.propertyApplies(entity, "tree") || TiledOperations.propertyApplies(entity, "rock")) return false;
+
+            if (entity.overlaps(player)) return false;
 
             for (int i = 0; i < geese.size; ++i) {
                 if (entity.overlaps(geese.get(i))) {
-                    return true;
+                    return false;
                 }
             }
             for (int i = 0; i < worldObjects.size; ++i) {
                 if (entity.overlaps(worldObjects.get(i))) {
-                    return true;
+                    return false;
                 }
             }
-            return false;
+            return true;
         }
         else if(obj instanceof WorldObject worldObject) {
-            if (worldObject.overlaps(player)) return true;
+
+            if (TiledOperations.propertyApplies(worldObject, "water") || TiledOperations.propertyAppliesAbsolute(worldObject, "building")) return false;
+
+            if (worldObject.overlaps(player)) return false;
 
             for (int i = 0; i < geese.size; ++i) {
                 if (worldObject.overlaps(geese.get(i))) {
-                    return true;
+                    return false;
                 }
             }
             for (int i = 0; i < worldObjects.size; ++i) {
                 if (worldObject.overlaps(worldObjects.get(i))) {
-                    return true;
+                    return false;
                 }
             }
+
+            if (worldObject instanceof Rock ) return (TiledOperations.propertyAppliesAbsolute(worldObject, "rock"));
+            if (worldObject instanceof Tree) return (TiledOperations.propertyAppliesAbsolute(worldObject, "tree"));
+
             return false;
         }
         else {
