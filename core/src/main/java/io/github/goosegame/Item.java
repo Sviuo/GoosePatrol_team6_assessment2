@@ -26,13 +26,15 @@ public abstract class Item {
     // --- attributes --- //
     protected float x;                      // x pos
     protected float y;                      // y pos
+    protected float placedX;            // returns pos X of placed item if placed
+    protected float placedY;            // return pos Y of placed item if placed
+
     public final float SCALE;               // scale of the placed megaphone
     protected InventorySlot invSlot;  // slot connected to item
     protected float size = 50;        // size of texture
     protected Texture texture;        // texture of item
     protected int state = 1;          // state of item
-    protected float placedX;            // returns pos X of placed item if placed
-    protected float placedY;            // return pos Y of placed item if placed
+
 
     public Item(Texture texture, float n_x, float n_y, float SCALE) {
         x = n_x;
@@ -43,12 +45,10 @@ public abstract class Item {
     }
 
     public void drawItem(SpriteBatch spriteBatch) {
-
         // If item is not dropped / placed, don't draw.
         if (state < 1) {
             return;
         }
-        System.out.println("Drawing sprite!");
         spriteBatch.draw(texture, x - (size / 2), y - (size / 2), size, size);
     }
 

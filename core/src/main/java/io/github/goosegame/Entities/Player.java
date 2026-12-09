@@ -11,8 +11,15 @@ import io.github.goosegame.Util.TiledOperations;
 public class Player extends Entity {
 
     private int itemsUsed;
-    private static float hitbox_radius = 280f;
-    private static final float SLOWED_MULT = 0.7f;
+
+    private final Array<Item> items;
+    private final Array<InventorySlot> invSlots;
+
+    private static final float BASE_RADIUS = 280f;       // base radius - is scaled by constructor
+    private static final float SLOWED_MULTI = 0.7f;      // slowness multiplier
+    private static final float SPEED = 120f;             // base speed
+
+    private float speed;       // current speed
 
     // --- Constructors --- //
     /**
@@ -22,72 +29,48 @@ public class Player extends Entity {
      * @param startY y pos
      * @param scale scale of player - scales hitbox too
      */
-    public Player(Texture texture, float startX, float startY, float scale) {
-        super(texture, startX, startY, hitbox_radius, scale);
-        this.speed = 120;
+    public Player(Texture texture, float startX, float startY, float scale,  Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots) {
+        super(texture, startX, startY, BASE_RADIUS, scale, null, geese, worldObjects);
+        items = allItems;
+        invSlots = slots;
+        speed = SPEED;
     }
+
     /**
      * Default start pos is (0,0)
      * @param texture texture of player object
      * @param scale scale of player - scales hitbox too
      */
-    public Player(Texture texture, float scale) {
-        super(texture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, hitbox_radius, scale);
-        this.speed = 120;
+    public Player(Texture texture, float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots) {
+        super(texture, 0, 0, BASE_RADIUS, scale, null, geese, worldObjects);
+        items = allItems;
+        invSlots = slots;
+        speed = SPEED;
     }
 
     // --- Methods --- //
-    public void addItemUsed() {
-        itemsUsed += 1;
-    }
+    public void update(float delta) {
+        speed = SPEED; // reset speed
 
-    public int getItemUsedCount() {
-        return itemsUsed;
-    }
-
-
-    private void tryPickupItem(Array<Item> items, Array<InventorySlot> invSlots) {
-        for (Item item : items) {
-            if (!(item.distFromPlayer(this) < 60 && item.getState() == 1)) {
-               continue;
-            }
-            for (InventorySlot invSlot : invSlots) {
-                if (invSlot.getItem() == null) {
-                    invSlot.setItem(item);
-                    item.setState(0);
-                    item.setInventorySlot(invSlot);
-                    break;
-                }
-            }
-        }
-    }
-
-    public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Array<Item> items, Array<InventorySlot> invSlots) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            tryPickupItem(items, invSlots);
+            tryPickupItems();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
-
             if (invSlots.get(0).getItem() == null) {
                 return;
             }
-
             invSlots.get(0).getItem().useItem(this, geese);
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
-
             if (invSlots.get(1).getItem() == null) {
                 return;
             }
-
             invSlots.get(1).getItem().useItem(this, geese);
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) {
-
             if (invSlots.get(2).getItem() == null) {
                 return;
             }
-
             invSlots.get(2).getItem().useItem(this, geese);
         }
 
@@ -109,17 +92,43 @@ public class Player extends Entity {
         velocity.nor();
         // only triggers when player is completely surrounded by water
         if (TiledOperations.propertyAppliesAbsolute(this, "water")) {
-            hitbox.x += velocity.x * speed * SLOWED_MULT * delta;
-            hitbox.y += velocity.y * speed * SLOWED_MULT * delta;
+            speed *= SLOWED_MULTI;
         }
-        else {
-            hitbox.x += velocity.x * speed * delta;
-            hitbox.y += velocity.y * speed * delta;
-        }
+
+        hitbox.x += velocity.x * speed * delta;
+        hitbox.y += velocity.y * speed * delta;
+
 
         for (int i = 0; i < worldObjects.size; ++i) {
-            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i));
+            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i), 1f);
         }
 
+        clampToWorld();
     }
+
+    public void addItemUsed() {
+        itemsUsed += 1;
+    }
+
+    public int getItemUsedCount() {
+        return itemsUsed;
+    }
+
+    private void tryPickupItems() {
+        for (Item item : items) {
+            if (!(item.distFromPlayer(this) < 60 && item.getState() == 1)) {
+               continue;
+            }
+            for (InventorySlot invSlot : invSlots) {
+                if (invSlot.getItem() == null) {
+                    invSlot.setItem(item);
+                    item.setState(0);
+                    item.setInventorySlot(invSlot);
+                    break;
+                }
+            }
+        }
+    }
+
+
 }

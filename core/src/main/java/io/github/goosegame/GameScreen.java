@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
+import io.github.goosegame.Util.EntityTable;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.Util.TiledOperations;
 import io.github.goosegame.WorldObjects.Rock;
@@ -26,28 +27,30 @@ import com.badlogic.gdx.utils.Array;
 
 public class GameScreen extends ScreenAdapter {
     //Constants
-    public static float WORLD_HEIGHT = 1080;               // world height
-    public static float WORLD_WIDTH = 1920;                // world width
-    public static float WORLD_CENTRE_X = WORLD_WIDTH/2f;   // half world width
-    public static float WORLD_CENTRE_Y = WORLD_HEIGHT/2f;  // half world height
+    public static float SCREEN_WIDTH;                       // Screen Width
+    public static float SCREEN_HEIGHT;                      // Screen height
+    public static float WORLD_HEIGHT;                       // world height
+    public static float WORLD_WIDTH;                        // world width
+    public static float WORLD_CENTRE_X;                     // half world width
+    public static float WORLD_CENTRE_Y;                     // half world height
 
-    public int INVENTORY_AMOUNT = 5;           // number of inventory spaces
-    public float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
-    public float PLAYER_SCALE = 0.03f;         // scales size of player
-    public float GOOSE_SCALE = 0.6f;           // scales size of geese
-    public int GEESE_AMOUNT = 30;              // number of geese to be drawn
-    public int ROCK_AMOUNT = 20;               // number of rocks to be drawn
-    public int TREE_AMOUNT = 30;               // number of trees to be drawn
+    private final int INVENTORY_AMOUNT = 5;           // number of inventory spaces
+    private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
+    private final float PLAYER_SCALE = 0.03f;         // scales size of player
+    private final float GOOSE_SCALE = 0.6f;           // scales size of geese
+    private final int MAX_GEESE = 30;                 // max number of geese to instantiated
+    private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
+    private final int TREE_AMOUNT = 30;               // number of trees to be drawn
 
     // Render objects
     private SpriteBatch batch;                      // used for batch drawing
     private BitmapFont font;                        // font
     private ShapeRenderer shapeRenderer;            // shape render - used for batch drawing shapes
-    private FitViewport viewport;                   // game view
+    public static FitViewport viewport;             // game view
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    public static TiledMap campusMap;                                                   // background tiled map
+    private static TiledMap campusMap;                                                         // background tiled map
     private final Texture megaphoneTexture = new Texture("megaphone.png");         // megaphone texture
     private final Texture playerTexture = new Texture("player.png");               // player texture
     private final Texture gooseTexture = new Texture("goose.png");                 // goose texture
@@ -55,13 +58,12 @@ public class GameScreen extends ScreenAdapter {
     private final Texture treeTexture = new Texture("tree.png");                   // tree texture
     private final Texture seedTexture = new Texture("seeds.png");                  // seed texture
 
-
     // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;                        // main camera
     private OrthographicCamera uiCamera;                      // UI camera
 
     // Contains all the world objects.
-    private Array<Collider> worldCollision;                      // all colliders for buildings
+    private Array<Collider> worldCollision;                            // all colliders for buildings
     private final Array<WorldObject> worldObjects = new Array<>();     // all placed worldObjects - i.e trees and rocks
     private final Array<Item> items = new Array<>();                   // all game items - not just inventory
     private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
@@ -69,12 +71,19 @@ public class GameScreen extends ScreenAdapter {
     private Player player;                                             // player object
     private final Main game;                                           // Main object - used for game.setScreen, allows screens
 
+    // Collision Lookup tables
+    private EntityTable entityTable;
+
     // time keeping
-    private float gameTimer;                                           // time left of the game
+    private float gameTimer;                                            // time left of the game
+    private float nextGoose = 0;                                        // time till next goose
+    private final float GOOSE_INTERVAL = 1f;                            // goose spawn interval
+    private final float GRACE = 5f;                                     // time before geese spawn
+    private float graceEnd;                                             // time stamp where grace ends gameTimer - grace
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    private boolean debugg = false;                                    // should be used whenever adding debugg lines to allow easy disabling
+    public static final boolean DEBUG = true;                                // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         this.game = game;
@@ -84,19 +93,7 @@ public class GameScreen extends ScreenAdapter {
     * this is called every time the window is set.*/
     @Override
     public void show() {
-        campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
-        worldCollision = TiledOperations.tileColliders("building");
-        batch = new SpriteBatch();
-        font = new BitmapFont();
-        shapeRenderer = new ShapeRenderer();
-        renderer = new OrthogonalTiledMapRenderer(campusMap, 1f);
-
-        // populating arrays
-        player = new Player(playerTexture,GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, PLAYER_SCALE);
-
-        for (int i = 0; i < GEESE_AMOUNT; ++i) {
-            geese.add(new Goose(gooseTexture, GOOSE_SCALE));
-        }
+        // populating array with rocks and trees
         for (int i = 0; i < ROCK_AMOUNT; ++i) {
             worldObjects.add(new Rock(rockTexture, WORLD_OBJECTS_SCALE));
         }
@@ -104,19 +101,40 @@ public class GameScreen extends ScreenAdapter {
             worldObjects.add(new Tree(treeTexture, WORLD_OBJECTS_SCALE));
         }
 
-        // Repositions Geese and worldObjects
-        // checks over all world objects and geese and the player for legal spawn position
-        for (Goose goose : geese) {
-            ObjectOperations.placeObject(goose, geese, worldObjects, player);
-        }
-        for (WorldObject obj : worldObjects) {
-            ObjectOperations.placeObject(obj, geese, worldObjects, player);
-        }
-
         // Create inventory slots
         for (int i = 0; i < INVENTORY_AMOUNT; ++i) {
             invSlots.add(new InventorySlot(i+1));
         }
+
+        // instantiate player
+        player = new Player(playerTexture, PLAYER_SCALE, geese, worldObjects, items, invSlots);
+
+        campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
+
+        TiledOperations.initialise(campusMap, player, geese, worldObjects);
+        ObjectOperations.initialise(player, geese, worldObjects);
+
+        WORLD_HEIGHT = TiledOperations.layer_h * TiledOperations.tile_h;
+        WORLD_WIDTH = TiledOperations.layer_w * TiledOperations.tile_w;
+        WORLD_CENTRE_X = WORLD_WIDTH/2f;
+        WORLD_CENTRE_Y = WORLD_HEIGHT/2f;
+        SCREEN_HEIGHT = Gdx.graphics.getHeight();
+        SCREEN_WIDTH = Gdx.graphics.getWidth();
+        worldCollision = TiledOperations.tileColliders("building");
+
+        // set positions after TiledOperation and ObjectOperations initialized
+        player.setCentreX(WORLD_CENTRE_X);
+        player.setCentreY(WORLD_CENTRE_Y);
+        for (WorldObject obj : worldObjects) {
+            ObjectOperations.placeObject(obj);
+        }
+
+        entityTable = new EntityTable(player, geese, worldCollision);
+
+        batch = new SpriteBatch();
+        font = new BitmapFont();
+        shapeRenderer = new ShapeRenderer();
+        renderer = new OrthogonalTiledMapRenderer(campusMap, 1f);
 
         // Readies camera
         camera = new OrthographicCamera();
@@ -145,36 +163,60 @@ public class GameScreen extends ScreenAdapter {
 
         // Setting/Resetting pause state and timer
         gameTimer = 300f;
-        paused = true;
+        graceEnd = gameTimer - GRACE;
+        paused = false;
     }
 
-    /* Updates entities and other things reliant on delta */
+    /**
+     *  Contains update calls for all objects - Call twice to update fully.
+     *  Slower computers make render calls slower so forcing this method to update twice in 2
+     *  steps makes collisions more stable on lower end machines.
+     *  @param delta is divided by 2 - time since last render call
+     */
     public boolean update(float delta) {
-        gameTimer -= delta;
-        player.update(delta, worldObjects, geese, items, invSlots);
 
-        for (Collider collider : worldCollision) {
-            collider.update(delta, geese, player);
-        }
+        gameTimer -= delta;
+        nextGoose -= delta;
+
+        player.update(delta);
 
         for (Item item : items) {
             item.update(delta, geese, player);
         }
-
         for (Goose goose : geese) {
-            goose.update(delta, worldObjects, geese, player);
+            goose.update(delta);
 
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
-            if (goose.overlaps(player)) {
+            if (goose.overlaps(player) && !DEBUG) {
                 game.setScreen(new GameOverScreen(game, "You were caught by a goose!"));
                 dispose();
                 return false;
             }
-            goose.clampToWorld();
         }
-        player.clampToWorld();
-        // clamps needed after collider update so they cant push things out of bounds
 
+        // rebuild table before collisions
+        entityTable.rebuild(player, geese);
+
+        Array<Entity> near = new Array<>();
+
+        for (Goose goose : geese) {
+            entityTable.getNearby(goose, near);
+            for (int i = 0; i < near.size; ++i) {
+                Entity other = near.get(i);
+
+                if (other instanceof Collider && goose.overlaps(other))
+                    ObjectOperations.separate(goose, other, 2f);
+                else if (other instanceof  Goose && goose != other && goose.overlaps(other))
+                    ObjectOperations.separate(goose, other, 1f);
+            }
+        }
+        entityTable.getNearby(player, near);
+        for (int i = 0; i < near.size; ++i) {
+            Entity other = near.get(i);
+
+            if (other instanceof Collider && player.overlaps(other))
+                ObjectOperations.separate(player, other, 2f);
+        }
         return true;
     }
 
@@ -190,22 +232,32 @@ public class GameScreen extends ScreenAdapter {
             paused = !paused;
         }
 
+        if (gameTimer <= graceEnd) {
+            if (nextGoose <= 0) {
+                nextGoose = GOOSE_INTERVAL;
+                Goose goose = new Goose(gooseTexture, GOOSE_SCALE, player, geese, worldObjects);
+                ObjectOperations.placeObjectOffScreen(goose);
+                geese.add(goose);
+            }
+        }
+
         // update all objects when not paused
         if (!paused) {
-            if(!update(delta)) {
-                return;
-            }
+            if (!update(delta)) return;
         }
 
         // readies camera on the player
         // clamps camera values - camera detaches near world border to allow player to visit border
-        float clampedX = com.badlogic.gdx.math.MathUtils.clamp(player.getCentreX(),
-            0 + viewport.getWorldWidth()/2f,
-            WORLD_WIDTH - viewport.getWorldWidth()/2f);
+        float vp_width = viewport.getWorldWidth()/2f;
+        float vp_height = viewport.getWorldHeight()/2f;
+        float clampedX = com.badlogic.gdx.math.MathUtils.clamp(
+            player.getCentreX(),
+            0 + vp_width,
+            WORLD_WIDTH - vp_width);
 
         float clampedY = com.badlogic.gdx.math.MathUtils.clamp(player.getCentreY(),
-            0 + viewport.getWorldHeight()/2f,
-            WORLD_HEIGHT - viewport.getWorldHeight()/2f);
+            0 + vp_height,
+            WORLD_HEIGHT - vp_height);
 
 
         camera.position.set(clampedX, clampedY, 0.0f);
@@ -252,19 +304,20 @@ public class GameScreen extends ScreenAdapter {
 
         // Iterate through each world object and draw it.
         for (WorldObject obj : worldObjects) {
-            obj.draw(batch);
+            if (!ObjectOperations.isOffScreen(obj)) obj.draw(batch);
         }
 
         // Iterates through and draws all goose objects in geese.
         for (Goose goose : geese) {
-            goose.draw(batch);
+            if (!ObjectOperations.isOffScreen(goose)) goose.draw(batch);
         }
         // Closes the batch
         batch.end();
 
+
         // -- debugging --
         // draws hitboxes for geese, player and worldObjects
-        if (debugg) {
+        if (DEBUG) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             for (WorldObject obj : worldObjects) obj.drawHitbox(shapeRenderer);
@@ -293,8 +346,8 @@ public class GameScreen extends ScreenAdapter {
 
             font.getData().setScale(2f);
 
-            float text_x = Gdx.graphics.getWidth() * 0.01f;
-            float text_y = Gdx.graphics.getHeight() * 0.99f - font.getLineHeight();
+            float text_x = SCREEN_HEIGHT * 0.01f;
+            float text_y = SCREEN_WIDTH * 0.99f - font.getLineHeight();
 
             font.draw(batch, "Time Remaining: " + (int) gameTimer, text_x, text_y);
             font.draw(batch, "Items Used: " + player.getItemUsedCount(), text_x, text_y - font.getLineHeight() - 10);
@@ -335,5 +388,6 @@ public class GameScreen extends ScreenAdapter {
         seedTexture.dispose();
         megaphoneTexture.dispose();
         campusMap.dispose();
+        renderer.dispose();
     }
 }
