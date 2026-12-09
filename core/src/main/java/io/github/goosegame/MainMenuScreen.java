@@ -9,9 +9,9 @@ import com.badlogic.gdx.Input;
 
 public class MainMenuScreen implements Screen {
 
-    private SpriteBatch batch;
-    private BitmapFont font;
-    private Main game;
+    private final SpriteBatch batch;
+    private final BitmapFont font;
+    private final Main game;
 
     public MainMenuScreen(Main game) {
         this.game = game;

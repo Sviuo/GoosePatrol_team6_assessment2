@@ -8,10 +8,10 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 public abstract class WorldObject {
 
     private float hitbox_rad;
-    private boolean isCollidable;
-    private float SCALE;
+    private final boolean isCollidable;
+    private final float SCALE;
 
-    private Texture texture;
+    private final Texture texture;
     public Circle hitbox;
 
 

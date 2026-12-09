@@ -14,7 +14,7 @@ public class Megaphone extends Item {
 
     private float radius = 250;
     private float displayRadius;
-    private static float SCALE = 0.5f;
+    private static final float SCALE = 0.5f;
     private float megaphoneDuration = 2f;
 
 
@@ -27,8 +27,6 @@ public class Megaphone extends Item {
     When megaphone is used, loops through all geese and if in a certain radius, stun them for  5 seconds duration.*/
     @Override
     public void useItem(Player player, Array<Goose> geese) {
-        System.out.println("Megaphone used!");
-
         displayRadius = 0;
 
         player.addItemUsed();
@@ -46,18 +44,15 @@ public class Megaphone extends Item {
 
     @Override
     public void update(float delta, Array<Goose> geese, Player player) {
-
         if (displayRadius > radius) {
             state = -1;
         }
 
         if (state == 2) {
-
             displayRadius += (radius * delta)/megaphoneDuration;
-
             for (Goose goose : geese) {
                 if (distFromGoose(goose) < radius) {
-                    if(!goose.isScared()) goose.scare(3);
+                    if(!goose.isScared() && goose.targetedItem != this) goose.scare(3);
                     goose.targetedItem = this;
                 }
             }

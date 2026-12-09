@@ -4,22 +4,37 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.*;
+import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.Entities.Goose;
+import io.github.goosegame.Entities.Player;
 
 public abstract class Entity {
+    protected final Player player;
+    protected final Array<Goose> geese;
+    protected final Array<WorldObject> worldObjects;
 
-    public Vector2 velocity = new Vector2(0, 0);
-    public Circle hitbox;
-    protected float hitbox_radius;
-    protected int speed;
-    protected Texture texture;
-    protected float scale;
+    protected final Vector2 velocity = new Vector2(0, 0);   // velocity of entity
+    public final Circle hitbox;                                 // entity hitbox
+    protected final Texture texture;                               // texture of entity
+    protected float hitbox_radius;                                 // scaled hitbox
 
-    public Entity(Texture texture, float startX, float startY, float radius, float scale) {
+    protected final float SCALE;               // scale of entity - scales texture and radius
+    protected final float BASE_RADIUS;         // base radius - is scaled by the constructor
+
+    public Entity(Texture texture, float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
+        this.player = player;
+        this.geese = geese;
+        this.worldObjects = worldObjects;
+
         this.texture = texture;
-        this.scale = scale;
-        hitbox_radius = radius * scale;
+        this.SCALE = scale;
+        BASE_RADIUS = radius;
+
+        hitbox_radius = BASE_RADIUS * SCALE;
+
         hitbox = new Circle(startX, startY, hitbox_radius);
-        this.hitbox.setPosition(startX, startY);
+        hitbox.setPosition(startX, startY);
+
     }
 
     /**
@@ -72,7 +87,6 @@ public abstract class Entity {
         return hitbox.x;
     }
     public float getHitbox_radius() {return hitbox_radius;}
-    public float getSpeed() {return speed;}
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}
 
@@ -81,20 +95,20 @@ public abstract class Entity {
     // 2nd return statement just precaution as they should be almost equivalent
     public float getWidth(){
         if (texture != null)
-            return texture.getWidth()*scale;
+            return texture.getWidth()*SCALE;
         return hitbox_radius*2;}
     public float getHeight() {
         if (texture != null)
-            return texture.getHeight()*scale;
+            return texture.getHeight()*SCALE;
         return hitbox_radius*2;}
     public float getX() {
         if (texture != null)
-            return hitbox.x - (texture.getWidth()*scale)/2f;
+            return hitbox.x - (texture.getWidth()*SCALE)/2f;
         return hitbox.x - hitbox_radius;
     }
     public float getY() {
         if (texture != null)
-            return hitbox.y - (texture.getHeight()*scale)/2f;
+            return hitbox.y - (texture.getHeight()*SCALE)/2f;
         return hitbox.y - hitbox_radius;
     }
 }

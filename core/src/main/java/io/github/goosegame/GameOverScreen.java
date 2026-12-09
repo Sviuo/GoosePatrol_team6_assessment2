@@ -1,7 +1,6 @@
 package io.github.goosegame;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -10,10 +9,12 @@ import com.badlogic.gdx.Input;
 
 
 public class GameOverScreen extends ScreenAdapter {
-    private SpriteBatch batch;
-    private BitmapFont font;
-    private Main game;
-    private String reason;
+
+    private final SpriteBatch batch;
+    private final BitmapFont font;
+    private final Main game;
+    private final String reason;
+
     public GameOverScreen(Main game, String n_reason) {
         this.game = game;
         reason = n_reason;

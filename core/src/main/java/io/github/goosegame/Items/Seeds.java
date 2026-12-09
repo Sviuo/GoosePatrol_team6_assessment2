@@ -14,11 +14,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 public class Seeds extends Item {
 
-    private BitmapFont font = new BitmapFont();
+    private final BitmapFont font = new BitmapFont();
 
     private float health = 10;
     private float radius = 250;
-    private static float SCALE = 0.5f;
+    private static final float SCALE = 0.5f;
 
     public Seeds(Texture texture, float n_x, float n_y) {
         super(texture, n_x, n_y, SCALE);
@@ -27,7 +27,6 @@ public class Seeds extends Item {
 
     @Override
     public void useItem(Player player, Array<Goose> geese) {
-        System.out.println("Seeds used!");
         player.addItemUsed();
 
         state = 2;
@@ -72,12 +71,11 @@ public class Seeds extends Item {
 
     @Override
     public void update(float delta, Array<Goose> geese, Player player) {
-
         if (state == 2)  {
             health -=  delta;
         }
 
-        if (health < 0) {
+        if (health < 0 && state != -1) {
             state = -1;
         }
     }

@@ -5,9 +5,9 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class InventorySlot {
 
-    private float WIDTH = 100f;
+    private final float WIDTH = 100f;
     private Item myItem;
-    private int index;
+    private final int index;
 
     public InventorySlot(int n_index) {
         index = n_index;
@@ -23,7 +23,6 @@ public class InventorySlot {
     }
 
     public void drawIcon(SpriteBatch spriteBatch) {
-
         float x = WIDTH * (index - 1);
 
         if (myItem != null) {
