@@ -2,6 +2,7 @@ package io.github.goosegame.Util;
 
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entity;
@@ -53,9 +54,10 @@ public class TiledOperations {
             for (int x = 0; x < layer_w; ++x) {
                 if (layer.getCell(x,y) == null) continue;
                 if (isEdge(layer, x, y)){
-                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_w + tile_h/2f));
+                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_w + tile_h/2f, 3.5f));
                 }
             }
+
         }
         return colliders;
     }
@@ -156,6 +158,26 @@ public class TiledOperations {
             layer.getCell(x+1, y) == null || layer.getCell(x, y+1) == null ||
             layer.getCell(x+1, y-1) == null || layer.getCell(x-1, y+1) == null
         );
+    }
+
+    /**
+     * Returns the pos of the nearest null neighbour from a tile
+     * @param x
+     * @param y
+     * @param property
+     * @return
+     */
+    public static Vector2 nullNeighbour(int x , int y, String property) {
+        TiledMapTileLayer layer = getLayer(property);
+        if (layer.getCell(x-1, y) == null) return new Vector2(x-1, y);
+        if (layer.getCell(x, y-1) == null) return new Vector2(x, y-1);
+        if (layer.getCell(x+1, y) == null) return new Vector2(x+1, y);
+        if (layer.getCell(x, y+1) == null) return new Vector2(x, y+1);
+        if (layer.getCell(x+1, y+1) == null) return new Vector2(x+1, y+1);
+        if (layer.getCell(x-1, y-1) == null) return new Vector2(x-1, y-1);
+        if (layer.getCell(x+1, y-1) == null) return new Vector2(x+1, y-1);
+        if (layer.getCell(x-1, y+1) == null) return new Vector2(x-1, y+1);
+        return new Vector2(0,0);
     }
 
     private static TiledMapTileLayer getLayer(String property) {

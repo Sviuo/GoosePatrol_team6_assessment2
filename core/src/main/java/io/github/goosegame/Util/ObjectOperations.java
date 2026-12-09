@@ -17,7 +17,7 @@ public class ObjectOperations {
      * @param obj 'actor' the one that remains still
      * @throws  IllegalArgumentException when obj is not of type Entity or WorldObject
      */
-    public static void separate(Entity target, Object obj) throws IllegalArgumentException {
+    public static void separate(Entity target, Object obj, float force) throws IllegalArgumentException {
         float distance;
         float minDistance;
         if (obj instanceof Entity actor ) {
@@ -29,8 +29,8 @@ public class ObjectOperations {
                 // Push each goose away from the other by half the overlap distance
                 Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
 
-                target.hitbox.x += separationDir.x * (overlap * 0.5f);
-                target.hitbox.y += separationDir.y * (overlap * 0.5f);
+                target.hitbox.x += (separationDir.x * (overlap * 0.5f * force));
+                target.hitbox.y += separationDir.y * (overlap * 0.5f * force);
             }
         }
         else if (obj instanceof WorldObject actor) {
@@ -42,8 +42,8 @@ public class ObjectOperations {
                 // Push each goose away from the other by half the overlap distance
                 Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
 
-                target.hitbox.x += separationDir.x * (overlap * 0.5f);
-                target.hitbox.y += separationDir.y * (overlap * 0.5f);
+                target.hitbox.x += separationDir.x * (overlap * 0.5f * force);
+                target.hitbox.y += separationDir.y * (overlap * 0.5f * force);
             }
         }
         else {

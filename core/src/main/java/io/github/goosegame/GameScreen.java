@@ -47,7 +47,7 @@ public class GameScreen extends ScreenAdapter {
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    public static TiledMap campusMap;                                                   // background tiled map
+    public static TiledMap campusMap;                                                         // background tiled map
     private final Texture megaphoneTexture = new Texture("megaphone.png");         // megaphone texture
     private final Texture playerTexture = new Texture("player.png");               // player texture
     private final Texture gooseTexture = new Texture("goose.png");                 // goose texture
@@ -74,7 +74,7 @@ public class GameScreen extends ScreenAdapter {
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    private boolean debugg = false;                                    // should be used whenever adding debugg lines to allow easy disabling
+    private final boolean DEBUG = true;                                    // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         this.game = game;
@@ -149,33 +149,34 @@ public class GameScreen extends ScreenAdapter {
     }
 
     /* Updates entities and other things reliant on delta */
-    public boolean update(float delta) {
-        gameTimer -= delta;
-        player.update(delta, worldObjects, geese, items, invSlots);
+    public void update(float delta) {
+        float half_delta = delta/2f;
 
-        for (Collider collider : worldCollision) {
-            collider.update(delta, geese, player);
-        }
+        gameTimer -= half_delta;
+
+        player.update(half_delta, worldObjects, geese, items, invSlots);
 
         for (Item item : items) {
-            item.update(delta, geese, player);
+            item.update(half_delta, geese, player);
         }
 
         for (Goose goose : geese) {
-            goose.update(delta, worldObjects, geese, player);
+            goose.update(half_delta, worldObjects, geese, player);
 
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
-            if (goose.overlaps(player)) {
+            if (goose.overlaps(player) && !DEBUG) {
                 game.setScreen(new GameOverScreen(game, "You were caught by a goose!"));
                 dispose();
-                return false;
             }
             goose.clampToWorld();
         }
+        // updates colliders post movement
+        for (Collider collider : worldCollision) {
+            collider.update(half_delta, geese, player);
+        }
+
         player.clampToWorld();
         // clamps needed after collider update so they cant push things out of bounds
-
-        return true;
     }
 
     /* Called once a frame.*/
@@ -192,9 +193,8 @@ public class GameScreen extends ScreenAdapter {
 
         // update all objects when not paused
         if (!paused) {
-            if(!update(delta)) {
-                return;
-            }
+            update(delta);
+            update(delta);
         }
 
         // readies camera on the player
@@ -262,9 +262,10 @@ public class GameScreen extends ScreenAdapter {
         // Closes the batch
         batch.end();
 
+
         // -- debugging --
         // draws hitboxes for geese, player and worldObjects
-        if (debugg) {
+        if (DEBUG) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             for (WorldObject obj : worldObjects) obj.drawHitbox(shapeRenderer);

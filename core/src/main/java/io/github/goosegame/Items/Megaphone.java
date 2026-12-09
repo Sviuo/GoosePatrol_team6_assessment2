@@ -57,7 +57,7 @@ public class Megaphone extends Item {
 
             for (Goose goose : geese) {
                 if (distFromGoose(goose) < radius) {
-                    if(!goose.isScared()) goose.scare(2);
+                    if(!goose.isScared()) goose.scare(3);
                     goose.targetedItem = this;
                 }
             }

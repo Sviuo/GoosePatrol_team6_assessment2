@@ -72,8 +72,10 @@ public abstract class Entity {
         return hitbox.x;
     }
     public float getHitbox_radius() {return hitbox_radius;}
+    public float getSpeed() {return speed;}
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}
+
 
     // getters that use textures MAY have to deal with a null texture -
     // 2nd return statement just precaution as they should be almost equivalent

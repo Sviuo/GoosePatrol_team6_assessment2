@@ -1,5 +1,6 @@
 package io.github.goosegame.Entities;
 
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.Texture;
 import io.github.goosegame.Entity;
@@ -9,15 +10,16 @@ import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObject;
 
 public class Goose extends Entity {
-    float GOOSE_DETECTION_RANGE = 100000f;
-
     public Item targetedItem;
     float targetX;
     float targetY;
 
+    private final float SPEED = 70;
     private final float SCARED_SPEED_MULT = 1.25f;
     private float scareDuration = 0f;
     private static float hitbox_radius = 10f;
+
+    private float speed = 0;
 
     // --- Constructors --- //
 
@@ -31,7 +33,6 @@ public class Goose extends Entity {
      */
     public Goose(Texture texture, float startX, float startY, float scale) {
         super(texture, startX, startY, hitbox_radius, scale);
-        this.speed = 70;
     }
 
     /**
@@ -42,7 +43,6 @@ public class Goose extends Entity {
      */
     public Goose(Texture texture, float scale) {
         super(texture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, hitbox_radius, scale);
-        this.speed = 70;
     }
 
     // --- methods --- //
@@ -59,6 +59,8 @@ public class Goose extends Entity {
     }
 
     public void update(float delta, Array<WorldObject> worldObjects, Array<Goose> geese, Player player) {
+        speed = SPEED;
+
         // Decrement scare timer
         if (scareDuration > 0) {
             scareDuration -= delta;
@@ -89,26 +91,28 @@ public class Goose extends Entity {
         // checks goose is scared and has a targeted item
         if (scareDuration > 0) {
             velocity.scl(-1);
-            hitbox.x += velocity.x * speed * delta * SCARED_SPEED_MULT;
-            hitbox.y += velocity.y * speed * delta * SCARED_SPEED_MULT;
+            speed *= SCARED_SPEED_MULT;
         }
-        else if ((distance > 0 && distance < GOOSE_DETECTION_RANGE)) {
-            // moves goose hitbox based on velocity
-            hitbox.x += velocity.x * speed * delta;
-            hitbox.y += velocity.y * speed * delta;
-        }
+
+        hitbox.x += velocity.x * speed * delta;
+        hitbox.y += velocity.y * speed * delta;
+
 
 
         for (int i = 0; i < geese.size; ++i) {
             if (geese.get(i).hitbox.overlaps(this.hitbox) && this != geese.get(i)) {
-                ObjectOperations.separate(geese.get(i), this);
+                ObjectOperations.separate(geese.get(i), this, 1f);
             }
         }
 
+        if (this.overlaps(player)) ObjectOperations.separate(this, player, 0.5f);
+
         for (int i = 0; i < worldObjects.size; ++i) {
             if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable())
-                ObjectOperations.separate(this, worldObjects.get(i));
+                ObjectOperations.separate(this, worldObjects.get(i), 1f);
         }
+
+
 
         targetedItem = null;
     }

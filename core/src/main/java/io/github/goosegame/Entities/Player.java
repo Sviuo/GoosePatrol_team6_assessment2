@@ -118,7 +118,7 @@ public class Player extends Entity {
         }
 
         for (int i = 0; i < worldObjects.size; ++i) {
-            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i));
+            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i), 1f);
         }
 
     }
