@@ -98,7 +98,7 @@ public class Player extends Entity {
         hitbox.x += velocity.x * speed * delta;
         hitbox.y += velocity.y * speed * delta;
 
-
+        // not many world objects so we just check all of them
         for (int i = 0; i < worldObjects.size; ++i) {
             if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i), 1f);
         }

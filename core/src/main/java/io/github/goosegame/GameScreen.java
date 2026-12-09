@@ -68,6 +68,7 @@ public class GameScreen extends ScreenAdapter {
     private final Array<Item> items = new Array<>();                   // all game items - not just inventory
     private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
     private final Array<Goose> geese = new Array<>();                  // all geese
+    private final Array<Entity> entities = new Array<>();               // all none-Collider entities
     private Player player;                                             // player object
     private final Main game;                                           // Main object - used for game.setScreen, allows screens
 
@@ -164,7 +165,7 @@ public class GameScreen extends ScreenAdapter {
         // Setting/Resetting pause state and timer
         gameTimer = 300f;
         graceEnd = gameTimer - GRACE;
-        paused = false;
+        paused = true;
     }
 
     /**
@@ -178,16 +179,17 @@ public class GameScreen extends ScreenAdapter {
         gameTimer -= delta;
         nextGoose -= delta;
 
-        player.update(delta);
+        entities.clear();
+        entityTable.getMovingEntities(entities);
 
         for (Item item : items) {
             item.update(delta, geese, player);
         }
-        for (Goose goose : geese) {
-            goose.update(delta);
+        for (Entity entity : entities) {
+            entity.update(delta);
 
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
-            if (goose.overlaps(player) && !DEBUG) {
+            if (entity instanceof Goose && entity.overlaps(player) && !DEBUG) {
                 game.setScreen(new GameOverScreen(game, "You were caught by a goose!"));
                 dispose();
                 return false;
@@ -206,7 +208,7 @@ public class GameScreen extends ScreenAdapter {
 
                 if (other instanceof Collider && goose.overlaps(other))
                     ObjectOperations.separate(goose, other, 2f);
-                else if (other instanceof  Goose && goose != other && goose.overlaps(other))
+                else if (other instanceof Goose && goose != other && goose.overlaps(other))
                     ObjectOperations.separate(goose, other, 1f);
             }
         }
@@ -216,6 +218,8 @@ public class GameScreen extends ScreenAdapter {
 
             if (other instanceof Collider && player.overlaps(other))
                 ObjectOperations.separate(player, other, 2f);
+            if (other instanceof Goose)
+                ObjectOperations.separate(other, player, 2f);
         }
         return true;
     }
@@ -223,6 +227,7 @@ public class GameScreen extends ScreenAdapter {
     /* Called once a frame.*/
     @Override
     public void render(float delta){
+
         // reset screen
         Gdx.gl.glClearColor(39 / 255f, 110 / 255f, 58 / 255f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -259,13 +264,11 @@ public class GameScreen extends ScreenAdapter {
             0 + vp_height,
             WORLD_HEIGHT - vp_height);
 
-
         camera.position.set(clampedX, clampedY, 0.0f);
         camera.update();
 
         renderer.setView(camera);
         renderer.render();;
-
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
         camera.update();
@@ -346,8 +349,8 @@ public class GameScreen extends ScreenAdapter {
 
             font.getData().setScale(2f);
 
-            float text_x = SCREEN_HEIGHT * 0.01f;
-            float text_y = SCREEN_WIDTH * 0.99f - font.getLineHeight();
+            float text_x = SCREEN_WIDTH * 0.01f;
+            float text_y = SCREEN_HEIGHT * 0.99f - font.getLineHeight();
 
             font.draw(batch, "Time Remaining: " + (int) gameTimer, text_x, text_y);
             font.draw(batch, "Items Used: " + player.getItemUsedCount(), text_x, text_y - font.getLineHeight() - 10);

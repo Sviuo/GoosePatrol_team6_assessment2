@@ -92,7 +92,6 @@ public class TiledOperations {
         for (ArrayList<Integer> pos : getTiles(obj)) {
             if (hasProperty(property, pos.get(0), pos.get(1))) return true;
         }
-
         return false;
     }
 
@@ -103,9 +102,7 @@ public class TiledOperations {
      * @return true/false
      */
     public static boolean propertyAppliesAbsolute(Object obj, String property) {
-        ArrayList<ArrayList<Integer>> tiles = getTiles(obj);
-
-        for (ArrayList<Integer> pos : tiles) {
+        for (ArrayList<Integer> pos : getTiles(obj)) {
             if (!hasProperty(property, pos.get(0), pos.get(1))) return false;
         }
 

@@ -98,7 +98,7 @@ public class ObjectOperations {
                 // if off-screen then placement location *might* be valid
                 if (isOffScreen(entity)) valid = true;
 
-                // as long as not on water and not touching building spawn location allowed
+                // as long as not touching building spawn location allowed
                 if (TiledOperations.propertyApplies(entity, "building")) {
                     valid = false;
                 }
@@ -125,10 +125,10 @@ public class ObjectOperations {
                 entity.getCentreY() > y_upper || entity.getCentreY() < y_lower;
         }
         else if (obj instanceof WorldObject worldObject) {
-            float x_upper = GameScreen.viewport.getWorldWidth() / 2f + player.getCentreX() + worldObject.getWidth();
-            float x_lower = player.getCentreX() - GameScreen.viewport.getWorldWidth() / 2f - worldObject.getWidth();
-            float y_upper = GameScreen.viewport.getWorldHeight() / 2f + player.getCentreY() + worldObject.getHeight();
-            float y_lower = player.getCentreY() - GameScreen.viewport.getWorldHeight() / 2f - worldObject.getHeight();
+            float x_upper = cameraPos.x + width + worldObject.getWidth();
+            float x_lower = cameraPos.x - width - worldObject.getWidth();
+            float y_upper = cameraPos.y + height + worldObject.getHeight();
+            float y_lower = cameraPos.y - height - worldObject.getHeight();
 
             return worldObject.getCentreX() > x_upper || worldObject.getCentreX() < x_lower ||
                 worldObject.getCentreY() > y_upper || worldObject.getCentreY() < y_lower;
@@ -206,7 +206,7 @@ public class ObjectOperations {
             return true;
         } else if (obj instanceof WorldObject worldObject) {
 
-            if (TiledOperations.propertyApplies(worldObject, "water") || TiledOperations.propertyAppliesAbsolute(worldObject, "building"))
+            if (TiledOperations.propertyApplies(worldObject, "water") || TiledOperations.propertyApplies(worldObject, "building"))
                 return false;
 
             if (worldObject.overlaps(player)) return false;

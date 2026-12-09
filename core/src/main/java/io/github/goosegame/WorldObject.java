@@ -30,7 +30,6 @@ public abstract class WorldObject {
         return isCollidable;
     }
 
-
     public void changePos(float n_x, float n_y) {
         hitbox.x = n_x;
         hitbox.y = n_y;

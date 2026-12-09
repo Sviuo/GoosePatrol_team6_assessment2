@@ -12,4 +12,9 @@ public class Collider extends Entity {
     public Collider(float startX, float startY, float radius, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
         super(null, startX, startY, radius, 1f, player, geese, worldObjects);
     }
+
+    @Override
+    public void update(float delta) {
+
+    }
 }

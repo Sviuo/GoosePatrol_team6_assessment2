@@ -79,6 +79,9 @@ public abstract class Entity {
         hitbox.y = MathUtils.clamp(hitbox.y, getHeight() / 2f, GameScreen.WORLD_HEIGHT - getHeight() / 2f);
     }
 
+    // --- Abstract methods --- //
+    public abstract void update(float delta);
+
     // --- Getters and Setters --- //
     public float getCentreY() {
         return hitbox.y;
@@ -111,4 +114,5 @@ public abstract class Entity {
             return hitbox.y - (texture.getHeight()*SCALE)/2f;
         return hitbox.y - hitbox_radius;
     }
+
 }

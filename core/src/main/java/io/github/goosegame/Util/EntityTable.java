@@ -10,8 +10,8 @@ import java.util.*;
 
 public class EntityTable {
 
-    private final Array<Entity> contents;
-    private final Array<Collider> collision;
+    private final Array<Entity> moving_entities;
+    private final Array<Collider> collision_entities;
     private final Map<Long , Array<Entity>> cells_Moving;
     private final Map<Long, Array<Entity>> cells_Colliders;
     private final float cellSize = TiledOperations.tile_h;
@@ -24,14 +24,14 @@ public class EntityTable {
      * @param colliders all colliders
      */
     public EntityTable(Player player, Array<Goose> geese, Array<Collider> colliders) {
-        contents = new Array<>();
-        collision = new Array<>();
+        moving_entities = new Array<>();
+        collision_entities = new Array<>();
         cells_Moving = new HashMap<>();
         cells_Colliders = new HashMap<>();
 
-        contents.addAll(geese);;
-        contents.add(player);
-        collision.addAll(colliders);
+        moving_entities.addAll(geese);;
+        moving_entities.add(player);
+        collision_entities.addAll(colliders);
 
 
         for (int x = 0; x < TiledOperations.layer_w; ++x)
@@ -50,13 +50,13 @@ public class EntityTable {
      * Rebuilds table - just empties and repopulates all the arrays
      */
     public void rebuild(Player player, Array<Goose> geese) {
-        contents.clear();
+        moving_entities.clear();
 
-        contents.addAll(geese);
-        contents.add(player);
+        moving_entities.addAll(geese);
+        moving_entities.add(player);
 
         largestHitbox = 0f;
-        for (Entity entity : contents)
+        for (Entity entity : moving_entities)
             if (entity.getHitbox_radius() > largestHitbox)
                 largestHitbox = entity.getHitbox_radius();
 
@@ -69,7 +69,7 @@ public class EntityTable {
     private void mapCollision() {
         Array<Entity> current;
 
-        for (Entity entity : collision) {
+        for (Entity entity : collision_entities) {
             long pos = position(((int) (entity.getCentreX() / cellSize)),
                 ((int) (entity.getCentreY() / cellSize)));
 
@@ -93,7 +93,7 @@ public class EntityTable {
     private void populate() {
         Array<Entity> current;
 
-        for (Entity entity : contents) {
+        for (Entity entity : moving_entities) {
             long pos = position(((int) (entity.getCentreX() / cellSize)),
                 ((int) (entity.getCentreY() / cellSize)));
 
@@ -143,10 +143,12 @@ public class EntityTable {
         return null;
     }
 
-    public  Array<Entity> getFullContents() {
-        Array<Entity> output = contents;
-        output.addAll(collision);
-        return output;
+    public void getFullContents(Array<Entity> entities) {
+        entities.addAll(collision_entities);
+        entities.addAll(moving_entities);
+    }
+    public void getMovingEntities(Array<Entity> entities) {
+        entities.addAll(moving_entities);
     }
 
 
