@@ -62,19 +62,19 @@ public class Player extends Entity {
             if (invSlots.get(0).getItem() == null) {
                 return;
             }
-            invSlots.get(0).getItem().useItem(this, geese);
+            invSlots.get(0).getItem().useItem();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
             if (invSlots.get(1).getItem() == null) {
                 return;
             }
-            invSlots.get(1).getItem().useItem(this, geese);
+            invSlots.get(1).getItem().useItem();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) {
             if (invSlots.get(2).getItem() == null) {
                 return;
             }
-            invSlots.get(2).getItem().useItem(this, geese);
+            invSlots.get(2).getItem().useItem();
         }
 
         // updates velocity based on arrow keys. Doesn't increase velocity when at world boundary.

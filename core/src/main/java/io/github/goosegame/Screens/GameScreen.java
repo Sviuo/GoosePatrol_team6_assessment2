@@ -154,8 +154,8 @@ public class GameScreen extends ScreenAdapter {
                 Gdx.graphics.getHeight());
 
         // Give startup seed to player's inventory slot
-        Seeds seeds = new Seeds(seedTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y);
-        Megaphone megaphone = new Megaphone(megaphoneTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y);
+        Seeds seeds = new Seeds(seedTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, player, geese);
+        Megaphone megaphone = new Megaphone(megaphoneTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, player, geese);
 
         items.add(seeds);
         items.add(megaphone);
@@ -189,7 +189,7 @@ public class GameScreen extends ScreenAdapter {
 
         // update items and entities
         for (Item item : items)
-            item.update(delta, geese, player);
+            item.update(delta);
 
         for (Entity entity : entities) {
             entity.update(delta);
@@ -297,7 +297,7 @@ public class GameScreen extends ScreenAdapter {
 
         // Iterates through and draws any placed items
         for (Item item : items) {
-            item.drawPlaced(geese, shapeRenderer, delta);
+            item.drawPlacedEffect(shapeRenderer, delta);
         }
         shapeRenderer.end();
 

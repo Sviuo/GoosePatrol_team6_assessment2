@@ -24,37 +24,63 @@ States:
 
 public abstract class Item {
     // --- attributes --- //
-    protected float x;                      // x pos
-    protected float y;                      // y pos
-    protected float placedX;            // returns pos X of placed item if placed
-    protected float placedY;            // return pos Y of placed item if placed
+    protected float x;                   // x pos - used when on the map
+    protected float y;                   // y pos - used when on the map
+    protected float placedX;             // x pos of placed item if placed
+    protected float placedY;             // y pos of placed item if placed
+    protected final float SCALE;         // scale of the placed item
+    protected final float SIZE;          // scaled size of item
+    protected float size = 50;           // Base size of item - assume the texture is square
 
-    public final float SCALE;               // scale of the placed megaphone
-    protected InventorySlot invSlot;  // slot connected to item
-    protected float size = 50;        // size of texture
-    protected Texture texture;        // texture of item
-    protected int state = 1;          // state of item
+    // --- objects --- //
+    protected InventorySlot invSlot;     // slot connected to item
+    protected Texture texture;           // texture of item
+
+    // --- local references --- //
+    protected final Player player;       // local reference to player
+    protected final Array<Goose> geese;  // local reference to geese
+
+    // --- states --- //
+    protected int state = 1;             // state of item
 
 
-    public Item(Texture texture, float n_x, float n_y, float SCALE) {
+    public Item(Texture texture, float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
         x = n_x;
         y = n_y;
+
         this.SCALE = SCALE;
         this.texture = texture;
-        size *= SCALE;
+        this.player = player;
+        this.geese = geese;
+
+        SIZE = SCALE * size;
     }
 
+    /**
+     * Draws when the item is dropped / placed
+     * @param spriteBatch draw batch
+     */
     public void drawItem(SpriteBatch spriteBatch) {
         // If item is not dropped / placed, don't draw.
         if (state < 1) {
             return;
         }
-        spriteBatch.draw(texture, x - (size / 2), y - (size / 2), size, size);
+        spriteBatch.draw(texture, x - (SIZE / 2), y - (SIZE / 2), SIZE, SIZE);
     }
+
+    /**
+     * Shortcut to draw items inventory icon
+     * @param batch draw batch
+     */
     public void drawIcon(SpriteBatch batch) {
         this.invSlot.drawIcon(batch);
     }
 
+    /**
+     * Gets the items distance from player
+     * @param player distance from this player
+     * @return distance
+     */
     public double distFromPlayer(Player player) {
         float x_distance = player.getCentreX() - x;
         float y_distance = player.getCentreY() - y;
@@ -62,6 +88,11 @@ public abstract class Item {
         return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
     }
 
+    /**
+     * Gets the items distance from Goose
+     * @param goose distance from this goose
+     * @return distance
+     */
     public double distFromGoose(Goose goose) {
         float x_distance = goose.getCentreX() - x;
         float y_distance = goose.getCentreY() - y;
@@ -70,9 +101,10 @@ public abstract class Item {
     }
 
     // --- abstract methods --- //
-    public abstract void update(float delta, Array<Goose> geese, Player player);
-    public abstract void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta);
-    public abstract void useItem(Player player, Array<Goose> geese);
+    public abstract void update(float delta);                                          // used when something about the item requires time based updates
+    public abstract void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta);   // used when an item should have some drawn effect when placed
+    public abstract void useItem();                                                    // called when item has been triggered
+
 
     // --- getters and setters --- //
     public float getX() {

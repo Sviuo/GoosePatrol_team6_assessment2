@@ -20,15 +20,16 @@ public class Megaphone extends Item {
     private final float SCARE_TIME = 2.25f;              // time goose is scared for
 
 
-    public Megaphone(Texture texture, float n_x, float n_y) {
-        super(texture, n_x, n_y, SCALE);
+    public Megaphone(Texture texture, float n_x, float n_y, Player player, Array<Goose> geese) {
+        super(texture, n_x, n_y, SCALE, player, geese);
         radius *= SCALE;
     }
 
-    /*
-    When megaphone is used, loops through all geese and if in a certain radius, stun them for  5 seconds duration.*/
+    /**
+     * Uses item. Sets position to the players position, 'clears' item and changes state to 'placed'.
+     */
     @Override
-    public void useItem(Player player, Array<Goose> geese) {
+    public void useItem() {
         displayRadius = 0;
 
         player.addItemUsed();
@@ -44,34 +45,39 @@ public class Megaphone extends Item {
         invSlot.clearItem();
     }
 
+    /**
+     * Checks if item has finished being used. Checks for geese in radius and stuns them
+     * @param delta time since last render call
+     */
     @Override
-    public void update(float delta, Array<Goose> geese, Player player) {
+    public void update(float delta) {
         if (displayRadius > radius) {
             state = -1;
         }
 
         if (state == 2) {
+            // increment inner radius - 'sound wave'
             displayRadius += (radius * delta)/PLACED_DURATION;
             Array<Entity> near = new Array<>();
             GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), radius, near);
 
+            // iterates through nearby entities and 'scares' any geese in its radius
             for (Entity entity : near) {
                 if (entity instanceof Goose goose) {
-                    if (distFromGoose(goose) < radius) {
-                        if (goose.targetedItem != this)
-                            goose.scare(2.25f);
-                        goose.targetedItem = this;
-                    }
+                    if (goose.targetedItem != this)
+                        goose.scare(2.25f);
+                    goose.targetedItem = this;
                 }
             }
         }
     }
 
-    /*
-        Megaphone persistent effect is drawing the radius of effect, and a visual circle representing a sound wave.
-        Draws a gradually increasing white circle, and a static red circle.
-         */
-    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer,float delta) {
+    /**
+     * Drawn when being placed on the ground needs a special draw effect of some kind
+     * @param shapeRenderer shape renderer batch
+     * @param delta time since last render call
+     */
+    public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (state == 2) {
             shapeRenderer.setColor(1, 1, 1, 1);
             shapeRenderer.circle(x, y, displayRadius);

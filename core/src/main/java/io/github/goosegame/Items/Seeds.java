@@ -15,19 +15,21 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 public class Seeds extends Item {
 
-    private final BitmapFont font = new BitmapFont();
+    private final BitmapFont font = new BitmapFont();   // font for drawing text timer underneath seed bag
+    private float itemDuration = 10;                    // items usage duration in seconds
+    private float radius = 250;                         // Base radius
+    private static final float SCALE = 0.5f;            // Scale - scales radius and texture
 
-    private float health = 10;
-    private float radius = 250;
-    private static final float SCALE = 0.5f;
-
-    public Seeds(Texture texture, float n_x, float n_y) {
-        super(texture, n_x, n_y, SCALE);
+    public Seeds(Texture texture, float n_x, float n_y, Player player, Array<Goose> geese) {
+        super(texture, n_x, n_y, SCALE, player, geese);
         radius *= SCALE;
     }
 
+    /**
+     * Uses item. Sets position to the players position, changes texture, 'clears' item and changes state to 'placed'.
+     */
     @Override
-    public void useItem(Player player, Array<Goose> geese) {
+    public void useItem() {
         player.addItemUsed();
 
         state = 2;
@@ -41,48 +43,61 @@ public class Seeds extends Item {
         invSlot.clearItem();
     }
 
-    public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, float delta) {
-
+    /**
+     * draws a special effect for when placed - Draws circle to show effect radius
+     *
+     * @param delta         time since last render call
+     * @param shapeRenderer shape renderer batch
+     */
+    public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (state == 2) {
             shapeRenderer.setColor(1, 0, 0, 1);
             shapeRenderer.circle(x, y, radius, 32);
 
             Array<Entity> near = new Array<>();
             GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), radius, near);
-
+            // iterates through nearby entities and sets this to targeted item for any geese in its radius
             for (Entity entity : near) {
                 if (entity instanceof Goose goose) {
-                    if (distFromGoose(goose) < radius) {
-                        goose.targetedItem = this;
-
-                    }
+                    goose.targetedItem = this;
                 }
             }
         }
     }
 
+
+    /**
+     * Draws item when dropped or placed and also draws text under the item
+     *
+     * @param spriteBatch draw batch
+     */
     @Override
     public void drawItem(SpriteBatch spriteBatch) {
         // If item is not dropped / placed, don't draw.
         if (state < 1) {
             return;
         }
-        spriteBatch.draw(texture, x - (size/2f), y - (size/2f), size, size);
+        spriteBatch.draw(texture, x - (SIZE / 2f), y - (SIZE / 2f), SIZE, SIZE);
 
+        // draws duration timer under placed item
         if (state == 2) {
-            font.draw(spriteBatch, String.valueOf(Math.round(health)), x, y - 20);
+            font.draw(spriteBatch, String.valueOf(Math.round(itemDuration)), x, y - 20);
         }
 
     }
 
+    /**
+     * Updates itemDuration every render call and checks if the state needs changing
+     * @param delta time since last render call
+     */
     @Override
-    public void update(float delta, Array<Goose> geese, Player player) {
-        if (state == 2)  {
-            health -=  delta;
+    public void update(float delta) {
+        if (state == 2) {
+            itemDuration -= delta;
         }
-
-        if (health < 0 && state != -1) {
+        if (itemDuration < 0 && state != -1) {
             state = -1;
         }
     }
 }
+
