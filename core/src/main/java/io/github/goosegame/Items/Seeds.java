@@ -1,5 +1,7 @@
 package io.github.goosegame.Items;
 
+import io.github.goosegame.Entity;
+import io.github.goosegame.GameScreen;
 import io.github.goosegame.Item;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
@@ -43,13 +45,18 @@ public class Seeds extends Item {
     public void drawPlaced(Array<Goose> geese, ShapeRenderer shapeRenderer, float delta) {
 
         if (state == 2) {
-
             shapeRenderer.setColor(1, 0, 0, 1);
             shapeRenderer.circle(x, y, radius, 32);
 
-            for (Goose goose : geese) {
-                if (distFromGoose(goose) < radius) {
-                    goose.targetedItem = this;
+            Array<Entity> near = new Array<>();
+            GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), radius, near);
+
+            for (Entity entity : near) {
+                if (entity instanceof Goose goose) {
+                    if (distFromGoose(goose) < radius) {
+                        goose.targetedItem = this;
+
+                    }
                 }
             }
         }

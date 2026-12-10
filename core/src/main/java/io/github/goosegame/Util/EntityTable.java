@@ -135,6 +135,38 @@ public class EntityTable {
     }
 
     /**
+     * Gets an array of all entities within search radius from point x,y in world co-ordinates
+     * @param x world x pos
+     * @param y world y pos
+     * @param search_radius radius to check for entities
+     * @param nearby array that we clear and then add to
+     */
+    public void getNearby(float x, float y, float search_radius, Array<Entity> nearby) {
+        if (!nearby.isEmpty())
+            nearby.clear();
+
+        // get position of entity and the range we are checking in
+        int centreX = (int) (x /cellSize);
+        int centreY = (int) (y /cellSize);
+
+        int range = (int) (search_radius/cellSize);
+
+        // adds all entities inside the map boundary to array passed in
+        for (int i = centreX-range; i <= centreX+range; ++i) {
+            for (int j = centreY-range; j <= centreY+range; ++j) {
+
+                if (!isInBounds(i, j))
+                    continue;
+
+                // add all entities from each cell we check
+                int index = getPosIndex(i, j);
+                nearby.addAll(entity_cells[index]);
+                nearby.addAll(colliders_cells[index]);
+            }
+        }
+    }
+
+    /**
      * Adds entities to passed array, if not valid position then no entities are passed
      * @param x world x pos
      * @param y world y pos
@@ -160,23 +192,23 @@ public class EntityTable {
         return cellSize;
     }
 
-    public int getPosIndex(int x, int y) {
+    private int getPosIndex(int x, int y) {
         return y*cols + x;
     }
 
-    public int getPosIndex(Entity entity) {
+    private int getPosIndex(Entity entity) {
         return getCellY(entity)*cols + getCellX(entity);
     }
 
-    public int getCellX(Entity entity){
+    private int getCellX(Entity entity){
         return ((int) (entity.getCentreX()/cellSize));
     }
 
-    public int getCellY(Entity entity){
+    private int getCellY(Entity entity){
         return ((int) (entity.getCentreY()/cellSize));
     }
 
-    public boolean isInBounds(int x, int y){
+    private boolean isInBounds(int x, int y){
         return (x >= 0 && y >= 0 &&
             x < cols && y < rows);
     }

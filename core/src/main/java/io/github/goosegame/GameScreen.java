@@ -34,11 +34,12 @@ public class GameScreen extends ScreenAdapter {
     public static float WORLD_CENTRE_X;                     // half world width
     public static float WORLD_CENTRE_Y;                     // half world height
 
+    // Object amounts and scales
     private final int INVENTORY_AMOUNT = 5;           // number of inventory spaces
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 0.03f;         // scales size of player
     private final float GOOSE_SCALE = 0.6f;           // scales size of geese
-    private final int MAX_GEESE = 30;                 // max number of geese to instantiated
+    private final int MAX_GEESE = 100;                // max number of geese to instantiated
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
 
@@ -73,7 +74,7 @@ public class GameScreen extends ScreenAdapter {
     private final Main game;                                           // Main object - used for game.setScreen, allows screens
 
     // Collision Lookup tables
-    private EntityTable entityTable;
+    public static EntityTable entityTable;
 
     // time keeping
     private float gameTimer;                                            // time left of the game
@@ -84,7 +85,7 @@ public class GameScreen extends ScreenAdapter {
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    public static final boolean DEBUG = false;                                // should be used whenever adding debug lines to allow easy disabling
+    public static final boolean DEBUG = true;                          // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         this.game = game;
@@ -210,7 +211,8 @@ public class GameScreen extends ScreenAdapter {
                 if (other instanceof Collider && goose.overlaps(other))
                     ObjectOperations.separate(goose, other, 2f);
                 else if (other instanceof Goose && goose != other && goose.overlaps(other))
-                    ObjectOperations.separate(goose, other, 1f);
+                    // softer collision for geese or they freak out - lots and lots of chain reaction collisions happening
+                    ObjectOperations.separate(goose, other, 0.5f);
             }
         }
         // checks all entities 'near' the player
@@ -242,7 +244,7 @@ public class GameScreen extends ScreenAdapter {
         }
 
         if (gameTimer <= graceEnd) {
-            if (nextGoose <= 0) {
+            if (nextGoose <= 0 && geese.size <= MAX_GEESE) {
                 nextGoose = GOOSE_INTERVAL;
                 Goose goose = new Goose(gooseTexture, GOOSE_SCALE, player, geese, worldObjects);
                 ObjectOperations.placeObjectOffScreen(goose);
@@ -307,12 +309,14 @@ public class GameScreen extends ScreenAdapter {
             item.drawItem(batch);
         }
 
-        player.draw(batch);
+
 
         // Iterate through each world object and draw it.
         for (WorldObject obj : worldObjects) {
             if (!ObjectOperations.isOffScreen(obj)) obj.draw(batch);
         }
+
+        player.draw(batch);
 
         // Iterates through and draws all goose objects in geese.
         for (Goose goose : geese) {

@@ -1,5 +1,7 @@
 package io.github.goosegame.Items;
 
+import io.github.goosegame.Entity;
+import io.github.goosegame.GameScreen;
 import io.github.goosegame.Item;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
@@ -12,10 +14,11 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class Megaphone extends Item {
 
-    private float radius = 250;
-    private float displayRadius;
-    private static final float SCALE = 0.5f;
-    private float megaphoneDuration = 2f;
+    private float radius = 250;                          // Base Area of affect radius - gets scaled
+    private float displayRadius;                         // white circle signifying time left on megaphone
+    private static final float SCALE = 0.5f;             // scale - scales radius and texture
+    private final float PLACED_DURATION = 2f;            // duration of placed megaphone
+    private final float SCARE_TIME = 2.25f;              // time goose is scared for
 
 
     public Megaphone(Texture texture, float n_x, float n_y) {
@@ -49,11 +52,17 @@ public class Megaphone extends Item {
         }
 
         if (state == 2) {
-            displayRadius += (radius * delta)/megaphoneDuration;
-            for (Goose goose : geese) {
-                if (distFromGoose(goose) < radius) {
-                    if(!goose.isScared() && goose.targetedItem != this) goose.scare(3);
-                    goose.targetedItem = this;
+            displayRadius += (radius * delta)/PLACED_DURATION;
+            Array<Entity> near = new Array<>();
+            GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), radius, near);
+
+            for (Entity entity : near) {
+                if (entity instanceof Goose goose) {
+                    if (distFromGoose(goose) < radius) {
+                        if (goose.targetedItem != this)
+                            goose.scare(2.25f);
+                        goose.targetedItem = this;
+                    }
                 }
             }
         }

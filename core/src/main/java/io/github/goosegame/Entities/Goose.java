@@ -24,10 +24,11 @@ public class Goose extends Entity {
 
     // goose constants
     protected final static float SPEED = 70f;                       // base speed of goose
-    protected final static float SCARED_SPEED_MULTI = 1.25f;        // multiplier when running away - for example running away from megaphone
+    protected final static float SCARED_SPEED_MULTI = 2f;           // multiplier when running away - for example running away from megaphone
     protected final static float BASE_RADIUS = 10f;                 // base radius - is scaled by the constructor
 
     // goose values
+    private float maxScareDuration;                  // total time scared for
     private float scareDuration;                     // time left on scareStatus
     private float speed;                             // current speed of goose
 
@@ -101,7 +102,7 @@ public class Goose extends Entity {
         // checks goose is scared and has a targeted item
         if (scareDuration > 0) {
             velocity.scl(-1);
-            speed *= SCARED_SPEED_MULTI;
+            speed *= SCARED_SPEED_MULTI * (scareDuration/maxScareDuration); // slowly goes down as scar duration goes on
         }
 
         hitbox.x += velocity.x * speed * delta;
@@ -126,6 +127,7 @@ public class Goose extends Entity {
     }
 
     public void scare(float duration) {
+        maxScareDuration = duration;
         scareDuration = duration;
     }
 
