@@ -31,7 +31,7 @@ import io.github.goosegame.WorldObjects.WorldObject;
 
 
 public class GameScreen extends ScreenAdapter {
-    //Constants
+    // Constants
     public static float SCREEN_WIDTH;                       // Screen Width
     public static float SCREEN_HEIGHT;                      // Screen height
     public static float WORLD_HEIGHT;                       // world height
@@ -43,7 +43,7 @@ public class GameScreen extends ScreenAdapter {
     private final int INVENTORY_AMOUNT = 5;           // number of inventory spaces
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 0.03f;         // scales size of player
-    private final float GOOSE_SCALE = 0.55f;           // scales size of geese
+    private final float GOOSE_SCALE = 0.55f;          // scales size of geese
     private final int MAX_GEESE = 100;                // max number of geese to instantiated
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
@@ -70,7 +70,7 @@ public class GameScreen extends ScreenAdapter {
 
     // Contains all the world objects.
     private Array<Collider> worldCollision;                            // all colliders for buildings
-    private final Array<WorldObject> worldObjects = new Array<>();     // all placed worldObjects - i.e trees and rocks
+    private final Array<WorldObject> worldObjects = new Array<>();     // all placed worldObjects - i.e. trees and rocks
     private final Array<Item> items = new Array<>();                   // all game items - not just inventory
     private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
     private final Array<Goose> geese = new Array<>();                  // all geese
@@ -85,7 +85,7 @@ public class GameScreen extends ScreenAdapter {
     private float gameTimer;                                            // time left of the game
     private float nextGoose = 0;                                        // time till next goose
     private final float GOOSE_INTERVAL = 1f;                            // goose spawn interval
-    private final float GRACE = 5f;                                     // time before geese spawn
+    private final float GRACE = 3f;                                     // time before geese spawn
     private float graceEnd;                                             // time stamp where grace ends gameTimer - grace
 
     // status flags
@@ -216,7 +216,7 @@ public class GameScreen extends ScreenAdapter {
                     ObjectOperations.separate(goose, other, 2f);
                 else if (other instanceof Goose && goose != other && goose.overlaps(other))
                     // softer collision for geese or they freak out - lots and lots of chain reaction collisions happening
-                    ObjectOperations.separate(goose, other, 0.35f);
+                    ObjectOperations.separate(goose, other, 0.1f);
             }
         }
         // checks all entities 'near' the player
@@ -278,7 +278,7 @@ public class GameScreen extends ScreenAdapter {
         camera.update();
 
         renderer.setView(camera);
-        renderer.render();;
+        renderer.render();
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
         camera.update();
