@@ -77,7 +77,6 @@ public class TiledOperations {
                     colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3.5f, player, geese, worldObjects));
                 }
             }
-
         }
         return colliders;
     }

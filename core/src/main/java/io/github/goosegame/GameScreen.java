@@ -84,7 +84,7 @@ public class GameScreen extends ScreenAdapter {
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    public static final boolean DEBUG = true;                                // should be used whenever adding debug lines to allow easy disabling
+    public static final boolean DEBUG = false;                                // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         this.game = game;
@@ -180,7 +180,7 @@ public class GameScreen extends ScreenAdapter {
         nextGoose -= delta;
 
         entities.clear();
-        entityTable.getMovingEntities(entities);
+        entityTable.getAllNoneColliders(entities);
 
         for (Item item : items) {
             item.update(delta, geese, player);
@@ -199,8 +199,9 @@ public class GameScreen extends ScreenAdapter {
         // rebuild table before collisions
         entityTable.rebuild(player, geese);
 
+        // checks all entities 'near' each goose
+        // colliders shove harder. Goose-on-goose collision is softer
         Array<Entity> near = new Array<>();
-
         for (Goose goose : geese) {
             entityTable.getNearby(goose, near);
             for (int i = 0; i < near.size; ++i) {
@@ -212,6 +213,9 @@ public class GameScreen extends ScreenAdapter {
                     ObjectOperations.separate(goose, other, 1f);
             }
         }
+        // checks all entities 'near' the player
+        // colliders shove the player. The player shoves geese.
+        // (we don't want the player shoving colliders)
         entityTable.getNearby(player, near);
         for (int i = 0; i < near.size; ++i) {
             Entity other = near.get(i);
