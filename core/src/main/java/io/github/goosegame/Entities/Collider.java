@@ -1,8 +1,7 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entity;
-import io.github.goosegame.WorldObject;
+import io.github.goosegame.WorldObjects.WorldObject;
 
 /**
  * A class that just has a hitbox and no texture for easy collision with players and geese

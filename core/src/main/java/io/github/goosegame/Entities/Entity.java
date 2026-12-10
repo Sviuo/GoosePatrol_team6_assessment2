@@ -1,12 +1,12 @@
-package io.github.goosegame;
+package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.*;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Goose;
-import io.github.goosegame.Entities.Player;
+import io.github.goosegame.Screens.GameScreen;
+import io.github.goosegame.WorldObjects.WorldObject;
 
 public abstract class Entity {
     protected final Player player;

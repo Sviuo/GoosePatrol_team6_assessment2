@@ -1,4 +1,4 @@
-package io.github.goosegame;
+package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -50,6 +50,9 @@ public abstract class Item {
             return;
         }
         spriteBatch.draw(texture, x - (size / 2), y - (size / 2), size, size);
+    }
+    public void drawIcon(SpriteBatch batch) {
+        this.invSlot.drawIcon(batch);
     }
 
     public double distFromPlayer(Player player) {

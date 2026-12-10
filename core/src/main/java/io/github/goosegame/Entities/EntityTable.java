@@ -1,10 +1,7 @@
-package io.github.goosegame.Util;
+package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Collider;
-import io.github.goosegame.Entities.Goose;
-import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Entity;
+import io.github.goosegame.Util.TiledOperations;
 
 public class EntityTable {
 

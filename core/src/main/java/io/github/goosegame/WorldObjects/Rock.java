@@ -2,8 +2,7 @@ package io.github.goosegame.WorldObjects;
 
 import com.badlogic.gdx.graphics.Texture;
 
-import io.github.goosegame.GameScreen;
-import io.github.goosegame.WorldObject;
+import io.github.goosegame.Screens.GameScreen;
 
 public class Rock extends WorldObject {
 

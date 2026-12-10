@@ -6,8 +6,8 @@ import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Entity;
-import io.github.goosegame.WorldObject;
+import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.WorldObjects.WorldObject;
 
 import java.util.ArrayList;
 
@@ -74,7 +74,7 @@ public class TiledOperations {
             for (int x = 0; x < layer_w; ++x) {
                 if (layer.getCell(x,y) == null) continue;
                 if (isEdge(layer, x, y)){
-                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3.5f, player, geese, worldObjects));
+                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3f, player, geese, worldObjects));
                 }
             }
         }

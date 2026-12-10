@@ -5,9 +5,9 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Entity;
-import io.github.goosegame.GameScreen;
-import io.github.goosegame.WorldObject;
+import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Screens.GameScreen;
+import io.github.goosegame.WorldObjects.WorldObject;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
 

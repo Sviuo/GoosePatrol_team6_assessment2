@@ -1,4 +1,4 @@
-package io.github.goosegame;
+package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;

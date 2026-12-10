@@ -1,9 +1,10 @@
-package io.github.goosegame;
+package io.github.goosegame.WorldObjects;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import io.github.goosegame.Entities.Entity;
 
 public abstract class WorldObject {
 

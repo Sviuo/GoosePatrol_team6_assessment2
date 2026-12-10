@@ -4,9 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.*;
+import io.github.goosegame.Items.InventorySlot;
+import io.github.goosegame.Items.Item;
+import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.Util.TiledOperations;
+import io.github.goosegame.WorldObjects.WorldObject;
 
 public class Player extends Entity {
 
@@ -29,7 +32,7 @@ public class Player extends Entity {
      * @param startY y pos
      * @param scale scale of player - scales hitbox too
      */
-    public Player(Texture texture, float startX, float startY, float scale,  Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots) {
+    public Player(Texture texture, float startX, float startY, float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots) {
         super(texture, startX, startY, BASE_RADIUS, scale, null, geese, worldObjects);
         items = allItems;
         invSlots = slots;

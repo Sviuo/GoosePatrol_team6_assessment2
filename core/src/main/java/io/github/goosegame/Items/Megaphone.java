@@ -1,8 +1,7 @@
 package io.github.goosegame.Items;
 
-import io.github.goosegame.Entity;
-import io.github.goosegame.GameScreen;
-import io.github.goosegame.Item;
+import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;

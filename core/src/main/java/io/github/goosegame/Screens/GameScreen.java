@@ -1,13 +1,17 @@
-package io.github.goosegame;
+package io.github.goosegame.Screens;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import io.github.goosegame.Entities.Collider;
+import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Util.EntityTable;
+import io.github.goosegame.Items.InventorySlot;
+import io.github.goosegame.Items.Item;
+import io.github.goosegame.Main;
+import io.github.goosegame.Entities.EntityTable;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.Util.TiledOperations;
 import io.github.goosegame.WorldObjects.Rock;
@@ -23,6 +27,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.WorldObjects.WorldObject;
 
 
 public class GameScreen extends ScreenAdapter {
@@ -38,7 +43,7 @@ public class GameScreen extends ScreenAdapter {
     private final int INVENTORY_AMOUNT = 5;           // number of inventory spaces
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 0.03f;         // scales size of player
-    private final float GOOSE_SCALE = 0.6f;           // scales size of geese
+    private final float GOOSE_SCALE = 0.55f;           // scales size of geese
     private final int MAX_GEESE = 100;                // max number of geese to instantiated
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
@@ -170,25 +175,24 @@ public class GameScreen extends ScreenAdapter {
     }
 
     /**
-     *  Contains update calls for all objects - Call twice to update fully.
-     *  Slower computers make render calls slower so forcing this method to update twice in 2
-     *  steps makes collisions more stable on lower end machines.
+     *  Contains update calls for all objects and collisions between them
      *  @param delta is divided by 2 - time since last render call
      */
     public boolean update(float delta) {
-
+        // updating timers
         gameTimer -= delta;
         nextGoose -= delta;
 
+        // easy way to group all none collider entities
         entities.clear();
         entityTable.getAllNoneColliders(entities);
 
-        for (Item item : items) {
+        // update items and entities
+        for (Item item : items)
             item.update(delta, geese, player);
-        }
+
         for (Entity entity : entities) {
             entity.update(delta);
-
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
             if (entity instanceof Goose && entity.overlaps(player) && !DEBUG) {
                 game.setScreen(new GameOverScreen(game, "You were caught by a goose!"));
@@ -197,7 +201,7 @@ public class GameScreen extends ScreenAdapter {
             }
         }
 
-        // rebuild table before collisions
+        // rebuild table before collisions - collisions will
         entityTable.rebuild(player, geese);
 
         // checks all entities 'near' each goose
@@ -212,7 +216,7 @@ public class GameScreen extends ScreenAdapter {
                     ObjectOperations.separate(goose, other, 2f);
                 else if (other instanceof Goose && goose != other && goose.overlaps(other))
                     // softer collision for geese or they freak out - lots and lots of chain reaction collisions happening
-                    ObjectOperations.separate(goose, other, 0.5f);
+                    ObjectOperations.separate(goose, other, 0.35f);
             }
         }
         // checks all entities 'near' the player
@@ -225,7 +229,7 @@ public class GameScreen extends ScreenAdapter {
             if (other instanceof Collider && player.overlaps(other))
                 ObjectOperations.separate(player, other, 2f);
             if (other instanceof Goose)
-                ObjectOperations.separate(other, player, 2f);
+                ObjectOperations.separate(other, player, 1f);
         }
         return true;
     }
@@ -353,7 +357,7 @@ public class GameScreen extends ScreenAdapter {
 
         if (!paused) {
             // draws inventory icons for items
-            for (Item item : items) item.invSlot.drawIcon(batch);
+            for (Item item : items) item.drawIcon(batch);
 
             font.getData().setScale(2f);
 

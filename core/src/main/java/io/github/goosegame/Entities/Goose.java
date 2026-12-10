@@ -2,11 +2,10 @@ package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.Texture;
-import io.github.goosegame.Entity;
-import io.github.goosegame.GameScreen;
-import io.github.goosegame.Item;
+import io.github.goosegame.Screens.GameScreen;
+import io.github.goosegame.Items.Item;
 import io.github.goosegame.Util.ObjectOperations;
-import io.github.goosegame.WorldObject;
+import io.github.goosegame.WorldObjects.WorldObject;
 
 public class Goose extends Entity {
     // goose pathfinding
@@ -23,9 +22,9 @@ public class Goose extends Entity {
     private float stuckMovement;                 // threshold amount of movement needed to be potentially
 
     // goose constants
-    protected final static float SPEED = 70f;                       // base speed of goose
-    protected final static float SCARED_SPEED_MULTI = 2f;           // multiplier when running away - for example running away from megaphone
-    protected final static float BASE_RADIUS = 10f;                 // base radius - is scaled by the constructor
+    protected final static float SPEED = 70f;                        // base speed of goose
+    protected final static float SCARED_SPEED_MULTI = 1.9f;          // multiplier when running away - for example running away from megaphone
+    protected final static float BASE_RADIUS = 12f;                  // base radius - is scaled by the constructor
 
     // goose values
     private float maxScareDuration;                  // total time scared for
