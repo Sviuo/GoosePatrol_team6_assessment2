@@ -243,9 +243,8 @@ public class GameScreen extends ScreenAdapter {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         // checks if escape was pressed and inverts pause state
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE))
             paused = !paused;
-        }
 
         if (gameTimer <= graceEnd) {
             if (nextGoose <= 0 && geese.size <= MAX_GEESE) {
