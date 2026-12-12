@@ -59,11 +59,10 @@ public class GameScreen extends ScreenAdapter {
 
     // Assets
     private static final TiledMap campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");                                 // background tiled map
-    private final TextureRegion megaphoneTexture = new TextureRegion(new Texture("Items/megaphone.png"));                // megaphone texture
+                    // megaphone texture
     private final TextureRegion gooseTexture = new TextureRegion(new Texture("Entities/goose.png"));                     // goose texture
-    private final TextureRegion rockTexture = new TextureRegion(new Texture("WorldObjects/rock.png"));                   // rock texture
-    private final TextureRegion treeTexture = new TextureRegion(new Texture("WorldObjects/tree.png"));                   // tree texture
-    private final TextureRegion seedTexture = new TextureRegion(new Texture("Items/seeds.png"));                         // seed texture
+
+
 
     // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;                        // main camera
@@ -103,10 +102,10 @@ public class GameScreen extends ScreenAdapter {
     public void show() {
         // populating array with rocks and trees
         for (int i = 0; i < ROCK_AMOUNT; ++i) {
-            worldObjects.add(new Rock(rockTexture, WORLD_OBJECTS_SCALE));
+            worldObjects.add(new Rock(WORLD_OBJECTS_SCALE));
         }
         for (int i = 0; i < TREE_AMOUNT; ++i) {
-            worldObjects.add(new Tree(treeTexture, WORLD_OBJECTS_SCALE));
+            worldObjects.add(new Tree(WORLD_OBJECTS_SCALE));
         }
 
         // Create inventory slots
@@ -153,8 +152,8 @@ public class GameScreen extends ScreenAdapter {
                 Gdx.graphics.getHeight());
 
         // Give startup seed to player's inventory slot
-        Seeds seeds = new Seeds(seedTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, player, geese);
-        Megaphone megaphone = new Megaphone(megaphoneTexture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, player, geese);
+        Seeds seeds = new Seeds(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, player, geese);
+        Megaphone megaphone = new Megaphone(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, player, geese);
 
         items.add(seeds);
         items.add(megaphone);
@@ -397,8 +396,6 @@ public class GameScreen extends ScreenAdapter {
         batch.dispose();
         font.dispose();
         shapeRenderer.dispose();
-        rockTexture.getTexture().dispose();
-        treeTexture.getTexture().dispose();
         campusMap.dispose();
         renderer.dispose();
         player.dispose();

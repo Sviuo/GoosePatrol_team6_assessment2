@@ -1,5 +1,6 @@
 package io.github.goosegame.Items;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Screens.GameScreen;
@@ -17,10 +18,13 @@ public class Megaphone extends Item {
     private static final float SCALE = 0.5f;             // scale - scales radius and texture
     private final float PLACED_DURATION = 2f;            // duration of placed megaphone
     private final float SCARE_TIME = 2.25f;              // time goose is scared for
+    private final TextureRegion megaphoneTexture = new TextureRegion(new Texture("Items/megaphone.png"));
 
 
-    public Megaphone(TextureRegion texture, float n_x, float n_y, Player player, Array<Goose> geese) {
-        super(texture, n_x, n_y, SCALE, player, geese);
+
+    public Megaphone(float n_x, float n_y, Player player, Array<Goose> geese) {
+        super(n_x, n_y, SCALE, player, geese);
+        setTexture(megaphoneTexture);
         radius *= SCALE;
     }
 

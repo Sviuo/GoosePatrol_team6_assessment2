@@ -44,12 +44,11 @@ public abstract class Item implements Disposable {
     protected int state = 1;             // state of item
 
 
-    public Item(TextureRegion texture, float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
+    public Item(float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
         x = n_x;
         y = n_y;
 
         this.SCALE = SCALE;
-        this.texture = texture;
         this.player = player;
         this.geese = geese;
 
@@ -107,6 +106,8 @@ public abstract class Item implements Disposable {
 
 
     // --- getters and setters --- //
+    public float getPlacedX() {return placedX;}
+    public float getPlacedY() {return placedY;}
     public float getX() {
         return x;
     }
@@ -123,6 +124,8 @@ public abstract class Item implements Disposable {
     public void setInventorySlot(InventorySlot n_invSlot) {
         invSlot = n_invSlot;
     }
-    public float getPlacedX() {return placedX;}
-    public float getPlacedY() {return placedY;}
+    public void setTexture(TextureRegion new_texture) {
+        texture = new_texture;
+    }
+
 }

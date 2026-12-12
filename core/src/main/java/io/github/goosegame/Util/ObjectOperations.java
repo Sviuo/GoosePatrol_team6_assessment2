@@ -77,6 +77,10 @@ public class ObjectOperations {
         }
     }
 
+    /**
+     * Unsticks goose
+     * @param goose stuck goose
+     */
     public static void unstickGoose(Goose goose) {
         if (goose.isStuck()) placeObjectOffScreen(goose);
         goose.unstuck();

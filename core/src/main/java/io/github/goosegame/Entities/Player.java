@@ -24,6 +24,9 @@ public class Player extends Entity {
     // Sprite sheets
     private final Texture idle_sheet = new Texture("Entities/player_idle.png");
     private final Texture toward_sheet = new Texture("Entities/player_towards.png");
+    private final Texture away_sheet = new Texture("Entities/player_away.png");
+    private final Texture left_sheet = new Texture("Entities/player_walk_left.png");
+    private final Texture right_sheet = new Texture("Entities/player_walk_right.png");
 
     // Animations
     private final AnimationManager animationManager = new AnimationManager(this);
@@ -47,8 +50,11 @@ public class Player extends Entity {
         invSlots = slots;
         speed = SPEED;
 
-        animationManager.add(new Animator(toward_sheet, 1, 4, 4 , "towards"));
+        animationManager.add(new Animator(toward_sheet, 1, 4, 6 , "forward"));
         animationManager.add(new Animator(idle_sheet, 1, 2, 2, "idle"));
+        animationManager.add(new Animator(away_sheet, 1, 4, 6, "away"));
+        animationManager.add(new Animator(left_sheet, 1, 4, 6, "left"));
+        animationManager.add(new Animator(right_sheet, 1, 4, 6, "right"));
     }
 
     // --- Methods --- //
@@ -79,6 +85,14 @@ public class Player extends Entity {
 
         // updates velocity based on arrow keys. Doesn't increase velocity when at world boundary.
         velocity.set(0,0);
+        if (Gdx.input.isKeyPressed(Input.Keys.UP))
+            if (getCentreY()+(getHeight()/2f) < GameScreen.WORLD_HEIGHT) {
+                velocity.y += 1;
+            }
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN))
+            if (getCentreY()-(getHeight()/2f) > 0) {
+                velocity.y -= 1;
+            }
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT))
             if (getCentreX()-(getWidth()/2f) > 0) {
                 velocity.x -= 1;
@@ -87,19 +101,20 @@ public class Player extends Entity {
             if (getCentreX()+(getWidth()/2f) < GameScreen.WORLD_WIDTH) {
                 velocity.x += 1;
             }
-        if (Gdx.input.isKeyPressed(Input.Keys.UP))
-            if (getCentreY()+(getHeight()/2f) < GameScreen.WORLD_HEIGHT) {
-                velocity.y += 1;
-            }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN))
-            if (getCentreY()-(getHeight()/2f) > 0) {
-                animationManager.animate(delta, "towards");
-                velocity.y -= 1;
-            }
 
-        if (velocity.isZero()) {
+        if (velocity.x > 0) {
+            animationManager.animate(delta, "right");
+        } else if (velocity.x < 0) {
+            animationManager.animate(delta, "left");
+        } else if (velocity.y > 0) {
+            animationManager.animate(delta, "away");
+        } else if (velocity.y < 0) {
+            animationManager.animate(delta, "forward");
+        }
+        else{
             animationManager.animate(delta, "idle");
         }
+
 
         velocity.nor();
         // only triggers when player is completely surrounded by water

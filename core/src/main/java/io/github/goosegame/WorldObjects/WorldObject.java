@@ -12,11 +12,11 @@ public abstract class WorldObject implements Disposable {
     private final boolean isCollidable;
     private final float SCALE;
 
-    protected final TextureRegion texture;
+    protected TextureRegion texture;
     public Circle hitbox;
 
 
-    public WorldObject(TextureRegion texture, float n_x, float n_y, float radius, float scale, boolean n_isCollidable) {
+    public WorldObject(float n_x, float n_y, float radius, float scale, boolean n_isCollidable) {
         hitbox_rad = radius;
         SCALE = scale;
         hitbox_rad *= SCALE;
@@ -37,7 +37,7 @@ public abstract class WorldObject implements Disposable {
     }
 
     public void draw(SpriteBatch spriteBatch) {
-        spriteBatch.draw(texture, getX(), getY(), getWidth(), getHeight());
+        if (texture != null) spriteBatch.draw(texture, getX(), getY(), getWidth(), getHeight());
     }
     public void drawHitbox(ShapeRenderer shapeRenderer) {
         shapeRenderer.circle(getCentreX(), getCentreY(), hitbox_rad, 12);
@@ -61,6 +61,7 @@ public abstract class WorldObject implements Disposable {
         }
     }
 
+    public float getHitbox_radius() {return hitbox_rad;}
     public float getX() {
         return hitbox.x - getWidth()/2f;
     }
@@ -81,5 +82,8 @@ public abstract class WorldObject implements Disposable {
     }
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}
-    public float getHitbox_radius() {return hitbox_rad;}
+    public void setTexture(TextureRegion new_texture) {
+        texture = new_texture;
+    }
+
 }
