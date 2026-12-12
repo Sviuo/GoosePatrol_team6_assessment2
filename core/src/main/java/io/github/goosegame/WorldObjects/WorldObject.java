@@ -1,22 +1,22 @@
 package io.github.goosegame.WorldObjects;
-
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.Disposable;
 import io.github.goosegame.Entities.Entity;
 
-public abstract class WorldObject {
+public abstract class WorldObject implements Disposable {
 
     private float hitbox_rad;
     private final boolean isCollidable;
     private final float SCALE;
 
-    private final Texture texture;
+    protected final TextureRegion texture;
     public Circle hitbox;
 
 
-    public WorldObject(Texture texture, float n_x, float n_y, float radius, float scale, boolean n_isCollidable) {
+    public WorldObject(TextureRegion texture, float n_x, float n_y, float radius, float scale, boolean n_isCollidable) {
         hitbox_rad = radius;
         SCALE = scale;
         hitbox_rad *= SCALE;
@@ -46,7 +46,7 @@ public abstract class WorldObject {
 
     public void changeRadius(int rad) {
         hitbox_rad = rad;
-        ((Circle) hitbox).setRadius(rad);
+        hitbox.setRadius(rad);
     }
 
     public boolean overlaps(Object other) {
@@ -74,10 +74,10 @@ public abstract class WorldObject {
         return hitbox.y;
     }
     public float getWidth() {
-        return texture.getWidth() * SCALE;
+        return texture.getTexture().getWidth() * SCALE;
     }
     public float getHeight() {
-        return texture.getHeight() * SCALE;
+        return texture.getTexture().getHeight() * SCALE;
     }
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}

@@ -1,9 +1,9 @@
 package io.github.goosegame.Items;
-
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 
@@ -22,7 +22,7 @@ States:
 2 - placed, can not pick up
 */
 
-public abstract class Item {
+public abstract class Item implements Disposable {
     // --- attributes --- //
     protected float x;                   // x pos - used when on the map
     protected float y;                   // y pos - used when on the map
@@ -34,7 +34,7 @@ public abstract class Item {
 
     // --- objects --- //
     protected InventorySlot invSlot;     // slot connected to item
-    protected Texture texture;           // texture of item
+    protected TextureRegion texture;           // texture of item
 
     // --- local references --- //
     protected final Player player;       // local reference to player
@@ -44,7 +44,7 @@ public abstract class Item {
     protected int state = 1;             // state of item
 
 
-    public Item(Texture texture, float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
+    public Item(TextureRegion texture, float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
         x = n_x;
         y = n_y;
 
@@ -114,7 +114,7 @@ public abstract class Item {
         return y;
     }
     public int getState() {return state;}
-    public Texture getTexture() {
+    public TextureRegion getTexture() {
         return texture;
     }
     public void setState(int n_state) {

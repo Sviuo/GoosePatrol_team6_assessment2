@@ -1,32 +1,31 @@
 package io.github.goosegame.Entities;
-
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.*;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
-public abstract class Entity {
+public abstract class Entity implements Disposable {
     protected final Player player;
     protected final Array<Goose> geese;
     protected final Array<WorldObject> worldObjects;
 
-    protected final Vector2 velocity = new Vector2(0, 0);   // velocity of entity
-    public final Circle hitbox;                                 // entity hitbox
-    protected final Texture texture;                               // texture of entity
+    protected final Vector2 velocity = new Vector2(0, 0);    // velocity of entity
+    public final Circle hitbox;                                    // entity hitbox
+    protected TextureRegion texture;                               // texture of entity
     protected float hitbox_radius;                                 // scaled hitbox
 
-    protected final float SCALE;               // scale of entity - scales texture and radius
-    protected final float BASE_RADIUS;         // base radius - is scaled by the constructor
+    protected final float SCALE;                                   // scale of entity - scales texture and radius
+    protected final float BASE_RADIUS;                             // base radius - is scaled by the constructor
 
-    public Entity(Texture texture, float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
+    public Entity(float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
         this.player = player;
         this.geese = geese;
         this.worldObjects = worldObjects;
 
-        this.texture = texture;
         this.SCALE = scale;
         BASE_RADIUS = radius;
 
@@ -92,27 +91,27 @@ public abstract class Entity {
     public float getHitbox_radius() {return hitbox_radius;}
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}
+    public void setTexture(TextureRegion new_texture) { texture = new_texture;}
 
 
     // getters that use textures MAY have to deal with a null texture -
     // 2nd return statement just precaution as they should be almost equivalent
     public float getWidth(){
         if (texture != null)
-            return texture.getWidth()*SCALE;
+            return texture.getRegionWidth()*SCALE;
         return hitbox_radius*2;}
     public float getHeight() {
         if (texture != null)
-            return texture.getHeight()*SCALE;
+            return texture.getRegionHeight()*SCALE;
         return hitbox_radius*2;}
     public float getX() {
         if (texture != null)
-            return hitbox.x - (texture.getWidth()*SCALE)/2f;
+            return hitbox.x - (texture.getRegionWidth()*SCALE)/2f;
         return hitbox.x - hitbox_radius;
     }
     public float getY() {
         if (texture != null)
-            return hitbox.y - (texture.getHeight()*SCALE)/2f;
+            return hitbox.y - (texture.getRegionHeight()*SCALE)/2f;
         return hitbox.y - hitbox_radius;
     }
-
 }

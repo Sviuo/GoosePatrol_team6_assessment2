@@ -1,6 +1,7 @@
 package io.github.goosegame.Screens;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -42,11 +43,12 @@ public class GameScreen extends ScreenAdapter {
     // Object amounts and scales
     private final int INVENTORY_AMOUNT = 5;           // number of inventory spaces
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
-    private final float PLAYER_SCALE = 0.03f;         // scales size of player
+    private final float PLAYER_SCALE = 1.2f;         // scales size of player
     private final float GOOSE_SCALE = 0.55f;          // scales size of geese
     private final int MAX_GEESE = 100;                // max number of geese to instantiated
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
+    private final float VIEWPORT_ZOOM = 4;            // how zoomed in the viewport is - 1 = whole screen
 
     // Render objects
     private SpriteBatch batch;                      // used for batch drawing
@@ -56,13 +58,12 @@ public class GameScreen extends ScreenAdapter {
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    private static TiledMap campusMap;                                                         // background tiled map
-    private final Texture megaphoneTexture = new Texture("megaphone.png");         // megaphone texture
-    private final Texture playerTexture = new Texture("player.png");               // player texture
-    private final Texture gooseTexture = new Texture("goose.png");                 // goose texture
-    private final Texture rockTexture = new Texture("rock.png");                   // rock texture
-    private final Texture treeTexture = new Texture("tree.png");                   // tree texture
-    private final Texture seedTexture = new Texture("seeds.png");                  // seed texture
+    private static final TiledMap campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");                                 // background tiled map
+    private final TextureRegion megaphoneTexture = new TextureRegion(new Texture("Items/megaphone.png"));                // megaphone texture
+    private final TextureRegion gooseTexture = new TextureRegion(new Texture("Entities/goose.png"));                     // goose texture
+    private final TextureRegion rockTexture = new TextureRegion(new Texture("WorldObjects/rock.png"));                   // rock texture
+    private final TextureRegion treeTexture = new TextureRegion(new Texture("WorldObjects/tree.png"));                   // tree texture
+    private final TextureRegion seedTexture = new TextureRegion(new Texture("Items/seeds.png"));                         // seed texture
 
     // Camera type to follow the player instead of staying still.
     private OrthographicCamera camera;                        // main camera
@@ -74,7 +75,7 @@ public class GameScreen extends ScreenAdapter {
     private final Array<Item> items = new Array<>();                   // all game items - not just inventory
     private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
     private final Array<Goose> geese = new Array<>();                  // all geese
-    private final Array<Entity> entities = new Array<>();               // all none-Collider entities
+    private final Array<Entity> entities = new Array<>();              // all none-Collider entities
     private Player player;                                             // player object
     private final Main game;                                           // Main object - used for game.setScreen, allows screens
 
@@ -114,9 +115,7 @@ public class GameScreen extends ScreenAdapter {
         }
 
         // instantiate player
-        player = new Player(playerTexture, PLAYER_SCALE, geese, worldObjects, items, invSlots);
-
-        campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
+        player = new Player(PLAYER_SCALE, geese, worldObjects, items, invSlots);
 
         TiledOperations.initialise(campusMap, player, geese, worldObjects);
         ObjectOperations.initialise(player, geese, worldObjects);
@@ -145,7 +144,7 @@ public class GameScreen extends ScreenAdapter {
 
         // Readies camera
         camera = new OrthographicCamera();
-        viewport = new FitViewport(WORLD_WIDTH/3f, WORLD_HEIGHT/3f, camera);
+        viewport = new FitViewport(WORLD_WIDTH/VIEWPORT_ZOOM, WORLD_HEIGHT/VIEWPORT_ZOOM, camera);
         viewport.apply();
 
         // Readies UI camera
@@ -249,7 +248,7 @@ public class GameScreen extends ScreenAdapter {
         if (gameTimer <= graceEnd) {
             if (nextGoose <= 0 && geese.size <= MAX_GEESE) {
                 nextGoose = GOOSE_INTERVAL;
-                Goose goose = new Goose(gooseTexture, GOOSE_SCALE, player, geese, worldObjects);
+                Goose goose = new Goose(GOOSE_SCALE, player, geese, worldObjects);
                 ObjectOperations.placeObjectOffScreen(goose);
                 geese.add(goose);
             }
@@ -392,16 +391,16 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        for (Entity entity : entities) entity.dispose();
+        for (Item item : items) item.dispose();
+        for (WorldObject obj : worldObjects) obj.dispose();
         batch.dispose();
         font.dispose();
         shapeRenderer.dispose();
-        gooseTexture.dispose();
-        playerTexture.dispose();
-        rockTexture.dispose();
-        treeTexture.dispose();
-        seedTexture.dispose();
-        megaphoneTexture.dispose();
+        rockTexture.getTexture().dispose();
+        treeTexture.getTexture().dispose();
         campusMap.dispose();
         renderer.dispose();
+        player.dispose();
     }
 }

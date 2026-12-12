@@ -1,7 +1,5 @@
 package io.github.goosegame.WorldObjects;
-
-import com.badlogic.gdx.graphics.Texture;
-
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.goosegame.Screens.GameScreen;
 
 public class Tree extends WorldObject {
@@ -16,7 +14,7 @@ public class Tree extends WorldObject {
      * @param n_y y pos
      * @param scale scales tree - scales hitbox too
      */
-    public Tree(Texture texture, float n_x, float n_y, float scale) {
+    public Tree(TextureRegion texture, float n_x, float n_y, float scale) {
         super(texture, n_x, n_y, BASE_RADIUS, scale, true);
     }
 
@@ -25,11 +23,15 @@ public class Tree extends WorldObject {
      * @param texture tree texture
      * @param scale scales tree - scales hitbox too
      */
-    public Tree(Texture texture, float scale) {
+    public Tree(TextureRegion texture, float scale) {
         super(texture,
             GameScreen.WORLD_CENTRE_X,
             GameScreen.WORLD_CENTRE_Y,
             BASE_RADIUS, scale,
             true);
+    }
+    @Override
+    public void dispose() {
+        texture.getTexture().dispose();
     }
 }

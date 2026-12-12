@@ -1,5 +1,6 @@
 package io.github.goosegame.Items;
 
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
@@ -20,7 +21,7 @@ public class Seeds extends Item {
     private float radius = 250;                         // Base radius
     private static final float SCALE = 0.5f;            // Scale - scales radius and texture
 
-    public Seeds(Texture texture, float n_x, float n_y, Player player, Array<Goose> geese) {
+    public Seeds(TextureRegion texture, float n_x, float n_y, Player player, Array<Goose> geese) {
         super(texture, n_x, n_y, SCALE, player, geese);
         radius *= SCALE;
     }
@@ -33,7 +34,7 @@ public class Seeds extends Item {
         player.addItemUsed();
 
         state = 2;
-        texture = new Texture("openseeds.png");
+        texture = new TextureRegion(new Texture("Items/openseeds.png"));
 
         x = player.getCentreX();
         y = player.getCentreY();
@@ -98,6 +99,11 @@ public class Seeds extends Item {
         if (itemDuration < 0 && state != -1) {
             state = -1;
         }
+    }
+
+    @Override
+    public void dispose() {
+        texture.getTexture().dispose();
     }
 }
 

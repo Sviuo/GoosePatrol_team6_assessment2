@@ -9,11 +9,16 @@ import io.github.goosegame.WorldObjects.WorldObject;
 public class Collider extends Entity {
 
     public Collider(float startX, float startY, float radius, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
-        super(null, startX, startY, radius, 1f, player, geese, worldObjects);
+        super(startX, startY, radius, 1f, player, geese, worldObjects);
     }
 
     @Override
     public void update(float delta) {
 
+    }
+
+    @Override
+    public void dispose() {
+        texture.getTexture().dispose();
     }
 }

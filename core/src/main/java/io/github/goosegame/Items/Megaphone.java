@@ -1,12 +1,11 @@
 package io.github.goosegame.Items;
 
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;
-
-import com.badlogic.gdx.graphics.Texture;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
@@ -20,7 +19,7 @@ public class Megaphone extends Item {
     private final float SCARE_TIME = 2.25f;              // time goose is scared for
 
 
-    public Megaphone(Texture texture, float n_x, float n_y, Player player, Array<Goose> geese) {
+    public Megaphone(TextureRegion texture, float n_x, float n_y, Player player, Array<Goose> geese) {
         super(texture, n_x, n_y, SCALE, player, geese);
         radius *= SCALE;
     }
@@ -85,5 +84,10 @@ public class Megaphone extends Item {
             shapeRenderer.setColor(1, 0, 0, 1);
             shapeRenderer.circle(x, y, radius);
         }
+    }
+
+    @Override
+    public void dispose() {
+        texture.getTexture().dispose();
     }
 }

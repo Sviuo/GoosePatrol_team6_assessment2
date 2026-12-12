@@ -1,7 +1,6 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.graphics.Texture;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Util.ObjectOperations;
@@ -22,7 +21,7 @@ public class Goose extends Entity {
     private float stuckMovement;                 // threshold amount of movement needed to be potentially
 
     // goose constants
-    protected final static float SPEED = 70f;                        // base speed of goose
+    protected final static float SPEED = 60f;                        // base speed of goose
     protected final static float SCARED_SPEED_MULTI = 1.9f;          // multiplier when running away - for example running away from megaphone
     protected final static float BASE_RADIUS = 12f;                  // base radius - is scaled by the constructor
 
@@ -34,24 +33,20 @@ public class Goose extends Entity {
     // --- Constructors --- //
     /**
      * Goose object
-     *
-     * @param texture texture of goose object
      * @param startX  x pos
      * @param startY  y pos
      * @param scale   scale of goose - scales hitbox too
      */
-    public Goose(Texture texture, float startX, float startY, float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
-        super(texture, startX, startY, BASE_RADIUS, scale, player, geese, worldObjects);
+    public Goose(float startX, float startY, float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
+        super(startX, startY, BASE_RADIUS, scale, player, geese, worldObjects);
     }
 
     /**
      * Default start pos is center of the gameworld
-     *
-     * @param texture texture of goose object
      * @param scale   scale of goose - scales hitbox too
      */
-    public Goose(Texture texture, float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
-        super(texture, GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects);
+    public Goose(float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
+        super(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects);
     }
 
     // --- methods --- //
@@ -115,6 +110,11 @@ public class Goose extends Entity {
 
         clampToWorld();
         targetedItem = null;
+    }
+
+    @Override
+    public void dispose() {
+        texture.getTexture().dispose();
     }
 
     public double distanceFromPlayer(Player player) {
