@@ -7,18 +7,7 @@ public class Tree extends WorldObject {
 
     private int size;
     private static final float BASE_RADIUS = 14f;
-    private static final TextureRegion treeTexture = new TextureRegion(new Texture("WorldObjects/tree.png"));
-
-    /**
-     * Tree object
-     * @param n_x x pos
-     * @param n_y y pos
-     * @param scale scales tree - scales hitbox too
-     */
-    public Tree(float n_x, float n_y, float scale) {
-        super(n_x, n_y, BASE_RADIUS, scale, true);
-        setTexture(treeTexture);
-    }
+    private final Texture tree_bob_sheet = new Texture("WorldObjects/tree_bob.png");
 
     /**
      * Creates tree at (0,0)
@@ -29,10 +18,13 @@ public class Tree extends WorldObject {
             GameScreen.WORLD_CENTRE_Y,
             BASE_RADIUS, scale,
             true);
-        setTexture(treeTexture);
+        addAnimationTexture(tree_bob_sheet, 1, 4, 4, "bob");
     }
+
     @Override
-    public void dispose() {
-        texture.getTexture().dispose();
+    public void update(float delta) {
+        TextureRegion x = animationManager.animate(delta, "bob");
+        if (x != null)
+            setDrawnTexture(x);
     }
 }

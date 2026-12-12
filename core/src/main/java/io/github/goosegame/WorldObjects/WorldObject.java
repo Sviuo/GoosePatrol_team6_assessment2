@@ -1,30 +1,35 @@
 package io.github.goosegame.WorldObjects;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Disposable;
+import io.github.goosegame.Animation.AnimationManager;
+import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Entities.Entity;
 
 public abstract class WorldObject implements Disposable {
 
-    private float hitbox_rad;
+    private float hitbox_radius;
     private final boolean isCollidable;
     private final float SCALE;
 
-    protected TextureRegion texture;
+    protected AnimationManager animationManager = new AnimationManager();
+    protected TextureRegion drawnTexture;
     public Circle hitbox;
 
 
     public WorldObject(float n_x, float n_y, float radius, float scale, boolean n_isCollidable) {
-        hitbox_rad = radius;
+        hitbox_radius = radius;
         SCALE = scale;
-        hitbox_rad *= SCALE;
-        hitbox = new Circle(n_x, n_y, hitbox_rad);
-        this.texture = texture;
+        hitbox_radius *= SCALE;
+        hitbox = new Circle(n_x, n_y, hitbox_radius);
 
         isCollidable = n_isCollidable;
     }
+
+    public abstract void update(float delta);
 
 
     public boolean isCollidable() {
@@ -37,15 +42,15 @@ public abstract class WorldObject implements Disposable {
     }
 
     public void draw(SpriteBatch spriteBatch) {
-        if (texture != null) spriteBatch.draw(texture, getX(), getY(), getWidth(), getHeight());
+        if (drawnTexture != null) spriteBatch.draw(drawnTexture, getX(), getY(), getWidth(), getHeight());
     }
     public void drawHitbox(ShapeRenderer shapeRenderer) {
-        shapeRenderer.circle(getCentreX(), getCentreY(), hitbox_rad, 12);
+        shapeRenderer.circle(getCentreX(), getCentreY(), hitbox_radius, 12);
     }
 
 
     public void changeRadius(int rad) {
-        hitbox_rad = rad;
+        hitbox_radius = rad;
         hitbox.setRadius(rad);
     }
 
@@ -61,7 +66,7 @@ public abstract class WorldObject implements Disposable {
         }
     }
 
-    public float getHitbox_radius() {return hitbox_rad;}
+    public float getHitbox_radius() {return hitbox_radius;}
     public float getX() {
         return hitbox.x - getWidth()/2f;
     }
@@ -74,16 +79,32 @@ public abstract class WorldObject implements Disposable {
     public float getCentreY() {
         return hitbox.y;
     }
-    public float getWidth() {
-        return texture.getTexture().getWidth() * SCALE;
-    }
-    public float getHeight() {
-        return texture.getTexture().getHeight() * SCALE;
-    }
     public void setCentreX(float n_x) {hitbox.x = n_x;}
     public void setCentreY(float n_y) {hitbox.y = n_y;}
-    public void setTexture(TextureRegion new_texture) {
-        texture = new_texture;
+    public void setDrawnTexture(TextureRegion new_texture) {
+        drawnTexture = new_texture;
+    }
+    public void addAnimationTexture(Texture spriteSheet, int rows, int cols, int fps, String tag) {animationManager.add(new Animator(spriteSheet, rows, cols, fps, tag));}
+
+    public float getWidth(){
+        if (drawnTexture != null)
+            return drawnTexture.getRegionWidth()*SCALE;
+        return hitbox_radius*2;}
+    public float getHeight() {
+        if (drawnTexture != null)
+            return drawnTexture.getRegionHeight()*SCALE;
+        return hitbox_radius*2;}
+
+    @Override
+    public void dispose() {
+        if (this.drawnTexture != null) {
+            drawnTexture.getTexture().dispose();
+        }
+        for(Animator animator : animationManager.getAnimations()){
+            if (animator.getCurrentTexture() != null) {
+                animator.getCurrentTexture().getTexture().dispose();
+            }
+        }
     }
 
 }

@@ -4,6 +4,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
+import io.github.goosegame.Animation.AnimationManager;
+import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 
@@ -24,24 +26,25 @@ States:
 
 public abstract class Item implements Disposable {
     // --- attributes --- //
-    protected float x;                   // x pos - used when on the map
-    protected float y;                   // y pos - used when on the map
-    protected float placedX;             // x pos of placed item if placed
-    protected float placedY;             // y pos of placed item if placed
-    protected final float SCALE;         // scale of the placed item
-    protected final float SIZE;          // scaled size of item
-    protected float size = 50;           // Base size of item - assume the texture is square
+    protected float x;                      // x pos - used when on the map
+    protected float y;                      // y pos - used when on the map
+    protected float placedX;                // x pos of placed item if placed
+    protected float placedY;                // y pos of placed item if placed
+    protected final float SCALE;            // scale of the placed item
+    protected final float SIZE;             // scaled size of item
+    protected float size = 50;              // Base size of item - assume the texture is square
 
     // --- objects --- //
-    protected InventorySlot invSlot;     // slot connected to item
-    protected TextureRegion texture;           // texture of item
+    protected InventorySlot invSlot;        // slot connected to item
+    protected TextureRegion texture;        // texture of item
+    protected AnimationManager animationManager = new AnimationManager();
 
     // --- local references --- //
-    protected final Player player;       // local reference to player
-    protected final Array<Goose> geese;  // local reference to geese
+    protected final Player player;          // local reference to player
+    protected final Array<Goose> geese;     // local reference to geese
 
     // --- states --- //
-    protected int state = 1;             // state of item
+    protected int state = 1;                // state of item
 
 
     public Item(float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
@@ -126,6 +129,18 @@ public abstract class Item implements Disposable {
     }
     public void setTexture(TextureRegion new_texture) {
         texture = new_texture;
+    }
+
+    @Override
+    public void dispose() {
+        if (this.texture != null) {
+            texture.getTexture().dispose();
+        }
+        for(Animator animator : animationManager.getAnimations()){
+            if (animator.getCurrentTexture() != null) {
+                animator.getCurrentTexture().getTexture().dispose();
+            }
+        }
     }
 
 }

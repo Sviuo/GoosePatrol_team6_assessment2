@@ -17,8 +17,4 @@ public class Collider extends Entity {
 
     }
 
-    @Override
-    public void dispose() {
-        texture.getTexture().dispose();
-    }
 }

@@ -28,11 +28,9 @@ public class Player extends Entity {
     private final Texture left_sheet = new Texture("Entities/player_walk_left.png");
     private final Texture right_sheet = new Texture("Entities/player_walk_right.png");
 
-    // Animations
-    private final AnimationManager animationManager = new AnimationManager(this);
 
     // Player attributes
-    private static final float BASE_RADIUS = 10f;       // base radius - is scaled by constructor
+    private static final float BASE_RADIUS = 7f;       // base radius - is scaled by constructor
     private static final float SLOWED_MULTI = 0.7f;      // slowness multiplier
     private static final float SPEED = 100f;             // base speed
 
@@ -50,11 +48,11 @@ public class Player extends Entity {
         invSlots = slots;
         speed = SPEED;
 
-        animationManager.add(new Animator(toward_sheet, 1, 4, 6 , "forward"));
-        animationManager.add(new Animator(idle_sheet, 1, 2, 2, "idle"));
-        animationManager.add(new Animator(away_sheet, 1, 4, 6, "away"));
-        animationManager.add(new Animator(left_sheet, 1, 4, 6, "left"));
-        animationManager.add(new Animator(right_sheet, 1, 4, 6, "right"));
+        addAnimationTexture(toward_sheet, 1, 4, 6 , "forward");
+        addAnimationTexture(idle_sheet, 1, 2, 2, "idle");
+        addAnimationTexture(away_sheet, 1, 4, 6, "away");
+        addAnimationTexture(left_sheet, 1, 4, 6, "left");
+        addAnimationTexture(right_sheet, 1, 4, 6, "right");
     }
 
     // --- Methods --- //
@@ -156,11 +154,4 @@ public class Player extends Entity {
             }
         }
     }
-
-    @Override
-    public void dispose() {
-        texture.getTexture().dispose();
-    }
-
-
 }

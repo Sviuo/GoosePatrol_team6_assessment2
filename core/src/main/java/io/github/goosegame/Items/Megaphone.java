@@ -90,8 +90,4 @@ public class Megaphone extends Item {
         }
     }
 
-    @Override
-    public void dispose() {
-        texture.getTexture().dispose();
-    }
 }

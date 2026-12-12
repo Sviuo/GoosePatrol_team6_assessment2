@@ -20,8 +20,8 @@ public class Seeds extends Item {
     private float itemDuration = 10;                    // items usage duration in seconds
     private float radius = 250;                         // Base radius
     private static final float SCALE = 0.5f;            // Scale - scales radius and texture
-    private static final TextureRegion seeds = new TextureRegion(new Texture("Items/seeds.png"));
-    private static final TextureRegion openSeeds = new TextureRegion(new Texture("Items/openseeds.png"));
+    private final TextureRegion seeds = new TextureRegion(new Texture("Items/seeds.png"));
+    private final TextureRegion openSeeds = new TextureRegion(new Texture("Items/openseeds.png"));
 
     public Seeds(float n_x, float n_y, Player player, Array<Goose> geese) {
         super(n_x, n_y, SCALE, player, geese);
@@ -104,9 +104,5 @@ public class Seeds extends Item {
         }
     }
 
-    @Override
-    public void dispose() {
-        texture.getTexture().dispose();
-    }
 }
 

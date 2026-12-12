@@ -1,6 +1,8 @@
 package io.github.goosegame.Entities;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Util.ObjectOperations;
@@ -20,10 +22,16 @@ public class Goose extends Entity {
     private float last_y = -100f;                // last y position used for finding out if goose is stuck - initialized to -100 so won't trigger stuck
     private float stuckMovement;                 // threshold amount of movement needed to be potentially
 
+    // Sprite sheets
+    private final Texture toward_sheet = new Texture("Entities/goose_towards.png");
+    private final Texture away_sheet = new Texture("Entities/goose_away.png");
+    private final Texture left_sheet = new Texture("Entities/goose_walk_left.png");
+    private final Texture right_sheet = new Texture("Entities/goose_walk_right.png");
+
     // goose constants
     protected final static float SPEED = 60f;                        // base speed of goose
     protected final static float SCARED_SPEED_MULTI = 1.9f;          // multiplier when running away - for example running away from megaphone
-    protected final static float BASE_RADIUS = 12f;                  // base radius - is scaled by the constructor
+    protected final static float BASE_RADIUS = 10f;                  // base radius - is scaled by the constructor
 
     // goose values
     private float maxScareDuration;                  // total time scared for
@@ -32,21 +40,16 @@ public class Goose extends Entity {
 
     // --- Constructors --- //
     /**
-     * Goose object
-     * @param startX  x pos
-     * @param startY  y pos
-     * @param scale   scale of goose - scales hitbox too
-     */
-    public Goose(float startX, float startY, float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
-        super(startX, startY, BASE_RADIUS, scale, player, geese, worldObjects);
-    }
-
-    /**
      * Default start pos is center of the gameworld
      * @param scale   scale of goose - scales hitbox too
      */
     public Goose(float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
         super(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects);
+
+        addAnimationTexture(toward_sheet, 1, 4, 6 , "forward");
+        addAnimationTexture(away_sheet, 1, 4, 6, "away");
+        addAnimationTexture(left_sheet, 1, 4, 6, "left");
+        addAnimationTexture(right_sheet, 1, 4, 6, "right");
     }
 
     // --- methods --- //
@@ -102,6 +105,17 @@ public class Goose extends Entity {
         hitbox.x += velocity.x * speed * delta;
         hitbox.y += velocity.y * speed * delta;
 
+
+        if (velocity.x > 0 && Math.abs(velocity.x) > Math.abs(velocity.y)) {
+            animationManager.animate(delta, "right");
+        } else if (velocity.x < 0 && Math.abs(velocity.x) > Math.abs(velocity.y)) {
+            animationManager.animate(delta, "left");
+        } else if (velocity.y > 0 && Math.abs(velocity.y) > Math.abs(velocity.x)) {
+            animationManager.animate(delta, "away");
+        } else if (velocity.y < 0 && Math.abs(velocity.y) > Math.abs(velocity.x)) {
+            animationManager.animate(delta, "forward");
+        }
+
         // not many world objects so we just check all of them
         for (int i = 0; i < worldObjects.size; ++i) {
             if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable())
@@ -112,10 +126,6 @@ public class Goose extends Entity {
         targetedItem = null;
     }
 
-    @Override
-    public void dispose() {
-        texture.getTexture().dispose();
-    }
 
     public double distanceFromPlayer(Player player) {
         float dist_x = player.getCentreX() - getCentreX();

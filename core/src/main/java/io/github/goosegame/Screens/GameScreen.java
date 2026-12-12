@@ -1,7 +1,5 @@
 package io.github.goosegame.Screens;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -44,7 +42,7 @@ public class GameScreen extends ScreenAdapter {
     private final int INVENTORY_AMOUNT = 5;           // number of inventory spaces
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 1.2f;         // scales size of player
-    private final float GOOSE_SCALE = 0.55f;          // scales size of geese
+    private final float GOOSE_SCALE = 0.7f;          // scales size of geese
     private final int MAX_GEESE = 100;                // max number of geese to instantiated
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
@@ -58,10 +56,7 @@ public class GameScreen extends ScreenAdapter {
     private OrthogonalTiledMapRenderer renderer;    // used to render the .tsx file
 
     // Assets
-    private static final TiledMap campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");                                 // background tiled map
-                    // megaphone texture
-    private final TextureRegion gooseTexture = new TextureRegion(new Texture("Entities/goose.png"));                     // goose texture
-
+    private static TiledMap campusMap;  // background tiled map
 
 
     // Camera type to follow the player instead of staying still.
@@ -90,7 +85,7 @@ public class GameScreen extends ScreenAdapter {
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    public static final boolean DEBUG = true;                          // should be used whenever adding debug lines to allow easy disabling
+    public static final boolean DEBUG = false;                          // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         this.game = game;
@@ -100,6 +95,8 @@ public class GameScreen extends ScreenAdapter {
     * this is called every time the window is set.*/
     @Override
     public void show() {
+        campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
+
         // populating array with rocks and trees
         for (int i = 0; i < ROCK_AMOUNT; ++i) {
             worldObjects.add(new Rock(WORLD_OBJECTS_SCALE));
@@ -188,6 +185,9 @@ public class GameScreen extends ScreenAdapter {
         // update items and entities
         for (Item item : items)
             item.update(delta);
+
+        for (WorldObject obj : worldObjects)
+            obj.update(delta);
 
         for (Entity entity : entities) {
             entity.update(delta);
@@ -310,19 +310,18 @@ public class GameScreen extends ScreenAdapter {
             item.drawItem(batch);
         }
 
+        // Iterates through and draws all goose objects in geese.
+        for (Goose goose : geese) {
+            if (!ObjectOperations.isOffScreen(goose)) goose.draw(batch);
+        }
 
+        player.draw(batch);
 
         // Iterate through each world object and draw it.
         for (WorldObject obj : worldObjects) {
             if (!ObjectOperations.isOffScreen(obj)) obj.draw(batch);
         }
 
-        player.draw(batch);
-
-        // Iterates through and draws all goose objects in geese.
-        for (Goose goose : geese) {
-            if (!ObjectOperations.isOffScreen(goose)) goose.draw(batch);
-        }
         // Closes the batch
         batch.end();
 
@@ -343,12 +342,14 @@ public class GameScreen extends ScreenAdapter {
         batch.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
 
-        // draws inventory 'slots' - black boxes
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        // draws inventory slots
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         for (InventorySlot invSlot : invSlots) {
             invSlot.drawSlot(shapeRenderer);
         }
         shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
 
