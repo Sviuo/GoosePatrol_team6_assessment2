@@ -8,15 +8,21 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
  */
 public class InventorySlot {
 
+    private float x;
+    private float y;
+
     private final float WIDTH = 100f;   // Width of item slot in inventory
     private Item myItem;                // The item that this is part of
     private final int index;            // Inventory slot number - index from 1
+    private final float BORDER = 15f;
 
     /**
      * @param n_index slot number
      */
     public InventorySlot(int n_index) {
         index = n_index;
+        x = (WIDTH * ((index - 1)) + ((index-1) * BORDER)) + BORDER;
+        y = BORDER;
     }
 
     /**
@@ -24,12 +30,8 @@ public class InventorySlot {
      * @param shapeRenderer shape renderer batch
      */
     public void drawSlot(ShapeRenderer shapeRenderer) {
-        float x = 0;
-
-        x = WIDTH * (index - 1) ;
-
-        shapeRenderer.setColor(0, 0, 0, 1);
-        shapeRenderer.rect(x, 0, WIDTH, WIDTH);
+        shapeRenderer.setColor(20, 20, 20, 0.2f);
+        shapeRenderer.rect(x, y, WIDTH, WIDTH);
     }
 
     /**
@@ -37,10 +39,9 @@ public class InventorySlot {
      * @param spriteBatch draw batch
      */
     public void drawIcon(SpriteBatch spriteBatch) {
-        float x = WIDTH * (index - 1);
         if (myItem != null) {
             //noinspection SuspiciousNameCombination -- its a square
-            spriteBatch.draw(myItem.getTexture(), x, 0, WIDTH, WIDTH);
+            spriteBatch.draw(myItem.getTexture(), x, y, WIDTH, WIDTH);
         }
     }
 
@@ -55,5 +56,12 @@ public class InventorySlot {
 
     public void clearItem() {
         myItem = null;
+    }
+
+    public float getX() {
+        return  x;
+    }
+    public float getY() {
+        return y;
     }
 }
