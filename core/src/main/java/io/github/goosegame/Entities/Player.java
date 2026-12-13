@@ -3,6 +3,7 @@ package io.github.goosegame.Entities;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Animation.AnimationManager;
 import io.github.goosegame.Animation.Animator;
@@ -131,6 +132,8 @@ public class Player extends Entity {
         clampToWorld();
     }
 
+
+
     public void addItemUsed() {
         itemsUsed += 1;
     }
@@ -138,6 +141,8 @@ public class Player extends Entity {
     public int getItemUsedCount() {
         return itemsUsed;
     }
+
+
 
     private void tryPickupItems() {
         for (Item item : items) {

@@ -1,38 +1,61 @@
 package io.github.goosegame.Screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goosegame.Main;
+import io.github.goosegame.Util.ScreenUtil;
+import io.github.goosegame.Util.TextUtil;
 
-public class MainMenuScreen implements Screen {
-
+public class MainMenuScreen extends ScreenAdapter {
+    private final Viewport viewport;
     private final SpriteBatch batch;
-    private final BitmapFont font;
     private final Main game;
 
+    private float screenWidth;
+    private float screenHeight;
+
+    private final BitmapFont smallFont;
+    private final BitmapFont bigFont;
+    private final GlyphLayout layout;
+    private final float lineSpacing = 20f;
+
+
     public MainMenuScreen(Main game) {
+        viewport = new FitViewport(1920, 1080);
+        screenHeight = viewport.getWorldHeight();
+        screenWidth = viewport.getWorldWidth();
+
         this.game = game;
         batch = new SpriteBatch();
-        font = new BitmapFont();
-        font.getData().setScale(2);
+
+        layout = new GlyphLayout();
+        smallFont = TextUtil.getFont(Color.WHITE, 35);
+        bigFont = TextUtil.getFont(Color.WHITE, 100);
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.2f, 0.5f, 0.3f, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        ScreenUtils.clear(0.2f, 0.5f, 0.3f, 1);
+        viewport.apply();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
 
         batch.begin();
 
-        font.getData().setScale(3);
-        font.draw(batch, "GOOSE GAME", 500, 400);
+        //places text above the screen center Y
+        layout.setText(bigFont, "GOOSE GAME");
+        bigFont.draw(batch, layout, screenWidth/2f - layout.width/2f, screenHeight/2f + layout.height);
 
-        font.getData().setScale(1.5f);
-        font.draw(batch, "Press ENTER to play", 500, 340);
+        //places text under the screen center Y
+        layout.setText(smallFont, "Press ENTER to play");
+        smallFont.draw(batch, layout, screenWidth/2f- layout.width/2f, screenHeight/2f - layout.height/2f);
 
         batch.end();
 
@@ -41,26 +64,23 @@ public class MainMenuScreen implements Screen {
             game.setScreen(new GameScreen(game));
             dispose();
         }
+        if(Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
+            ScreenUtil.toggleFullScreen((int)screenWidth, (int)screenHeight);
+        }
     }
 
-    @Override
-    public void show() {}
 
     @Override
-    public void resize(int width, int height) {}
+    public void resize(int width, int height) {
+        if(width <= 0 || height <= 0) return;
+        viewport.update(width, height, true);
+    }
 
-    @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
-
-    @Override
-    public void hide() {}
 
     @Override
     public void dispose() {
         batch.dispose();
-        font.dispose();
+        smallFont.dispose();
+        bigFont.dispose();
     }
 }
