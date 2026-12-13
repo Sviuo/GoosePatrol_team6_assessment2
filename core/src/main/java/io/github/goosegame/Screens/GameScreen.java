@@ -11,7 +11,9 @@ import io.github.goosegame.Items.InventorySlot;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Main;
 import io.github.goosegame.Entities.EntityTable;
+import io.github.goosegame.Util.InputControls;
 import io.github.goosegame.Util.ObjectOperations;
+import io.github.goosegame.Util.ScreenUtil;
 import io.github.goosegame.Util.TiledOperations;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
@@ -31,8 +33,8 @@ import io.github.goosegame.WorldObjects.WorldObject;
 
 public class GameScreen extends ScreenAdapter {
     // Constants
-    public static float SCREEN_WIDTH;                       // Screen Width
-    public static float SCREEN_HEIGHT;                      // Screen height
+    public static int SCREEN_WIDTH;                       // Screen Width
+    public static int SCREEN_HEIGHT;                      // Screen height
     public static float WORLD_HEIGHT;                       // world height
     public static float WORLD_WIDTH;                        // world width
     public static float WORLD_CENTRE_X;                     // half world width
@@ -235,13 +237,14 @@ public class GameScreen extends ScreenAdapter {
     /* Called once a frame.*/
     @Override
     public void render(float delta){
+        InputControls.screenInputs(game, this, null, viewport, true, true);
 
         // reset screen
         Gdx.gl.glClearColor(39 / 255f, 110 / 255f, 58 / 255f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // checks if escape was pressed and inverts pause state
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE))
+        // checks if P was pressed and inverts pause state
+        if (Gdx.input.isKeyJustPressed(Input.Keys.P))
             paused = !paused;
 
         if (gameTimer <= graceEnd) {
@@ -373,7 +376,7 @@ public class GameScreen extends ScreenAdapter {
             font.draw(batch, "PAUSED", 500, 500);
 
             font.getData().setScale(1.5f);
-            font.draw(batch, "Press ESC to resume", 480, 300);
+            font.draw(batch, "Press P to resume", 480, 300);
             font.draw(batch, "Use arrow keys to move", 480, 260);
             font.draw(batch, "Use number keys to use items", 480, 220);
             font.draw(batch, "Avoid the geese!", 480, 180);
@@ -384,6 +387,9 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
+
+        SCREEN_HEIGHT = Gdx.graphics.getHeight();
+        SCREEN_WIDTH = Gdx.graphics.getWidth();
 
         uiCamera.setToOrtho(false, width, height);
         uiCamera.update();

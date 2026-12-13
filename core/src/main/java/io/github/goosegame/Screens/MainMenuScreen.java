@@ -1,17 +1,15 @@
 package io.github.goosegame.Screens;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goosegame.Main;
-import io.github.goosegame.Util.ScreenUtil;
+import io.github.goosegame.Util.InputControls;
 import io.github.goosegame.Util.TextUtil;
 
 public class MainMenuScreen extends ScreenAdapter {
@@ -59,14 +57,7 @@ public class MainMenuScreen extends ScreenAdapter {
 
         batch.end();
 
-        // Start game when Enter is pressed
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            game.setScreen(new GameScreen(game));
-            dispose();
-        }
-        if(Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
-            ScreenUtil.toggleFullScreen((int)screenWidth, (int)screenHeight);
-        }
+        InputControls.screenInputs(game, this, new GameScreen(game), viewport, true, true);
     }
 
 
@@ -79,6 +70,7 @@ public class MainMenuScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        super.dispose();
         batch.dispose();
         smallFont.dispose();
         bigFont.dispose();
