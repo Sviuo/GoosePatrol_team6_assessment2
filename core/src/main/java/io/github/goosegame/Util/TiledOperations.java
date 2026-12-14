@@ -7,6 +7,7 @@ import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 import java.util.ArrayList;
@@ -66,7 +67,7 @@ public class TiledOperations {
      * @param property the property we want the edges of
      * @return array of collider objects
      */
-    public static Array<Collider> tileColliders(String property) {
+    public static Array<Collider> tileColliders(String property, Screen screen) {
         Array<Collider> colliders = new Array<>();
         TiledMapTileLayer layer = getLayer(property);
 
@@ -74,7 +75,7 @@ public class TiledOperations {
             for (int x = 0; x < layer_w; ++x) {
                 if (layer.getCell(x,y) == null) continue;
                 if (isEdge(layer, x, y)){
-                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3f, player, geese, worldObjects));
+                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3f, player, geese, worldObjects, screen));
                 }
             }
         }

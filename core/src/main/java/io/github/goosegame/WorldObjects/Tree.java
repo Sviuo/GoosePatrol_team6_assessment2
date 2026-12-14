@@ -14,8 +14,8 @@ public class Tree extends WorldObject {
      * @param scale scales tree - scales hitbox too
      */
     public Tree(float scale) {
-        super(GameScreen.WORLD_CENTRE_X,
-            GameScreen.WORLD_CENTRE_Y,
+        super(0,
+            0,
             BASE_RADIUS, scale,
             true);
         addAnimationTexture(tree_bob_sheet, 1, 4, 4, "bob");

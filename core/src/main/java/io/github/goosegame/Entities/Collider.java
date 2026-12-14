@@ -1,6 +1,7 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 /**
@@ -8,8 +9,8 @@ import io.github.goosegame.WorldObjects.WorldObject;
  */
 public class Collider extends Entity {
 
-    public Collider(float startX, float startY, float radius, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
-        super(startX, startY, radius, 1f, player, geese, worldObjects);
+    public Collider(float startX, float startY, float radius, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Screen currentScreen) {
+        super(startX, startY, radius, 1f, player, geese, worldObjects, currentScreen);
     }
 
     @Override

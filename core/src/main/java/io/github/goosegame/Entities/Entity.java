@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Disposable;
 import io.github.goosegame.Animation.AnimationManager;
 import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Screens.GameScreen;
+import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 public abstract class Entity implements Disposable {
@@ -17,6 +18,7 @@ public abstract class Entity implements Disposable {
     protected final Array<WorldObject> worldObjects;
     protected final AnimationManager animationManager = new AnimationManager(this);     // isn't needed to be used but can be to handle animation frames - passed to drawnTexture
 
+    protected final Screen screen;
     protected final Vector2 velocity = new Vector2(0, 0);    // velocity of entity
     public final Circle hitbox;                                    // entity hitbox
     protected TextureRegion drawnTexture;                          // drawn texture of entity
@@ -25,7 +27,8 @@ public abstract class Entity implements Disposable {
     protected final float SCALE;                                   // scale of entity - scales texture and radius
     protected final float BASE_RADIUS;                             // base radius - is scaled by the constructor
 
-    public Entity(float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
+    public Entity(float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Screen currentScreen) {
+        screen = currentScreen;
         this.player = player;
         this.geese = geese;
         this.worldObjects = worldObjects;
@@ -100,7 +103,7 @@ public abstract class Entity implements Disposable {
     public void setCentreY(float n_y) {hitbox.y = n_y;}
     public void setDrawnTexture(TextureRegion new_texture) { drawnTexture = new_texture;}
     public void addAnimationTexture(Texture spriteSheet, int rows, int cols, int fps, String tag) {animationManager.add(new Animator(spriteSheet, rows, cols, fps, tag));}
-
+    public Screen getCurrentScreen() {return screen;}
 
     // getters that use textures MAY have to deal with a null texture -
     // 2nd return statement just precaution as they should be almost equivalent

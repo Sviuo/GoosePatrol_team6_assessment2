@@ -2,9 +2,9 @@ package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Items.Item;
+import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObjects.WorldObject;
 
@@ -43,8 +43,8 @@ public class Goose extends Entity {
      * Default start pos is center of the gameworld
      * @param scale   scale of goose - scales hitbox too
      */
-    public Goose(float scale,Player player, Array<Goose> geese, Array<WorldObject> worldObjects) {
-        super(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects);
+    public Goose(float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Screen currentScreen) {
+        super(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects, currentScreen );
 
         addAnimationTexture(toward_sheet, 1, 4, 6 , "forward");
         addAnimationTexture(away_sheet, 1, 4, 6, "away");
@@ -145,7 +145,7 @@ public class Goose extends Entity {
     }
 
     public boolean isStuck() {
-        return stuckTimer > STUCK_TIME && ObjectOperations.isOffScreen(this);
+        return stuckTimer > STUCK_TIME && ObjectOperations.isOffScreen(this, screen);
     }
 
     public void unstuck() {

@@ -7,6 +7,7 @@ import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Screens.GameScreen;
+import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
@@ -100,7 +101,7 @@ public class ObjectOperations {
             if (obj instanceof Entity entity) {
 
                 // if off-screen then placement location *might* be valid
-                if (isOffScreen(entity)) valid = true;
+                if (isOffScreen(entity, entity.getCurrentScreen())) valid = true;
 
                 // as long as not touching building spawn location allowed
                 if (TiledOperations.propertyApplies(entity, "building")) {
@@ -114,10 +115,10 @@ public class ObjectOperations {
     }
 
 
-    public static boolean isOffScreen(Object obj) throws IllegalArgumentException {
-        Vector3 cameraPos = GameScreen.viewport.getCamera().position;
-        float height = GameScreen.viewport.getCamera().viewportHeight/2f;
-        float width = GameScreen.viewport.getCamera().viewportWidth/2f;
+    public static boolean isOffScreen(Object obj, Screen screen) throws IllegalArgumentException {
+        Vector3 cameraPos = screen.getMainCamera().position;
+        float height = screen.getMainCamera().viewportHeight/2f;
+        float width = screen.getMainCamera().viewportWidth/2f;
 
         if (obj instanceof Entity entity) {
             float x_upper = cameraPos.x + width + entity.getWidth();

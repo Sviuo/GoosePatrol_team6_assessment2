@@ -10,6 +10,7 @@ import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Items.InventorySlot;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Screens.GameScreen;
+import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.Util.TiledOperations;
 import io.github.goosegame.WorldObjects.WorldObject;
@@ -43,8 +44,8 @@ public class Player extends Entity {
      * Default start pos is (0,0)
      * @param scale scale of player - scales hitbox too
      */
-    public Player(float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots) {
-        super(0, 0, BASE_RADIUS, scale, null, geese, worldObjects);
+    public Player(float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots, Screen currentScreen) {
+        super(0, 0, BASE_RADIUS, scale, null, geese, worldObjects, currentScreen);
         items = allItems;
         invSlots = slots;
         speed = SPEED;
@@ -133,7 +134,6 @@ public class Player extends Entity {
     }
 
 
-
     public void addItemUsed() {
         itemsUsed += 1;
     }
@@ -141,7 +141,6 @@ public class Player extends Entity {
     public int getItemUsedCount() {
         return itemsUsed;
     }
-
 
 
     private void tryPickupItems() {

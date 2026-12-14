@@ -2,6 +2,7 @@ package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import io.github.goosegame.Screens.GameScreen;
 
 /**
  * Expresses the UI part of the Item class
@@ -12,8 +13,8 @@ public class InventorySlot {
     private float y;
 
     private final float WIDTH = 100f;   // Width of item slot in inventory
-    private Item myItem;                // The item that this is part of
-    private final int index;            // Inventory slot number - index from 1
+    private Item myItem;                                        // The item that this is part of
+    private final int index;                                    // Inventory slot number - index from 1
     private final float BORDER = 15f;
 
     /**
