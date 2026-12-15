@@ -115,6 +115,7 @@ public class ObjectOperations {
     }
 
 
+    // Checks if an object is 'off-Screen'
     public static boolean isOffScreen(Object obj, Screen screen) throws IllegalArgumentException {
         Vector3 cameraPos = screen.getMainCamera().position;
         float height = screen.getMainCamera().viewportHeight/2f;
@@ -141,6 +142,19 @@ public class ObjectOperations {
         else {
             throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
         }
+    }
+
+    // Checks if a circular region is 'off-screen'
+    public static boolean isOffScreen(float x, float y, float radius, Screen screen) {
+        float height = screen.getMainCamera().viewportHeight/2f;
+        float width = screen.getMainCamera().viewportWidth/2f;
+
+        float x_upper = x + width + radius;
+        float x_lower = x - width - radius;
+        float y_upper = y + height + radius;
+        float y_lower = y - height - radius;
+
+        return x > x_upper || x < x_lower || y > y_upper || y < y_lower;
     }
 
 

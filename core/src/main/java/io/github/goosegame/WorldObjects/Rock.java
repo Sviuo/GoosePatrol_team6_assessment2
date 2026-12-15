@@ -11,8 +11,8 @@ public class Rock extends WorldObject {
 
 
     public Rock(float scale) {
-        super(GameScreen.WORLD_CENTRE_X,
-            GameScreen.WORLD_CENTRE_Y,
+        super(0,
+            0,
             BASE_RADIUS, scale,
             true);
         addAnimationTexture(rock_bob_sheet, 1, 4, 4, "bob");

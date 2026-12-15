@@ -24,7 +24,7 @@ public class Seeds extends Item {
     private final TextureRegion openSeeds = new TextureRegion(new Texture("Items/openseeds.png"));
 
     public Seeds(float n_x, float n_y, Player player, Array<Goose> geese) {
-        super(n_x, n_y, SCALE, player, geese);
+        super(true, 4, n_x, n_y, SCALE, player, geese);
         setTexture(seeds);
         radius *= SCALE;
     }

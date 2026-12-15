@@ -79,7 +79,8 @@ public class GameScreen extends Screen {
 
     // status flags
     private boolean paused;                                            // true paused, false not paused
-    public static final boolean DEBUG = false;                          // should be used whenever adding debug lines to allow easy disabling
+    private boolean start = true;                                      // A flag to check if the game has just started - this allows the first pause screen to be black to allow drawing to take place
+    public static final boolean DEBUG = false;                         // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         super(game);
@@ -198,7 +199,7 @@ public class GameScreen extends Screen {
             entity.update(delta);
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
             if (entity instanceof Goose && entity.overlaps(player) && !DEBUG) {
-                game.setScreen(new GameOverScreen(game, "You were caught by a goose!"));
+                game.setScreen(new GameOverScreen(game, "A goose caught you"));
                 dispose();
                 return false;
             }
@@ -253,8 +254,10 @@ public class GameScreen extends Screen {
         }
 
         // checks if P was pressed and inverts pause state
-        if (Gdx.input.isKeyJustPressed(Input.Keys.P))
-            paused = !paused;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.P)) {
+            start = false;      // flags manual pause
+            paused = !paused;   // flips state
+        }
 
 
         // update all objects when not paused
@@ -354,8 +357,12 @@ public class GameScreen extends Screen {
         if (paused) {
             Gdx.gl.glEnable(GL20.GL_BLEND);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-            shapeRenderer.setColor(0, 0,0, 0.4f);
+
+            if (start) shapeRenderer.setColor(0,0,0, 1f);
+            else shapeRenderer.setColor(0, 0,0, 0.4f);
+
             shapeRenderer.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
             shapeRenderer.end();
             Gdx.gl.glDisable(GL20.GL_BLEND);
         }

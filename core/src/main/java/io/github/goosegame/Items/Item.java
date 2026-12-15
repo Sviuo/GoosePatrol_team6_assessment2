@@ -33,6 +33,8 @@ public abstract class Item implements Disposable {
     protected final float SCALE;            // scale of the placed item
     protected final float SIZE;             // scaled size of item
     protected float size = 50;              // Base size of item - assume the texture is square
+    protected final boolean stacks;  // Enables or disables inventory stacking
+    protected final int MAX_AMOUNT;
 
     // --- objects --- //
     protected InventorySlot invSlot;        // slot connected to item
@@ -47,10 +49,12 @@ public abstract class Item implements Disposable {
     protected int state = 1;                // state of item
 
 
-    public Item(float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
+    public Item(boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
         x = n_x;
         y = n_y;
 
+        stacks = stackingAllowed;
+        this.MAX_AMOUNT = MAX_AMOUNT;
         this.SCALE = SCALE;
         this.player = player;
         this.geese = geese;
@@ -118,6 +122,8 @@ public abstract class Item implements Disposable {
         return y;
     }
     public int getState() {return state;}
+    public int getMAX_AMOUNT() {return MAX_AMOUNT;}
+    public boolean isStackable() {return stacks;}
     public TextureRegion getTexture() {
         return texture;
     }

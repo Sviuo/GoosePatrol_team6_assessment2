@@ -1,9 +1,7 @@
 package io.github.goosegame.Screens;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import io.github.goosegame.Main;
-
+import io.github.goosegame.Util.InputControls;
 
 public class WinScreen extends Screen {
 
@@ -24,15 +22,11 @@ public class WinScreen extends Screen {
         layout.setText(smallFont, reason);
         bigFont.draw(batch, layout, WINDOW_WIDTH /2f - layout.width/2f, WINDOW_HEIGHT /2f - layout.height);
         layout.setText(smallFont, "Press ENTER to play again");
-        bigFont.draw(batch, layout, WINDOW_WIDTH /2f - layout.width/2f, WINDOW_HEIGHT /2f - layout.height*2);
+        bigFont.draw(batch, layout, WINDOW_WIDTH /2f - layout.width/2f, WINDOW_HEIGHT /2f - layout.height*3);
 
         batch.end();
 
-        // Restart game when Enter is pressed
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            game.setScreen(new GameScreen(game));
-            dispose();
-        }
+        InputControls.screenInputs(game, this, new GameScreen(game), viewport, true, true);
     }
 
     @Override

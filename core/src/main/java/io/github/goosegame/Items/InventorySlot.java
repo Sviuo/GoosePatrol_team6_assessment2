@@ -2,7 +2,6 @@ package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import io.github.goosegame.Screens.GameScreen;
 
 /**
  * Expresses the UI part of the Item class
