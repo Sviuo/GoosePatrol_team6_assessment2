@@ -2,6 +2,7 @@ package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Screens.Screen;
@@ -43,8 +44,8 @@ public class Goose extends Entity {
      * Default start pos is center of the gameworld
      * @param scale   scale of goose - scales hitbox too
      */
-    public Goose(float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Screen currentScreen) {
-        super(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects, currentScreen );
+    public Goose(float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Inventory inventory, Screen currentScreen) {
+        super(GameScreen.WORLD_CENTRE_X, GameScreen.WORLD_CENTRE_Y, BASE_RADIUS, scale, player, geese, worldObjects,inventory, currentScreen );
 
         addAnimationTexture(toward_sheet, 1, 4, 6 , "forward");
         addAnimationTexture(away_sheet, 1, 4, 6, "away");

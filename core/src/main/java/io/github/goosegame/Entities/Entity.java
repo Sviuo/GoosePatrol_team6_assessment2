@@ -8,11 +8,13 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.goosegame.Animation.AnimationManager;
 import io.github.goosegame.Animation.Animator;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 public abstract class Entity implements Disposable {
+    protected final Inventory inventory;
     protected final Player player;
     protected final Array<Goose> geese;
     protected final Array<WorldObject> worldObjects;
@@ -27,8 +29,9 @@ public abstract class Entity implements Disposable {
     protected final float SCALE;                                   // scale of entity - scales texture and radius
     protected final float BASE_RADIUS;                             // base radius - is scaled by the constructor
 
-    public Entity(float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Screen currentScreen) {
+    public Entity(float startX, float startY, float radius, float scale, Player player, Array<Goose> geese, Array<WorldObject> worldObjects, Inventory inventory, Screen currentScreen) {
         screen = currentScreen;
+        this.inventory = inventory;
         this.player = player;
         this.geese = geese;
         this.worldObjects = worldObjects;

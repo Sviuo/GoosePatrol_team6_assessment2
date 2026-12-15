@@ -7,7 +7,7 @@ import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Items.InventorySlot;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Main;
 import io.github.goosegame.Entities.EntityTable;
@@ -59,13 +59,13 @@ public class GameScreen extends Screen {
     private final OrthographicCamera uiCamera = new OrthographicCamera();
 
     // Contains all the world objects.
-    private Array<Collider> worldCollision;                            // all colliders for buildings
-    private final Array<WorldObject> worldObjects = new Array<>();     // all placed worldObjects - i.e. trees and rocks
-    private final Array<Item> items = new Array<>();                   // all game items - not just inventory
-    private final Array<InventorySlot> invSlots = new Array<>();       // inventory slots - linked to an index 1-max
-    private final Array<Goose> geese = new Array<>();                  // all geese
-    private final Array<Entity> entities = new Array<>();              // all none-Collider entities
-    private Player player;                                             // player object
+    private Array<Collider> worldCollision;                               // all colliders for buildings
+    private final Array<WorldObject> worldObjects = new Array<>();        // all placed worldObjects - i.e. trees and rocks
+    private final Array<Item> items = new Array<>();                      // all game items - not just inventory
+    private final Inventory inventory = new Inventory(INVENTORY_AMOUNT);  // Expresses all items in inventory - attaches amounts and methods to items
+    private final Array<Goose> geese = new Array<>();                     // all geese
+    private final Array<Entity> entities = new Array<>();                 // all none-Collider entities
+    private Player player;                                                // player object
 
     // Collision Lookup tables
     public static EntityTable entityTable;
@@ -100,17 +100,12 @@ public class GameScreen extends Screen {
             worldObjects.add(new Tree(WORLD_OBJECTS_SCALE));
         }
 
-        // Create inventory slots
-        for (int i = 0; i < INVENTORY_AMOUNT; ++i) {
-            invSlots.add(new InventorySlot(i+1));
-        }
-
         // Instantiate player
-        player = new Player(PLAYER_SCALE, geese, worldObjects, items, invSlots, this);
+        player = new Player(PLAYER_SCALE, geese, worldObjects, inventory, this);
 
         // Initialize Utility classes
-        TiledOperations.initialise(campusMap, player, geese, worldObjects);    // Contains Map operations
-        ObjectOperations.initialise(player, geese, worldObjects);              // Contains Object Operations
+        TiledOperations.initialise(campusMap, player, geese, worldObjects, inventory);    // Contains Map operations
+        ObjectOperations.initialise(player, geese, worldObjects, inventory);              // Contains Object Operations
 
         // Initialize Map + Screen values
         WORLD_HEIGHT = TiledOperations.layer_h * TiledOperations.tile_h;
@@ -147,8 +142,8 @@ public class GameScreen extends Screen {
         super.viewport = new FitViewport(16, 9);
 
         // Creates initial item objects
-        Seeds seeds = new Seeds(WORLD_CENTRE_X, WORLD_CENTRE_Y, player, geese);
-        Megaphone megaphone = new Megaphone(WORLD_CENTRE_X, WORLD_CENTRE_Y, player, geese);
+        Seeds seeds = new Seeds(WORLD_CENTRE_X, WORLD_CENTRE_Y, player, geese, inventory);
+        Megaphone megaphone = new Megaphone(WORLD_CENTRE_X, WORLD_CENTRE_Y, player, geese, inventory);
 
         // Add to items array
         items.add(seeds);
@@ -157,8 +152,7 @@ public class GameScreen extends Screen {
         // Links Items to Inventory slots and vice versa - set states to 0 (initial items)
         for (int i = 0; i < items.size; ++i) {
             items.get(i).setState(0);
-            invSlots.get(i).setItem(items.get(i));
-            items.get(i).setInventorySlot(invSlots.get(i));
+            inventory.addItem(items.get(i), 3);
         }
 
         // Resetting time keeping and status flags
@@ -184,7 +178,7 @@ public class GameScreen extends Screen {
         if (gameTimer <= graceEnd) {
             if (nextGoose <= 0 && geese.size <= MAX_GEESE) {
                 nextGoose = GOOSE_INTERVAL;
-                Goose goose = new Goose(GOOSE_SCALE, player, geese, worldObjects, this);
+                Goose goose = new Goose(GOOSE_SCALE, player, geese, worldObjects, inventory, this);
                 ObjectOperations.placeObjectOffScreen(goose);
                 geese.add(goose);
             }
@@ -336,17 +330,10 @@ public class GameScreen extends Screen {
 
         // --- Draw UI --- //
         // Shape renderer UI
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        for (InventorySlot invSlot : invSlots) {
-            invSlot.drawSlot(shapeRenderer);
-        }
-        shapeRenderer.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
+        inventory.drawSlots(shapeRenderer, batch);
 
         // Batch UI
         batch.begin();
-        for (Item item : items) item.drawIcon(batch);
         layout.setText(smallFont, "Time Remaining: " + (int) gameTimer);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding);
         layout.setText(smallFont, "Items Used: " + player.getItemUsedCount());

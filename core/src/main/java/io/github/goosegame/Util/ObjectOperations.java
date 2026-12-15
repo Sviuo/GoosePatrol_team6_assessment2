@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
@@ -18,12 +19,14 @@ public class ObjectOperations {
     private static Player player;
     private static Array<Goose> geese;
     private static Array<WorldObject> worldObjects;
+    private static Inventory inventory;
 
 
-    public static void initialise(Player p, Array<Goose> g, Array<WorldObject> wObj) {
+    public static void initialise(Player p, Array<Goose> g, Array<WorldObject> wObj, Inventory i) {
         player = p;
         geese = g;
         worldObjects = wObj;
+        inventory = i;
     }
 
     /**
@@ -204,7 +207,7 @@ public class ObjectOperations {
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     //  ^^ yes we do always invert it, but for readability
-    // isOverlapping SHOULD return true when overlapping - not false.
+    // isValid SHOULD return true when overlapping - not false.
     private static boolean isValid(Object obj) throws IllegalArgumentException {
         if (obj instanceof Entity entity) {
             if (!TiledOperations.propertyAppliesAbsolute(entity, "water"))

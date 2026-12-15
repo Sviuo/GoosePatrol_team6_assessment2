@@ -16,6 +16,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 public class Seeds extends Item {
 
+    private static final float pickupRange = 30f;        // range of pickup hitbox
     private final BitmapFont font = new BitmapFont();   // font for drawing text timer underneath seed bag
     private float itemDuration = 10;                    // items usage duration in seconds
     private float radius = 250;                         // Base radius
@@ -23,8 +24,8 @@ public class Seeds extends Item {
     private final TextureRegion seeds = new TextureRegion(new Texture("Items/seeds.png"));
     private final TextureRegion openSeeds = new TextureRegion(new Texture("Items/openseeds.png"));
 
-    public Seeds(float n_x, float n_y, Player player, Array<Goose> geese) {
-        super(true, 4, n_x, n_y, SCALE, player, geese);
+    public Seeds(float n_x, float n_y, Player player, Array<Goose> geese, Inventory inventory) {
+        super(true, 4, n_x, n_y, SCALE, pickupRange, player, geese, inventory);
         setTexture(seeds);
         radius *= SCALE;
     }
@@ -44,7 +45,7 @@ public class Seeds extends Item {
         placedX = x;
         placedY = y;
 
-        invSlot.clearItem();
+        inventory.removeItem(this, 1);
     }
 
     /**

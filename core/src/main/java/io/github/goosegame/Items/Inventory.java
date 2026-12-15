@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Null;
 
 
 /**
@@ -39,18 +40,19 @@ public class Inventory {
 
     // --- INVENTORY OPERATIONS --- //
 
+    /**
+     * Removes a number of specified item from inventory. Returns the number successfully removed
+     * @param item item to remove
+     * @param number amount to remove
+     * @return number removed
+     * @throws IllegalArgumentException if item null or number not positive integer
+     */
     public int removeItem(Item item, int number) throws IllegalArgumentException {
         if (item == null || number <= 0) throw new IllegalArgumentException("Item cannot be null and amount must be a positive integer\n");
         if (!itemInInventory(item)) return 0;
 
-        int index = 0;
-        for (int i = 0; i < items.size; ++i)
-            if (items.get(i) != null && item.getClass().equals(items.get(i).getClass()))
-                index = i;
-
-
+        int index = getIndex(item);
         int removed = number;
-
 
         // if we are about to remove all of one item set item to null
         // else just reduce the amount stored
@@ -170,26 +172,69 @@ public class Inventory {
         return empty;
     }
 
+    /**
+     * Helper function - Gets internal index of item
+     * @param item index of this item is returned
+     * @return index for use in item array or amount array
+     */
+    private int getIndex(Item item) {
+        int index = 0;
+        for (int i = 0; i < items.size; ++i)
+            if (items.get(i) != null && item.getClass().equals(items.get(i).getClass()))
+                index = i;
+        return index;
+    }
+
+    /**
+     * Gets the number of an item held in inventory
+     * @param item item to check
+     * @return number of the item held——
+     */
+    public int getAmount(Item item) {
+        int index = getIndex(item);
+        return amounts[index];
+    }
+
+    /**
+     * Returns item if there is one at slot
+     * @param slot index in items
+     * @return item
+     */
+    @Null
+    public Item getItemAt(int slot) {
+        return items.get(slot);
+    }
+
+    @Null
+     public Array<Item> getItems() {
+        return items;
+     }
 
     // --- DRAW METHODS --- //
 
-    // Draws slots and icons for each inventory slot
+    /**
+     * Draws all inventory slots and Item icons
+     * @param shapeRenderer to draw slots
+     * @param batch to draw icons and perhaps text denoting how many of an item are left
+     */
     public void drawSlots(ShapeRenderer shapeRenderer, SpriteBatch batch) {
         Gdx.gl.glEnable(GL20.GL_BLEND);
-        shapeRenderer.begin();
-        shapeRenderer.setColor(0.4f, 0.4f, 0.4f, 0.2f);
-        for (int i = 1; i <= items.size; ++i) shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
-        Gdx.gl.glLineWidth(4);
-        shapeRenderer.set(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 0.2f);
-        for (int i = 1; i <= items.size; ++i) shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0.4f, 0.4f, 0.4f, 0.4f);
+        for (int i = 0; i <= items.size; ++i) shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+        shapeRenderer.end();
+
+        Gdx.gl.glLineWidth(5);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 0.4f);
+        for (int i = 0; i <= items.size; ++i) shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
         shapeRenderer.end();
         Gdx.gl.glEnable(GL20.GL_BLEND);
 
         batch.begin();
         for (int i = 0; i < items.size; ++i){
             Item item = items.get(i);
-            if (item != null) batch.draw(item.getTexture(), slot_x, slot_y, SLOT_SIZE, SLOT_SIZE);
+            if (item != null) batch.draw(item.getTexture(), slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
         }
         batch.end();
     }

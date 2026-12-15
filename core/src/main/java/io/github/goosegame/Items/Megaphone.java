@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class Megaphone extends Item {
 
+    private final static float pickUpRadius = 30f;       // range of pickup hitbox
     private float radius = 250;                          // Base Area of affect radius - gets scaled
     private float displayRadius;                         // white circle signifying time left on megaphone
     private static final float SCALE = 0.5f;             // scale - scales radius and texture
@@ -22,8 +23,8 @@ public class Megaphone extends Item {
 
 
 
-    public Megaphone(float n_x, float n_y, Player player, Array<Goose> geese) {
-        super(true, 10,  n_x, n_y, SCALE, player, geese);
+    public Megaphone(float n_x, float n_y, Player player, Array<Goose> geese, Inventory inventory) {
+        super(true, 10,  n_x, n_y, pickUpRadius, SCALE, player, geese, inventory);
         setTexture(megaphoneTexture);
         radius *= SCALE;
     }
@@ -45,7 +46,7 @@ public class Megaphone extends Item {
         placedX = x;
         placedY = y;
 
-        invSlot.clearItem();
+        inventory.removeItem(this, 1);
     }
 
     /**

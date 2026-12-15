@@ -2,6 +2,7 @@ package io.github.goosegame.Items;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.goosegame.Animation.AnimationManager;
@@ -31,13 +32,15 @@ public abstract class Item implements Disposable {
     protected float placedX;                // x pos of placed item if placed
     protected float placedY;                // y pos of placed item if placed
     protected final float SCALE;            // scale of the placed item
-    protected final float SIZE;             // scaled size of item
-    protected float size = 50;              // Base size of item - assume the texture is square
-    protected final boolean stacks;  // Enables or disables inventory stacking
+    protected final float SIZE = 50;        // Base size of item used for drawing on map - scales
+    protected float size;                   // Scaled size
+    protected final boolean stacks;         // Enables or disables inventory stacking
     protected final int MAX_AMOUNT;
+    protected float pickUpRadius;
 
     // --- objects --- //
-    protected InventorySlot invSlot;        // slot connected to item
+    protected Inventory inventory;
+    protected Circle hitbox;                // pickup hitbox
     protected TextureRegion texture;        // texture of item
     protected AnimationManager animationManager = new AnimationManager();
 
@@ -49,17 +52,19 @@ public abstract class Item implements Disposable {
     protected int state = 1;                // state of item
 
 
-    public Item(boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float SCALE, Player player, Array<Goose> geese) {
+    public Item(boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float pickupRadius, float PLACED_SCALE, Player player, Array<Goose> geese, Inventory inventory) {
         x = n_x;
         y = n_y;
 
+        pickupRadius = this.pickUpRadius;
+        this.inventory = inventory;
+        hitbox = new Circle(x, y, pickupRadius);
+        size = SIZE * PLACED_SCALE;
         stacks = stackingAllowed;
         this.MAX_AMOUNT = MAX_AMOUNT;
-        this.SCALE = SCALE;
+        this.SCALE = PLACED_SCALE;
         this.player = player;
         this.geese = geese;
-
-        SIZE = SCALE * size;
     }
 
     /**
@@ -74,13 +79,6 @@ public abstract class Item implements Disposable {
         spriteBatch.draw(texture, x - (SIZE / 2), y - (SIZE / 2), SIZE, SIZE);
     }
 
-    /**
-     * Shortcut to draw items inventory icon
-     * @param batch draw batch
-     */
-    public void drawIcon(SpriteBatch batch) {
-        this.invSlot.drawIcon(batch);
-    }
 
     /**
      * Gets the items distance from player
@@ -123,15 +121,13 @@ public abstract class Item implements Disposable {
     }
     public int getState() {return state;}
     public int getMAX_AMOUNT() {return MAX_AMOUNT;}
+    public float getPickUpRadius() {return pickUpRadius;}
     public boolean isStackable() {return stacks;}
     public TextureRegion getTexture() {
         return texture;
     }
     public void setState(int n_state) {
         state = n_state;
-    }
-    public void setInventorySlot(InventorySlot n_invSlot) {
-        invSlot = n_invSlot;
     }
     public void setTexture(TextureRegion new_texture) {
         texture = new_texture;

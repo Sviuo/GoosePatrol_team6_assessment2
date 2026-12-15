@@ -7,6 +7,7 @@ import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
@@ -42,8 +43,9 @@ public class TiledOperations {
     private static Player player;
     private static Array<Goose> geese;
     private static Array<WorldObject> worldObjects;
+    private static Inventory inventory;
 
-    public static void initialise(TiledMap campusMap, Player p, Array<Goose> g, Array<WorldObject> wObj) {
+    public static void initialise(TiledMap campusMap, Player p, Array<Goose> g, Array<WorldObject> wObj, Inventory i) {
         map = campusMap;
 
         rockLayer = (TiledMapTileLayer) map.getLayers().get("Rocks");
@@ -56,6 +58,7 @@ public class TiledOperations {
         layer_w = waterLayer.getWidth();
         layer_h = waterLayer.getHeight();
 
+        inventory = i;
         player = p;
         geese = g;
         worldObjects = wObj;
@@ -75,7 +78,7 @@ public class TiledOperations {
             for (int x = 0; x < layer_w; ++x) {
                 if (layer.getCell(x,y) == null) continue;
                 if (isEdge(layer, x, y)){
-                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3f, player, geese, worldObjects, screen));
+                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3f, player, geese, worldObjects, inventory, screen));
                 }
             }
         }
