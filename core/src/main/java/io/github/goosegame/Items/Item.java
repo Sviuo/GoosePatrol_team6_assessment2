@@ -10,7 +10,6 @@ import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 
-
 /*
 
 Template class for every implemented item.
@@ -27,44 +26,82 @@ States:
 
 public abstract class Item implements Disposable {
     // --- attributes --- //
+    protected final float SCALE;            // scale of the placed item
+    protected float DURATION;               // time the item lasts when placed
+    protected float COOLDOWN;               // time between uses
+    protected float cooldown;               // current cooldown timer
+    protected final int MAX_AMOUNT;         // Mac amount allowed
+    protected final float SIZE = 50;        // Base size of item used for drawing on map - scales
+    protected float PICKUP_RADIUS;          // pickup radius of item when on map
     protected float x;                      // x pos - used when on the map
     protected float y;                      // y pos - used when on the map
     protected float placedX;                // x pos of placed item if placed
     protected float placedY;                // y pos of placed item if placed
-    protected final float SCALE;            // scale of the placed item
-    protected final float SIZE = 50;        // Base size of item used for drawing on map - scales
     protected float size;                   // Scaled size
     protected final boolean stacks;         // Enables or disables inventory stacking
-    protected final int MAX_AMOUNT;
-    protected float pickUpRadius;
+    protected int amount;                   // current amount of item
+    protected float timeLeft = 0f;          // current time left on item
+
 
     // --- objects --- //
-    protected Inventory inventory;
-    protected Circle hitbox;                // pickup hitbox
-    protected TextureRegion texture;        // texture of item
-    protected AnimationManager animationManager = new AnimationManager();
+    protected Circle hitbox;                     // pickup hitbox
+    protected TextureRegion texture;             // texture of item
+    protected AnimationManager animationManager;
 
     // --- local references --- //
-    protected final Player player;          // local reference to player
-    protected final Array<Goose> geese;     // local reference to geese
+    protected final Player player;               // local reference to player
+    protected final Array<Goose> geese;          // local reference to geese
+    protected Inventory inventory;               // local reference to inventory
 
     // --- states --- //
-    protected int state = 1;                // state of item
+    protected boolean inInventory;               // item is in inventory
+    protected boolean onFloor;                   // item is on the floor
 
 
-    public Item(boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float pickupRadius, float PLACED_SCALE, Player player, Array<Goose> geese, Inventory inventory) {
+    public Item(float DURATION,boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float PICKUP_RADIUS, float COOLDOWN, float PLACED_SCALE, Player player, Array<Goose> geese, Inventory inventory) {
         x = n_x;
         y = n_y;
 
-        pickupRadius = this.pickUpRadius;
+        animationManager = new AnimationManager();
+
+        this.DURATION = DURATION;
+        this.COOLDOWN = COOLDOWN;
+        this.PICKUP_RADIUS = PICKUP_RADIUS;
         this.inventory = inventory;
-        hitbox = new Circle(x, y, pickupRadius);
-        size = SIZE * PLACED_SCALE;
-        stacks = stackingAllowed;
         this.MAX_AMOUNT = MAX_AMOUNT;
         this.SCALE = PLACED_SCALE;
         this.player = player;
         this.geese = geese;
+
+        hitbox = new Circle(x, y, PICKUP_RADIUS);
+        size = SIZE * PLACED_SCALE;
+        stacks = stackingAllowed;
+
+        cooldown = 0f;
+    }
+
+    public void update(float delta){
+        inInventory = inventory.itemInInventory(this);
+        if (timeLeft > 0) timeLeft -= delta;
+        if (cooldown > 0) cooldown -= delta;
+        if (timeLeft <= 0) onFloor = false;
+
+    }
+
+    public void useItem(){
+        if (cooldown > 0 ) return;
+        onFloor = true;
+        cooldown = COOLDOWN;
+        timeLeft = DURATION;
+        inventory.removeItem(this, 1);
+        player.addItemUsed();
+        x = player.getCentreX();
+        y = player.getCentreY();
+
+        placedX = x;
+        placedY = y;
+
+        if (amount <= 0) inInventory = false;
     }
 
     /**
@@ -72,11 +109,7 @@ public abstract class Item implements Disposable {
      * @param spriteBatch draw batch
      */
     public void drawItem(SpriteBatch spriteBatch) {
-        // If item is not dropped / placed, don't draw.
-        if (state < 1) {
-            return;
-        }
-        spriteBatch.draw(texture, x - (SIZE / 2), y - (SIZE / 2), SIZE, SIZE);
+        if (onFloor) spriteBatch.draw(texture, x - (size / 2), y - (size / 2), size, size);
     }
 
 
@@ -105,9 +138,7 @@ public abstract class Item implements Disposable {
     }
 
     // --- abstract methods --- //
-    public abstract void update(float delta);                                          // used when something about the item requires time based updates
     public abstract void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta);   // used when an item should have some drawn effect when placed
-    public abstract void useItem();                                                    // called when item has been triggered
 
 
     // --- getters and setters --- //
@@ -119,15 +150,15 @@ public abstract class Item implements Disposable {
     public float getY() {
         return y;
     }
-    public int getState() {return state;}
     public int getMAX_AMOUNT() {return MAX_AMOUNT;}
-    public float getPickUpRadius() {return pickUpRadius;}
+    public float getPICKUP_RADIUS() {return PICKUP_RADIUS;}
+    public int getAmount() {return amount;}
+    public void setAmount(int newAmount) { amount = newAmount;}
     public boolean isStackable() {return stacks;}
+    public boolean isOnFloor() {return onFloor;}
+    public boolean isInInventory() {return inInventory;}
     public TextureRegion getTexture() {
         return texture;
-    }
-    public void setState(int n_state) {
-        state = n_state;
     }
     public void setTexture(TextureRegion new_texture) {
         texture = new_texture;

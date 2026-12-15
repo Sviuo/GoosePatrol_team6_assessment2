@@ -20,16 +20,16 @@ import io.github.goosegame.Items.Megaphone;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 
 public class GameScreen extends Screen {
     // Constants
-    private static final float VIEWPORT_ZOOM = 4;           // how zoomed in the viewport is
+    private static final float VIEWPORT_ZOOM = 4.5f;        // how zoomed in the viewport is
     public static float VIEWPORT_HEIGHT;                    // portion of world visible
     public static float VIEWPORT_WIDTH;                     // portion of world visible
     public static float WORLD_HEIGHT;                       // world height - total map
@@ -80,7 +80,6 @@ public class GameScreen extends Screen {
     // status flags
     private boolean paused;                                            // true paused, false not paused
     private boolean start = true;                                      // A flag to check if the game has just started - this allows the first pause screen to be black to allow drawing to take place
-    public static final boolean DEBUG = false;                         // should be used whenever adding debug lines to allow easy disabling
 
     public GameScreen(Main game) {
         super(game);
@@ -135,11 +134,13 @@ public class GameScreen extends Screen {
         // Readies cameras
         mainCamera.setToOrtho(false, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
         mainCamera.update();
-        uiCamera.setToOrtho(false, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+
+        viewport = new ExtendViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, mainCamera);
+        viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+
+        uiCamera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         uiCamera.update();
 
-        // Sets Viewport
-        super.viewport = new FitViewport(16, 9);
 
         // Creates initial item objects
         Seeds seeds = new Seeds(WORLD_CENTRE_X, WORLD_CENTRE_Y, player, geese, inventory);
@@ -151,7 +152,6 @@ public class GameScreen extends Screen {
 
         // Links Items to Inventory slots and vice versa - set states to 0 (initial items)
         for (int i = 0; i < items.size; ++i) {
-            items.get(i).setState(0);
             inventory.addItem(items.get(i), 3);
         }
 
@@ -185,14 +185,13 @@ public class GameScreen extends Screen {
         }
 
         // Update Items, Entities and worldObjects
-        for (Item item : items)
-            item.update(delta);
+        inventory.update(delta);
         for (WorldObject obj : worldObjects)
             obj.update(delta);
         for (Entity entity : entities) {
             entity.update(delta);
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
-            if (entity instanceof Goose && entity.overlaps(player) && !DEBUG) {
+            if (entity instanceof Goose && entity.overlaps(player) && !Main.DEBUG) {
                 game.setScreen(new GameOverScreen(game, "A goose caught you"));
                 dispose();
                 return false;
@@ -260,30 +259,34 @@ public class GameScreen extends Screen {
         }
 
         // Centers camera on player and clamps camera to map boundary
-        float h_width = VIEWPORT_WIDTH/2f;
-        float h_height = VIEWPORT_HEIGHT/2f;
+        float h_width = mainCamera.viewportWidth/2f;
+        float h_height = mainCamera.viewportHeight/2f;
+        float minX = Math.min(h_width, WORLD_CENTRE_X);
+        float maxX = Math.max(WORLD_WIDTH - h_width, WORLD_CENTRE_X);
+        float minY = Math.min(h_height, WORLD_CENTRE_Y);
+        float maxY = Math.max(WORLD_HEIGHT - h_height, WORLD_CENTRE_Y);
         float clampedX = com.badlogic.gdx.math.MathUtils.clamp(
             player.getCentreX(),
-            0 + h_width,
-            WORLD_WIDTH - h_width);
+            minX,
+            maxX);
 
         float clampedY = com.badlogic.gdx.math.MathUtils.clamp(
             player.getCentreY(),
-            0 + h_height,
-            WORLD_HEIGHT - h_height);
+            minY,
+            maxY);
 
         // Updates camera with clamped position
         mainCamera.position.set(clampedX, clampedY, 0.0f);
         mainCamera.update();
 
         // Renders world map
+        viewport.apply();
         renderer.setView(mainCamera);
         renderer.render();
 
         // Sets projection matrices associated with the mainCamera
-        viewport.setCamera(mainCamera);
-        batch.setProjectionMatrix(viewport.getCamera().combined);
-        shapeRenderer.setProjectionMatrix(viewport.getCamera().combined);
+        batch.setProjectionMatrix(mainCamera.combined);
+        shapeRenderer.setProjectionMatrix(mainCamera.combined);
 
         // Draws circles for item 'PlacedEffects'
         Gdx.gl.glLineWidth(3);
@@ -313,7 +316,7 @@ public class GameScreen extends Screen {
 
         // -- debugging --
         // draws hitboxes for geese, player and worldObjects
-        if (DEBUG) {
+        if (Main.DEBUG) {
             Gdx.gl.glLineWidth(1);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             for (WorldObject obj : worldObjects) obj.drawHitbox(shapeRenderer);
@@ -324,9 +327,8 @@ public class GameScreen extends Screen {
         }
 
         // Sets camera to uiCamera and updates projection
-        viewport.setCamera(uiCamera);
-        batch.setProjectionMatrix(viewport.getCamera().combined);
-        shapeRenderer.setProjectionMatrix(viewport.getCamera().combined);
+        batch.setProjectionMatrix(uiCamera.combined);
+        shapeRenderer.setProjectionMatrix(uiCamera.combined);
 
         // --- Draw UI --- //
         // Shape renderer UI
@@ -377,6 +379,7 @@ public class GameScreen extends Screen {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
+        inventory.resize();
 
         uiCamera.setToOrtho(false, width, height);
         uiCamera.update();

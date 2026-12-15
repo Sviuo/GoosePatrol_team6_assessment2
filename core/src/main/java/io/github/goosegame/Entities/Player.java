@@ -131,7 +131,7 @@ public class Player extends Entity {
 
     private void tryPickupItems() {
         for (Item item : inventory.getItems()) {
-            if (!(item.distFromPlayer(this) < item.getPickUpRadius() && item.getState() == 1)) {
+            if (!(item.distFromPlayer(this) < item.getPICKUP_RADIUS() && item.isOnFloor())) {
                continue;
             }
         }

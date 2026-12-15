@@ -125,19 +125,19 @@ public class ObjectOperations {
         float width = screen.getMainCamera().viewportWidth/2f;
 
         if (obj instanceof Entity entity) {
-            float x_upper = cameraPos.x + width + entity.getWidth();
-            float x_lower = cameraPos.x - width - entity.getWidth();
-            float y_upper = cameraPos.y + height + entity.getHeight();
-            float y_lower = cameraPos.y - height - entity.getHeight();
+            float x_upper = cameraPos.x + width + entity.getWidth()/2f;
+            float x_lower = cameraPos.x - width - entity.getWidth()/2f;
+            float y_upper = cameraPos.y + height + entity.getHeight()/2f;
+            float y_lower = cameraPos.y - height - entity.getHeight()/2f;
 
             return entity.getCentreX() > x_upper || entity.getCentreX() < x_lower ||
                 entity.getCentreY() > y_upper || entity.getCentreY() < y_lower;
         }
         else if (obj instanceof WorldObject worldObject) {
-            float x_upper = cameraPos.x + width + worldObject.getWidth();
-            float x_lower = cameraPos.x - width - worldObject.getWidth();
-            float y_upper = cameraPos.y + height + worldObject.getHeight();
-            float y_lower = cameraPos.y - height - worldObject.getHeight();
+            float x_upper = cameraPos.x + width + worldObject.getWidth()/2f;
+            float x_lower = cameraPos.x - width - worldObject.getWidth()/2f;
+            float y_upper = cameraPos.y + height + worldObject.getHeight()/2f;
+            float y_lower = cameraPos.y - height - worldObject.getHeight()/2f;
 
             return worldObject.getCentreX() > x_upper || worldObject.getCentreX() < x_lower ||
                 worldObject.getCentreY() > y_upper || worldObject.getCentreY() < y_lower;
