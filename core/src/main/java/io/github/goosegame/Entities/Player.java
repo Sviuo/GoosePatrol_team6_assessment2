@@ -3,11 +3,8 @@ package io.github.goosegame.Entities;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Animation.AnimationManager;
-import io.github.goosegame.Animation.Animator;
-import io.github.goosegame.Items.InventorySlot;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Screens.Screen;
@@ -19,9 +16,6 @@ public class Player extends Entity {
 
     private int itemsUsed;
 
-    // Item arrays
-    private final Array<Item> items;
-    private final Array<InventorySlot> invSlots;
 
     // Sprite sheets
     private final Texture idle_sheet = new Texture("Entities/player_idle.png");
@@ -44,10 +38,8 @@ public class Player extends Entity {
      * Default start pos is (0,0)
      * @param scale scale of player - scales hitbox too
      */
-    public Player(float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Array<Item> allItems, Array<InventorySlot> slots, Screen currentScreen) {
-        super(0, 0, BASE_RADIUS, scale, null, geese, worldObjects, currentScreen);
-        items = allItems;
-        invSlots = slots;
+    public Player(float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Inventory inventory, Screen currentScreen) {
+        super(0, 0, BASE_RADIUS, scale, null, geese, worldObjects, inventory, currentScreen);
         speed = SPEED;
 
         addAnimationTexture(toward_sheet, 1, 4, 6 , "forward");
@@ -65,22 +57,16 @@ public class Player extends Entity {
             tryPickupItems();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
-            if (invSlots.get(0).getItem() == null) {
-                return;
-            }
-            invSlots.get(0).getItem().useItem();
+            if (inventory.getItemAt(0) == null) return;
+            inventory.getItemAt(0).useItem();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
-            if (invSlots.get(1).getItem() == null) {
-                return;
-            }
-            invSlots.get(1).getItem().useItem();
+            if (inventory.getItemAt(1) == null) return;
+            inventory.getItemAt(1).useItem();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) {
-            if (invSlots.get(2).getItem() == null) {
-                return;
-            }
-            invSlots.get(2).getItem().useItem();
+            if (inventory.getItemAt(2) == null) return;
+            inventory.getItemAt(2).useItem();
         }
 
         // updates velocity based on arrow keys. Doesn't increase velocity when at world boundary.
@@ -144,17 +130,9 @@ public class Player extends Entity {
 
 
     private void tryPickupItems() {
-        for (Item item : items) {
-            if (!(item.distFromPlayer(this) < 60 && item.getState() == 1)) {
+        for (Item item : inventory.getItems()) {
+            if (!(item.distFromPlayer(this) < item.getPICKUP_RADIUS() && item.isOnFloor())) {
                continue;
-            }
-            for (InventorySlot invSlot : invSlots) {
-                if (invSlot.getItem() == null) {
-                    invSlot.setItem(item);
-                    item.setState(0);
-                    item.setInventorySlot(invSlot);
-                    break;
-                }
             }
         }
     }

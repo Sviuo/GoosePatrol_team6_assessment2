@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
@@ -18,12 +19,14 @@ public class ObjectOperations {
     private static Player player;
     private static Array<Goose> geese;
     private static Array<WorldObject> worldObjects;
+    private static Inventory inventory;
 
 
-    public static void initialise(Player p, Array<Goose> g, Array<WorldObject> wObj) {
+    public static void initialise(Player p, Array<Goose> g, Array<WorldObject> wObj, Inventory i) {
         player = p;
         geese = g;
         worldObjects = wObj;
+        inventory = i;
     }
 
     /**
@@ -122,19 +125,19 @@ public class ObjectOperations {
         float width = screen.getMainCamera().viewportWidth/2f;
 
         if (obj instanceof Entity entity) {
-            float x_upper = cameraPos.x + width + entity.getWidth();
-            float x_lower = cameraPos.x - width - entity.getWidth();
-            float y_upper = cameraPos.y + height + entity.getHeight();
-            float y_lower = cameraPos.y - height - entity.getHeight();
+            float x_upper = cameraPos.x + width + entity.getWidth()/2f;
+            float x_lower = cameraPos.x - width - entity.getWidth()/2f;
+            float y_upper = cameraPos.y + height + entity.getHeight()/2f;
+            float y_lower = cameraPos.y - height - entity.getHeight()/2f;
 
             return entity.getCentreX() > x_upper || entity.getCentreX() < x_lower ||
                 entity.getCentreY() > y_upper || entity.getCentreY() < y_lower;
         }
         else if (obj instanceof WorldObject worldObject) {
-            float x_upper = cameraPos.x + width + worldObject.getWidth();
-            float x_lower = cameraPos.x - width - worldObject.getWidth();
-            float y_upper = cameraPos.y + height + worldObject.getHeight();
-            float y_lower = cameraPos.y - height - worldObject.getHeight();
+            float x_upper = cameraPos.x + width + worldObject.getWidth()/2f;
+            float x_lower = cameraPos.x - width - worldObject.getWidth()/2f;
+            float y_upper = cameraPos.y + height + worldObject.getHeight()/2f;
+            float y_lower = cameraPos.y - height - worldObject.getHeight()/2f;
 
             return worldObject.getCentreX() > x_upper || worldObject.getCentreX() < x_lower ||
                 worldObject.getCentreY() > y_upper || worldObject.getCentreY() < y_lower;
@@ -204,7 +207,7 @@ public class ObjectOperations {
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     //  ^^ yes we do always invert it, but for readability
-    // isOverlapping SHOULD return true when overlapping - not false.
+    // isValid SHOULD return true when overlapping - not false.
     private static boolean isValid(Object obj) throws IllegalArgumentException {
         if (obj instanceof Entity entity) {
             if (!TiledOperations.propertyAppliesAbsolute(entity, "water"))

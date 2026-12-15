@@ -22,6 +22,11 @@ public class TextUtil {
 
         BitmapFont font = generator.generateFont(fontParam); // takes params with ttf font to generate bitmap font
         generator.dispose();
+
         return font;
+    }
+
+    public static void scaleText(BitmapFont font) {
+        font.getData().setScale(ScreenUtil.screenScale());
     }
 }

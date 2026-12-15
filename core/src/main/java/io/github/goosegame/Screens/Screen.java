@@ -9,10 +9,11 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goosegame.Main;
 import io.github.goosegame.Util.InputControls;
+import io.github.goosegame.Util.ScreenUtil;
 import io.github.goosegame.Util.TextUtil;
 
 /**
@@ -40,7 +41,7 @@ public abstract class Screen extends ScreenAdapter {
 
         // Sets viewport and camera to have a 16:9 aspect ratio
         mainCamera = new OrthographicCamera(16, 9);
-        viewport = new FitViewport(16, 9);
+        viewport = new ExtendViewport(16, 9);
 
         // Initialize objects
         shapeRenderer = new ShapeRenderer();
@@ -89,11 +90,8 @@ public abstract class Screen extends ScreenAdapter {
         WINDOW_HEIGHT = Gdx.graphics.getHeight();
         WINDOW_WIDTH = Gdx.graphics.getWidth();
 
-        // Adjusts text scale - so at small window sizes the text isn't huge
-        float textScale = Math.min(WINDOW_HEIGHT/1080, WINDOW_WIDTH/1920);
-
-        bigFont.getData().setScale(textScale);
-        smallFont.getData().setScale(textScale);
+        TextUtil.scaleText(bigFont);
+        TextUtil.scaleText(smallFont);
     }
 
     /**

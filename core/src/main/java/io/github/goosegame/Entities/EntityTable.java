@@ -146,7 +146,7 @@ public class EntityTable {
         int centreX = (int) (x /cellSize);
         int centreY = (int) (y /cellSize);
 
-        int range = (int) (search_radius/cellSize);
+        int range = (int) ((search_radius-cellSize)/cellSize);
 
         // adds all entities inside the map boundary to array passed in
         for (int i = centreX-range; i <= centreX+range; ++i) {
