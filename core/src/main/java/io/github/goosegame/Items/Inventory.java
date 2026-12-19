@@ -223,6 +223,10 @@ public class Inventory {
         return items;
      }
 
+    public int getSlotCount() {
+        return items.size;
+    }
+
     // --- DRAW METHODS --- //
 
     /**
