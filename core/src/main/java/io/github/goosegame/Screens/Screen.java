@@ -13,7 +13,6 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.goosegame.Main;
 import io.github.goosegame.Util.InputControls;
-import io.github.goosegame.Util.ScreenUtil;
 import io.github.goosegame.Util.TextUtil;
 
 /**
@@ -90,8 +89,8 @@ public abstract class Screen extends ScreenAdapter {
         WINDOW_HEIGHT = Gdx.graphics.getHeight();
         WINDOW_WIDTH = Gdx.graphics.getWidth();
 
-        TextUtil.scaleText(bigFont);
-        TextUtil.scaleText(smallFont);
+        TextUtil.scaleFont(bigFont);
+        TextUtil.scaleFont(smallFont);
     }
 
     /**

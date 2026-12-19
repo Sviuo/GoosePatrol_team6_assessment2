@@ -262,7 +262,7 @@ public class Inventory {
                 int amount = item.getAmount();
                 if (amount <= 0) continue;
                 batch.draw(item.getTexture(), slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
-                TextUtil.scaleText(tinyFont);
+                TextUtil.scaleFont(tinyFont);
                 layout.setText(tinyFont, "x" + amount);
                 tinyFont.draw(batch, layout,  slot_x + (i * SPACING) + BORDER + layout.width/2f, slot_y + BORDER + layout.height/2f);
             }
