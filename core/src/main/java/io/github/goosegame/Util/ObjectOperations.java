@@ -1,255 +1,107 @@
 package io.github.goosegame.Util;
 
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Goose;
-import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Entities.Entity;
-import io.github.goosegame.Items.Inventory;
-import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Screens.Screen;
-import io.github.goosegame.WorldObjects.WorldObject;
-import io.github.goosegame.WorldObjects.Rock;
-import io.github.goosegame.WorldObjects.Tree;
 
 
+/**
+ * Class to carry out complex or long operations on Bodies, Entities or WorldObjects
+ */
 public class ObjectOperations {
 
-    private static Player player;
-    private static Array<Goose> geese;
-    private static Array<WorldObject> worldObjects;
-    private static Inventory inventory;
-
-
-    public static void initialise(Player p, Array<Goose> g, Array<WorldObject> wObj, Inventory i) {
-        player = p;
-        geese = g;
-        worldObjects = wObj;
-        inventory = i;
-    }
-
     /**
-     * Separates 2 overlapping objects. Entity will always be the one acted on as worldObjects SHOULD be static and not able to be moved
+     * Separates 2 overlapping bodies. Actor remains static.
      * @param target moves for the 'actor'
-     * @param obj 'actor' the one that remains still
-     * @throws  IllegalArgumentException when obj is not of type Entity or WorldObject
+     * @param actor 'actor' the one that remains still
+     * @throws IllegalArgumentException if either bodies are null
      */
-    public static void separate(Entity target, Object obj, float force) throws IllegalArgumentException {
-        float distance;
-        float minDistance;
-        if (obj instanceof Entity actor ) {
-             distance= Vector2.dst(target.hitbox.x, target.hitbox.y, actor.hitbox.x, actor.hitbox.y);
-             minDistance = target.hitbox.radius + actor.hitbox.radius;
-
-            if (distance < minDistance && distance > 0) {
-                float overlap = minDistance - distance;
-                // Push each goose away from the other by half the overlap distance
-                Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
-
-                target.hitbox.x += (separationDir.x * (overlap * 0.5f * force));
-                target.hitbox.y += separationDir.y * (overlap * 0.5f * force);
-            }
+    public static void separate(Body target, Body actor, float force) throws IllegalArgumentException {
+        if (target == null || actor == null) {
+            throw new IllegalArgumentException("\nInvalid argument - target and actor cannot be null.\n");
         }
-        else if (obj instanceof WorldObject actor) {
-            distance= Vector2.dst(target.hitbox.x, target.hitbox.y, actor.hitbox.x, actor.hitbox.y);
-            minDistance = target.hitbox.radius + actor.hitbox.radius;
 
-            if (distance < minDistance && distance > 0) {
-                float overlap = minDistance - distance;
-                // Push each goose away from the other by half the overlap distance
-                Vector2 separationDir = new Vector2(target.hitbox.x - actor.hitbox.x, target.hitbox.y - actor.hitbox.y).nor();
+        float dx = target.hitbox.x - actor.hitbox.x;
+        float dy = target.hitbox.y - actor.hitbox.y;
+        float distSq = dx * dx + dy * dy;
+        float minDistance = target.hitbox.radius + actor.hitbox.radius;
 
-                target.hitbox.x += separationDir.x * (overlap * 0.5f * force);
-                target.hitbox.y += separationDir.y * (overlap * 0.5f * force);
-            }
+        if (distSq > 0f && distSq < minDistance * minDistance) {
+            float distance = (float) Math.sqrt(distSq);
+            float overlap = minDistance - distance;
+            float push = overlap * 0.5f * force;
+
+            target.hitbox.x += (dx / distance) * push;
+            target.hitbox.y += (dy / distance) * push;
         }
-        else {
-            throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
-        }
+    }
+
+
+    /**
+     * Checks if a Body is fully off-screen
+     * @param body Body to check
+     * @param camera camera that defines what is on/off-screen
+     * @throws IllegalArgumentException if body is null
+     * @return true if off-screen
+     */
+    public static boolean isOffScreen(Body body, OrthographicCamera camera) throws IllegalArgumentException{
+        if (body == null) throw new IllegalArgumentException("Body cannot be null.");
+        Vector3 cameraPos = camera.position;
+        float height = camera.viewportHeight/2f;
+        float width = camera.viewportWidth/2f;
+
+        float x_upper = cameraPos.x + width + body.getWidth()/2f;
+        float x_lower = cameraPos.x - width - body.getWidth()/2f;
+        float y_upper = cameraPos.y + height + body.getHeight()/2f;
+        float y_lower = cameraPos.y - height - body.getHeight()/2f;
+
+        return body.getCentreX() > x_upper || body.getCentreX() < x_lower ||
+            body.getCentreY() > y_upper || body.getCentreY() < y_lower;
     }
 
     /**
-     * Places object on map. Checks for valid placement by checking for overlapping hitboxes
-     * @param obj object to check
+     * Checks if a circular region is off-screen
+     * @param x centre of circle x pos
+     * @param y centre of circle y pos
+     * @param radius radius of circle region
+     * @param camera camera that defines what is on/off-screen
+     * @return true if off-screen
      */
-    public static void placeObject(Object obj) {
-        boolean valid = false;
-        while (!valid) {
-            setMapPos(obj);
-            valid = (isValid(obj));
-        }
-    }
+    public static boolean isOffScreen(float x, float y, float radius, OrthographicCamera camera) {
+        Vector3 cameraPos = camera.position;
+        float height = camera.viewportHeight/2f;
+        float width = camera.viewportWidth/2f;
 
-    /**
-     * Unsticks goose
-     * @param goose stuck goose
-     */
-    public static void unstickGoose(Goose goose) {
-        if (goose.isStuck()) placeObjectOffScreen(goose);
-        goose.unstuck();
-    }
-
-    /**
-     * Places object on map off-screen from the player. Checks for valid placement by checking for overlapping hitboxes
-     * @param obj object to check
-     */
-    public static void placeObjectOffScreen(Object obj) throws IllegalArgumentException{
-        boolean valid = false;
-        while (!valid) {
-
-            setMapPos(obj);
-
-            // checks if Entity is off-screen and valid
-            if (obj instanceof Entity entity) {
-
-                // if off-screen then placement location *might* be valid
-                if (isOffScreen(entity, entity.getCurrentScreen())) valid = true;
-
-                // as long as not touching building spawn location allowed
-                if (GameMap.layerApplies(entity, "building")) {
-                    valid = false;
-                }
-            }
-            else{
-                throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
-            }
-        }
-    }
-
-
-    // Checks if an object is 'off-Screen'
-    public static boolean isOffScreen(Object obj, Screen screen) throws IllegalArgumentException {
-        Vector3 cameraPos = screen.getMainCamera().position;
-        float height = screen.getMainCamera().viewportHeight/2f;
-        float width = screen.getMainCamera().viewportWidth/2f;
-
-        if (obj instanceof Entity entity) {
-            float x_upper = cameraPos.x + width + entity.getWidth()/2f;
-            float x_lower = cameraPos.x - width - entity.getWidth()/2f;
-            float y_upper = cameraPos.y + height + entity.getHeight()/2f;
-            float y_lower = cameraPos.y - height - entity.getHeight()/2f;
-
-            return entity.getCentreX() > x_upper || entity.getCentreX() < x_lower ||
-                entity.getCentreY() > y_upper || entity.getCentreY() < y_lower;
-        }
-        else if (obj instanceof WorldObject worldObject) {
-            float x_upper = cameraPos.x + width + worldObject.getWidth()/2f;
-            float x_lower = cameraPos.x - width - worldObject.getWidth()/2f;
-            float y_upper = cameraPos.y + height + worldObject.getHeight()/2f;
-            float y_lower = cameraPos.y - height - worldObject.getHeight()/2f;
-
-            return worldObject.getCentreX() > x_upper || worldObject.getCentreX() < x_lower ||
-                worldObject.getCentreY() > y_upper || worldObject.getCentreY() < y_lower;
-        }
-        else {
-            throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
-        }
-    }
-
-    // Checks if a circular region is 'off-screen'
-    public static boolean isOffScreen(float x, float y, float radius, Screen screen) {
-        float height = screen.getMainCamera().viewportHeight/2f;
-        float width = screen.getMainCamera().viewportWidth/2f;
-
-        float x_upper = x + width + radius;
-        float x_lower = x - width - radius;
-        float y_upper = y + height + radius;
-        float y_lower = y - height - radius;
+        float x_upper = cameraPos.x + width + radius;
+        float x_lower = cameraPos.x - width - radius;
+        float y_upper = cameraPos.y + height + radius;
+        float y_lower = cameraPos.y - height - radius;
 
         return x > x_upper || x < x_lower || y > y_upper || y < y_lower;
     }
 
 
 
-    // --- Helper methods --- //
-
     /**
-     * Sets the position of an object to a 'random' location.
-     * @param obj object to set the position of
-     * @throws IllegalArgumentException when obj is not of type Entity or WorldObject
+     * Sets the position of a Body to a 'random' location.
+     * @param body Body to set the position of
+     * @param width width of spawn area
+     * @param height height of spawn area
+     * @param border optional exclusion area inside the edge of the spawn area
+     * @throws IllegalArgumentException if body is null
      */
-    private static void setMapPos(Object obj) throws IllegalArgumentException {
-        float border = 50f;                        // creates a bit of space around the edge of the map where things won't spawn
-        float x;
-        float y;
+    private static void setRandomMapPos(Body body, float width, float height, float border) throws IllegalArgumentException{
+        if (body == null) throw new IllegalArgumentException("Body cannot be null.");
+        if (border < 0 || width < 0 || height < 0) throw new IllegalArgumentException("Negative values are not allowed.");
+        if (border >= width/2f || border >= height/2f) throw new IllegalArgumentException("Border cannot cause the spawn area to become null. Border too large.");
+        // If map pos is impossible defaults to the (border, border)
+        float scopeW = Math.max(border, width - body.getWidth() - 2f*border);
+        float scopeH = Math.max(border, height - body.getHeight() - 2f*border);
 
-        if (obj instanceof Entity entity) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - entity.getWidth() - 2*border);
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - entity.getHeight() - 2*border);
+        float x = (float) Math.random() * scopeW + border;
+        float y = (float) Math.random() * scopeH + border;
 
-            x += border;
-            y += border;
-
-            entity.setCentreX(x);
-            entity.setCentreY(y);
-        }
-        else if (obj instanceof WorldObject worldObject) {
-            x = (float) Math.random() * (GameScreen.WORLD_WIDTH - worldObject.getWidth() - 2*border);
-            y = (float) Math.random() * (GameScreen.WORLD_HEIGHT - worldObject.getHeight() - 2*border);
-
-            x += border;
-            y += border;
-
-            worldObject.setCentreX(x);
-            worldObject.setCentreY(y);
-        }
-        else {
-            throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
-        }
+        body.setCentreX(x);
+        body.setCentreY(y);
     }
 
-    /**
-     * Return true if another object is overlapping obj
-     * @param obj object we are setting the pos of
-     * @return overlaps true/false
-     * @throws IllegalArgumentException when obj is not of type Entity or WorldObject
-     */
-    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    //  ^^ yes we do always invert it, but for readability
-    // isValid SHOULD return true when overlapping - not false.
-    private static boolean isValid(Object obj) throws IllegalArgumentException {
-        if (obj instanceof Entity entity) {
-            if (!GameMap.layerAppliesAbsolute(entity, "water"))
-                return false;
-
-            if (entity.overlaps(player)) return false;
-
-            for (int i = 0; i < geese.size; ++i) {
-                if (entity.overlaps(geese.get(i))) {
-                    return false;
-                }
-            }
-            for (int i = 0; i < worldObjects.size; ++i) {
-                if (entity.overlaps(worldObjects.get(i))) {
-                    return false;
-                }
-            }
-            return true;
-        } else if (obj instanceof WorldObject worldObject) {
-
-            if (GameMap.layerApplies(worldObject, "water") || GameMap.layerApplies(worldObject, "building"))
-                return false;
-
-            if (worldObject.overlaps(player)) return false;
-
-            for (int i = 0; i < geese.size; ++i) {
-                if (worldObject.overlaps(geese.get(i))) {
-                    return false;
-                }
-            }
-            for (int i = 0; i < worldObjects.size; ++i) {
-                if (worldObject.overlaps(worldObjects.get(i))) {
-                    return false;
-                }
-            }
-
-            if (worldObject instanceof Rock) return (GameMap.layerAppliesAbsolute(worldObject, "rock"));
-            if (worldObject instanceof Tree) return (GameMap.layerAppliesAbsolute(worldObject, "tree"));
-
-            return true; // incase new object passed in so while loop doesn't cause game to hang
-        } else {
-            throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
-        }
-    }
 }
