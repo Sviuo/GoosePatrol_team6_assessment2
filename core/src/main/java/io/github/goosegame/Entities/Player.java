@@ -9,7 +9,7 @@ import io.github.goosegame.Items.Item;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.Util.ObjectOperations;
-import io.github.goosegame.Util.TiledOperations;
+import io.github.goosegame.Util.GameMap;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 public class Player extends Entity {
@@ -104,7 +104,7 @@ public class Player extends Entity {
 
         velocity.nor();
         // only triggers when player is completely surrounded by water
-        if (TiledOperations.propertyAppliesAbsolute(this, "water")) {
+        if (GameMap.propertyAppliesAbsolute(this, "water")) {
             speed *= SLOWED_MULTI;
         }
 

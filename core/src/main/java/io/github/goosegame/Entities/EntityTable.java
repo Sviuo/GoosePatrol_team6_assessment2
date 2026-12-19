@@ -1,7 +1,7 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Util.TiledOperations;
+import io.github.goosegame.Util.GameMap;
 
 public class EntityTable {
 
@@ -10,9 +10,9 @@ public class EntityTable {
     private final Array<Collider>[] colliders_cells;               // stores all collider entities sorted by cell
     private final Array<Entity>[] entity_cells;                    // stores all non-collider entities - doesn't change ^^
 
-    private final int rows = TiledOperations.layer_h;              // size of array
-    private final int cols = TiledOperations.layer_w;              // size of array
-    private static final float cellSize = TiledOperations.tile_h;  // size of 'buckets' we use - affects performance a lot
+    private final int rows = GameMap.layer_h;              // size of array
+    private final int cols = GameMap.layer_w;              // size of array
+    private static final float cellSize = GameMap.tile_h;  // size of 'buckets' we use - affects performance a lot
 
     private float largestHitbox;                                   // keeps track of largest hitbox - don't want collisions to not be detected and equally don't want to check entities too far away
 

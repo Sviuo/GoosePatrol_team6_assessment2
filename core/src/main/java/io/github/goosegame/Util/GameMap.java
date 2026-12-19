@@ -28,7 +28,7 @@ import java.util.ArrayList;
  * This makes checking the property easy as we just check if the cell on that layer is null or not, which isn't TOO expensive.
  *  -Our tiled map is 5X smaller than our 1920x1080 image - this makes all the 'visible pixels' on the map addressable as the image is upscaled and the pixels aren't 1:1
  */
-public class TiledOperations {
+public class GameMap {
     protected static TiledMap map;
     protected static TiledMapTileLayer waterLayer;
     protected static TiledMapTileLayer rockLayer;

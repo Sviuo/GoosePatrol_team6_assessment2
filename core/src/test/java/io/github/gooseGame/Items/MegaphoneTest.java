@@ -20,7 +20,7 @@ import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Megaphone;
 import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Util.TiledOperations;
+import io.github.goosegame.Util.GameMap;
 import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,10 +44,10 @@ public class MegaphoneTest {
     @BeforeEach
     void setUp() {
         // same as real map, 5x5 tiles, 384 tiles wide, 216 tiles tall
-        TiledOperations.tile_w = 5;
-        TiledOperations.tile_h = 5;
-        TiledOperations.layer_w = 384;
-        TiledOperations.layer_h = 216;
+        GameMap.tile_w = 5;
+        GameMap.tile_h = 5;
+        GameMap.layer_w = 384;
+        GameMap.layer_h = 216;
 
         GameScreen.WORLD_WIDTH = 1920;
         GameScreen.WORLD_HEIGHT = 1080;

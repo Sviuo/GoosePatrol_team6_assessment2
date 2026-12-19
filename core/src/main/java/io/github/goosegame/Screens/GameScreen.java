@@ -12,7 +12,7 @@ import io.github.goosegame.Items.Item;
 import io.github.goosegame.Main;
 import io.github.goosegame.Entities.EntityTable;
 import io.github.goosegame.Util.ObjectOperations;
-import io.github.goosegame.Util.TiledOperations;
+import io.github.goosegame.Util.GameMap;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
 import io.github.goosegame.Items.Seeds;
@@ -103,19 +103,19 @@ public class GameScreen extends Screen {
         player = new Player(PLAYER_SCALE, geese, worldObjects, inventory, this);
 
         // Initialize Utility classes
-        TiledOperations.initialise(campusMap, player, geese, worldObjects, inventory);    // Contains Map operations
+        GameMap.initialise(campusMap, player, geese, worldObjects, inventory);    // Contains Map operations
         ObjectOperations.initialise(player, geese, worldObjects, inventory);              // Contains Object Operations
 
         // Initialize Map + Screen values
-        WORLD_HEIGHT = TiledOperations.layer_h * TiledOperations.tile_h;
-        WORLD_WIDTH = TiledOperations.layer_w * TiledOperations.tile_w;
+        WORLD_HEIGHT = GameMap.layer_h * GameMap.tile_h;
+        WORLD_WIDTH = GameMap.layer_w * GameMap.tile_w;
         VIEWPORT_HEIGHT = WORLD_HEIGHT/VIEWPORT_ZOOM;
         VIEWPORT_WIDTH = WORLD_WIDTH/VIEWPORT_ZOOM;
         WORLD_CENTRE_X = WORLD_WIDTH/2f;
         WORLD_CENTRE_Y = WORLD_HEIGHT/2f;
 
         // Populates worldCollision with Colliders placed at the edge of "building" tiles
-        worldCollision = TiledOperations.tileColliders("building", this);
+        worldCollision = GameMap.tileColliders("building", this);
 
         // Set positions of objects and player
         // Center of map slightly overlaps a building so spawn player offset a little
