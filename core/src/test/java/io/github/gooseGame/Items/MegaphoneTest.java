@@ -1,6 +1,5 @@
-// 1 test fails megaphoneDoesNotScareGooseJustOutsideRadiusDiagonally as of where team 9 left it
-// not our fault, Test fail checked on Tyrnan's Linux Machine
-// updated code: megaphoneScaresGooseInsideRadius fails, RADIUS is static so shrinks every new megaphone
+// 1 test fails megaphoneSacresGooseInsideRadius as of 15:00 19/12/26
+// Test fail checked on Tyrnan's Linux Machine
 
 package io.github.gooseGame.Items;
 
@@ -100,6 +99,7 @@ public class MegaphoneTest {
         assertEquals(0, megaphone.getAmount(), "1 megaphone used, 0 left in inventory");
     }
 
+    // currently failing
     // Test goose close to the megaphone gets scared
     @Test
     void megaphoneScaresGooseInsideRadius() {
@@ -120,7 +120,6 @@ public class MegaphoneTest {
         assertFalse(goose.isScared(), "goose 400 from megaphone, radius 120, goose not scared");
     }
 
-    // --- TEST FAILS (not out fault) --- only fails run on its own with updated code, shrinking RADIUS hides it
     // Test goose just outside the radius on a diagonal is not scared
     @Test
     void megaphoneDoesNotScareGooseJustOutsideRadiusDiagonally() {

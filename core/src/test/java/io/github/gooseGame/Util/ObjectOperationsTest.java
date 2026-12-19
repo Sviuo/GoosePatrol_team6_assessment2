@@ -1,4 +1,4 @@
-// No Tests Fail as of where team 9 left it
+// No Tests Fail
 
 package io.github.gooseGame.Util;
 

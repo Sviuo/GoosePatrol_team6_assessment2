@@ -1,6 +1,4 @@
-// 1 test fail as of where team 9 left it, playerSpawnNotInBuilding not our fault
-// Tets fail checked on Tyrnan's Linux Machine
-// updated code: no tests fail, spawn moved so playerSpawnCentreNotInBuilding passes
+// No test fail
 
 package io.github.gooseGame.Util;
 
@@ -124,7 +122,6 @@ public class TiledOperationsTest {
     }
 
 
-    // Tets failed with team 9 code (not out fault), passes now spawn moved
     // Test player spawn in the middle of the map isn't touching a building
     @Test
     void playerSpawnCentreNotInBuilding() {

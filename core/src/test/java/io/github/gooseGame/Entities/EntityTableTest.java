@@ -1,4 +1,4 @@
-// No tests fail as of where team 9 left it
+// No tests fail
 
 package io.github.gooseGame.Entities;
 
