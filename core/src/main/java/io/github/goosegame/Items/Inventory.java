@@ -26,32 +26,36 @@ public class Inventory {
     // Inventory constants
     private final int MAX_AMOUNT = 30;            // Default MAX just to create the room - Items can have individual Maximums
     private final int MAX_SLOTS = 10;             // Max Inventory slots
-    private int slots;
 
     private final Array<Item> items = new Array<>(true, MAX_SLOTS);  // Items currently held
     protected GlyphLayout layout;
     protected BitmapFont tinyFont;
 
     // Each item can have MAX_AMOUNT states: 1 for each copy of the item
-    public Inventory(int slots) throws IllegalArgumentException{
+    public Inventory(int slots, BitmapFont tinyFont) throws IllegalArgumentException{
         if (slots > MAX_SLOTS || slots < 1)
             throw new IllegalArgumentException("Slots cannot be >MAX_SLOTS or <1\n");
-        this.slots = slots;
+
         for (int i = 0; i < slots; ++i) {
             items.add(null);
         }
 
-        tinyFont = TextUtil.getFont(Color.WHITE, 24);
+        this.tinyFont = tinyFont;
         layout = new GlyphLayout();
-        resize();
+        resize(1f);
     }
 
-    public void resize() {
-        BORDER = (int) (15 * ScreenUtil.screenScale());
-        SLOT_SIZE = (int) (100f * ScreenUtil.screenScale());
+    /**
+     * Resizes Inventory elements
+     * @param screenScale scale to resize with based on screen
+     */
+    public void resize(float screenScale) {
+        BORDER = (int) (15 * screenScale);
+        SLOT_SIZE = (int) (100f * screenScale);
         slot_x = BORDER;
         slot_y = BORDER;
         SPACING = SLOT_SIZE + BORDER;
+        TextUtil.scaleFont(tinyFont, screenScale);
     }
 
     /**
@@ -59,13 +63,15 @@ public class Inventory {
      * @param delta time since last render call
      */
     public void update(float delta) {
-        for (Item item : items) {
-            if (item != null)
-                if (!item.isOnFloor() && item.getAmount() <= 0)
-                    items.set(getIndex(item), null);
-                else{
-                    item.update(delta);
-                }
+        for (int i = 0; i < items.size; ++i) {
+            Item item = items.get(i);
+            if (item == null) continue;
+
+            if (!item.isOnFloor() && item.getAmount() <= 0) {
+                items.set(i, null);
+            } else {
+                item.update(delta);
+            }
         }
     }
 
@@ -98,9 +104,6 @@ public class Inventory {
             item.setAmount(item.getAmount() - number);
         }
 
-
-
-
         return removed;
     }
 
@@ -114,37 +117,28 @@ public class Inventory {
      * @return copies accepted and added
      */
     public int addItem(Item item, int copies) {
-        if (item == null) return 0;                                           // checks item isn't null
-        if (copies <= 0) return 0;                                            // checks copies is a positive integer
+        if (item == null || copies <= 0) return 0;                           // checks item isn't null and copies is a positive integer
         if (item.getMAX_AMOUNT() <= 0 || MAX_AMOUNT < item.getMAX_AMOUNT())   // throws an exception when MAX_AMOUNT is an illegal value
             throw new IllegalArgumentException("Item has an illegal Maximum\n");
 
-        Item currentItem;                         // current item in Items
         boolean stacks = item.isStackable();      // can the current item stack or not
         boolean hasItem = itemInInventory(item);  // is the item already present in inventory
 
         // Can't have more than 1 item if it doesn't stack
         if (!stacks && copies > 1) return 0;
 
-        // Iterate through all arrays and edit them accordingly
+        // Iterate through all items and sets item pos in items
+        // according to the above boolean flags
         for (int i = 0; i < items.size; ++i) {
-            currentItem = items.get(i);
-            if (stacks) {
-                if (hasItem && currentItem != null) {
-                    if (item.getClass().equals(currentItem.getClass())) {
-                        if (item.getAmount() >= item.getMAX_AMOUNT())
-                            return 0;
-                        return setItem(i, item, copies);
-                    }
-                } else {
-                    if (currentItem == null) {
-                        return setItem(i, item, copies);
-                    }
+            Item currentItem = items.get(i);
+            if (stacks && hasItem) {
+                if (currentItem != null && item.getClass().equals(currentItem.getClass())) {
+                    if (item.getAmount() >= item.getMAX_AMOUNT()) return 0;
+                    return setItem(i, item, copies);
                 }
             } else {
                 if (currentItem == null) {
                     return setItem(i, item, copies);
-
                 }
             }
         }
@@ -161,21 +155,15 @@ public class Inventory {
      * @return number of copies accepted
      */
     private int setItem(int index, Item item,  int amount) {
-
         int MAX = item.getMAX_AMOUNT();
         int oldAmount = item.getAmount();
-
-        int total = oldAmount + amount;
-
-        if (total > MAX) {
-            total = MAX;
-        }
+        int total = Math.min(MAX, oldAmount + amount);
 
         // Set amount and add item
         item.setAmount(total);
         items.set(index, item);
 
-        return total-oldAmount;
+        return total - oldAmount;
     }
 
     /**
@@ -208,14 +196,15 @@ public class Inventory {
     /**
      * Helper function - Gets internal index of item
      * @param item index of this item is returned
-     * @return index for use in item array or amount array
+     * @return index for use in item array or amount array, return -1 if failed
      */
     private int getIndex(Item item) {
-        int index = 0;
-        for (int i = 0; i < items.size; ++i)
-            if (items.get(i) != null && item.getClass().equals(items.get(i).getClass()))
-                index = i;
-        return index;
+        for (int i = 0; i < items.size; ++i) {
+            if (items.get(i) != null && item.getClass().equals(items.get(i).getClass())) {
+                return i;
+            }
+        }
+        return -1;
     }
 
 
@@ -244,27 +233,38 @@ public class Inventory {
     public void drawSlots(ShapeRenderer shapeRenderer, SpriteBatch batch) {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        // Draws Slots
         shapeRenderer.setColor(0.4f, 0.4f, 0.4f, 0.4f);
-        for (int i = 0; i <= items.size; ++i) shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+        for (int i = 0; i < items.size; ++i) {
+            shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+        }
         shapeRenderer.end();
 
         Gdx.gl.glLineWidth(5);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        // Draws Slot borders
         shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 0.4f);
-        for (int i = 0; i <= items.size; ++i) shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+        for (int i = 0; i < items.size; ++i) {
+            shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+        }
         shapeRenderer.end();
-        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
-        for (int i = 0; i < items.size; ++i){
+        // Draws Slot icons and text showing the amount of each item
+        for (int i = 0; i < items.size; ++i) {
             Item item = items.get(i);
-            if (item != null) {
-                int amount = item.getAmount();
-                if (amount <= 0) continue;
-                batch.draw(item.getTexture(), slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
-                TextUtil.scaleFont(tinyFont);
-                layout.setText(tinyFont, "x" + amount);
-                tinyFont.draw(batch, layout,  slot_x + (i * SPACING) + BORDER + layout.width/2f, slot_y + BORDER + layout.height/2f);
+            if (item == null || item.getAmount() <= 0 || item.getTexture() == null) continue;
+
+            batch.draw(item.getTexture(), slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
+            if (tinyFont != null) {
+                layout.setText(tinyFont, "x" + item.getAmount());
+                tinyFont.draw(
+                    batch,
+                    layout,
+                    slot_x + (i * SPACING) + BORDER + layout.width / 2f,
+                    slot_y + BORDER + layout.height / 2f
+                );
             }
         }
         batch.end();
