@@ -1,7 +1,9 @@
 package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Entities.ObjectTable;
 import io.github.goosegame.Main;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
@@ -11,6 +13,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 import com.badlogic.gdx.graphics.Texture;
+import io.github.goosegame.Util.Body;
 
 
 public class Seeds extends Item {
@@ -18,17 +21,19 @@ public class Seeds extends Item {
     private static final float COOLDOWN = 6f;              // time between uses
     private static final float PICKUP_RADIUS = 30f;        // range of pickup hitbox
     private static float DURATION = 6f;                    // items usage duration in seconds
-    private float RADIUS = 200;                            // Base radius
+    private float BASE_RADIUS = 200;                       // Base radius
     private static final float SCALE = 0.6f;               // Scale - scales radius and texture
 
+    private final float radius = BASE_RADIUS * SCALE;      // scaled radius
+    private final ObjectTable objectTable;                 // objectTable for easy lookup
+    private final TextureRegion openSeeds;                 // alternate texture
+    private final Array<Body> near = new Array<>();        // array containing all bodies in range of seeds
 
-    private final TextureRegion seeds = new TextureRegion(new Texture("Items/seeds.png"));
-    private final TextureRegion openSeeds = new TextureRegion(new Texture("Items/openseeds.png"));
-
-    public Seeds(float n_x, float n_y, Player player, Array<Goose> geese, Inventory inventory) {
-        super(DURATION, true, 4, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, geese, inventory);
-        setTexture(seeds);
-        RADIUS *= SCALE;
+    public Seeds(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion seedsTexture, TextureRegion openSeedsTexture) {
+        super(DURATION, true, 4, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
+        this.objectTable = objectTable;
+        this.openSeeds = openSeedsTexture;
+        setTexture(seedsTexture);
     }
 
     /**
@@ -37,7 +42,29 @@ public class Seeds extends Item {
     @Override
     public void useItem() {
         super.useItem();
-        setTexture(openSeeds);
+        placedTexture = openSeeds;
+    }
+
+    /**
+     * Updates itemDuration every render call and checks if the state needs changing
+     * @param delta time since last render call
+     */
+    @Override
+    public void update(float delta) {
+        super.update(delta);
+
+        if (onFloor && objectTable != null) {
+            objectTable.getNearby(getPlacedX(), getPlacedY(), radius, near);
+
+            float radiusSq = radius * radius;
+            for (Body body : near) {
+                if (body instanceof Goose goose) {
+                    if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
+                        goose.targetedItem = this;
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -47,31 +74,10 @@ public class Seeds extends Item {
      * @param shapeRenderer shape renderer batch
      */
     public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
-        if (onFloor) {
-            if (Main.DEBUG) {
-                shapeRenderer.setColor(1, 0, 0, 1);
-                shapeRenderer.circle(x, y, RADIUS, 32);
-            }
-
-            Array<Entity> near = new Array<>();
-            GameScreen.objectTable.getNearby(getPlacedX(), getPlacedY(), RADIUS, near);
-            // iterates through nearby entities and sets this to targeted item for any geese in its radius
-            for (Entity entity : near) {
-                if (entity instanceof Goose goose) {
-                    goose.targetedItem = this;
-                }
-            }
+        if (Main.DEBUG && onFloor) {
+            shapeRenderer.setColor(1, 0, 0, 1);
+            shapeRenderer.circle(x, y, radius, 32);
         }
-    }
-
-
-    /**
-     * Updates itemDuration every render call and checks if the state needs changing
-     * @param delta time since last render call
-     */
-    @Override
-    public void update(float delta) {
-        super.update(delta);
     }
 }
 
