@@ -2,35 +2,14 @@ package io.github.goosegame.Animation;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.Disposable;
-import io.github.goosegame.Entities.Entity;
 
 /**
  * Bundles together animations - may associate them with an entity
  */
-public class AnimationManager implements Disposable {
+public class AnimationManager {
 
-    private final Array<Animator> animations;
-    private final Entity entity;
-    private TextureRegion currentTexture;
-
-    /**
-     * Creates an animation manager with an entity attached
-     * @param entity attached entity
-     */
-    public AnimationManager(Entity entity) {
-        animations = new Array<>();
-        this.entity = entity;
-    }
-
-    /**
-     * Creates an animation manager with no entity attached
-     */
-    public AnimationManager() {
-        animations = new Array<>();
-        entity = null;
-    }
-
+    private final Array<Animator> animations = new Array<>();    // holds groups of animators
+    private TextureRegion currentTexture;                        // current texture for the group
 
     /**
      * Animates requested animation and resets all others
@@ -40,18 +19,18 @@ public class AnimationManager implements Disposable {
      * @return null when enitity attached - return texture when no entity attached
      */
     public TextureRegion animate(float delta, String tag) {
+        TextureRegion output = null;
         for (Animator animation : animations) {
             if (animation.getTag().equals(tag) ) {
-                currentTexture = animation.animate(delta);
 
-                if (entity != null) entity.setDrawnTexture(currentTexture);
-                else return currentTexture;
+                currentTexture = animation.animate(delta);
+                output = animation.animate(delta);
 
             } else {
                 animation.reset();
             }
         }
-        return null;
+        return output;
     }
 
     /**
@@ -62,15 +41,8 @@ public class AnimationManager implements Disposable {
         animations.add(animation);
     }
 
-
     public Array<Animator> getAnimations() {
         return  animations;
     }
 
-    @Override
-    public void dispose() {
-        for (Animator animator : animations) {
-            animator.getCurrentTexture().getTexture().dispose();
-        }
-    }
 }
