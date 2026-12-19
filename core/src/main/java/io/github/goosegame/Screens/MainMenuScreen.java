@@ -1,6 +1,7 @@
 package io.github.goosegame.Screens;
 
 import io.github.goosegame.Main;
+import io.github.goosegame.Util.InputControls;
 
 public class MainMenuScreen extends Screen {
 
@@ -22,18 +23,11 @@ public class MainMenuScreen extends Screen {
         //places text under the screen center Y
         layout.setText(smallFont, "Press ENTER to play");
         smallFont.draw(batch, layout, WINDOW_WIDTH /2f- layout.width/2f, WINDOW_HEIGHT /2f - layout.height);
-
         batch.end();
 
-        screenFunctionality(new GameScreen(game));
-    }
-
-
-    @Override
-    public void dispose() {
-        super.dispose();
-        batch.dispose();
-        smallFont.dispose();
-        bigFont.dispose();
+        screenFunctionality();
+        if (InputControls.enterPressed()) {
+            game.switchScreen(new GameScreen(game));
+        }
     }
 }

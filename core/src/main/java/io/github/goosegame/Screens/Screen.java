@@ -57,10 +57,9 @@ public abstract class Screen extends ScreenAdapter {
 
     /**
      * Called in render loop of screens that should have:
-     * F11 - FullScreen , ESC - Quit and optionally: Enter - 'nextScreen'
-     * @param nextScreen nullable - optional screen to go to when Enter is pressed
+     * F11 - FullScreen  ESC - Quit
      */
-    public void screenFunctionality(ScreenAdapter nextScreen) {
+    public void screenFunctionality() {
         if (InputControls.escapePressed()) {
             Gdx.app.exit();
         }
