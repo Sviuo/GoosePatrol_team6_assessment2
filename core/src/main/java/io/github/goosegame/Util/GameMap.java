@@ -8,11 +8,9 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.WorldObjects.WorldObject;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,11 +39,6 @@ public class GameMap {
     private int layer_h;
     private float world_w;
     private float world_h;
-
-    private static Player player;
-    private static Array<Goose> geese;
-    private static Array<WorldObject> worldObjects;
-    private static Inventory inventory;
 
     public GameMap(TiledMap map) {
         if (map == null) throw new IllegalArgumentException("Valid TiledMap not given.");

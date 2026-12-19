@@ -1,8 +1,10 @@
-package io.github.goosegame.Entities;
+package io.github.goosegame.Util;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Util.Body;
+import io.github.goosegame.Entities.Entity;
+import io.github.goosegame.Entities.Goose;
+import io.github.goosegame.Entities.Player;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 public class ObjectTable {
@@ -24,8 +26,8 @@ public class ObjectTable {
      * Takes params and creates a table with all the static and non-static bodies
      * in a specified area. This area is split into cells and those cells can be addressed
      * in a flat array by their y*cols + x position.
-     * @param rows number of cells in a row
-     * @param cols number of cells in a column
+     * @param rows number rows
+     * @param cols number of columns
      * @param cellSize size of each cell in pixels - relative to the map
      * @param player player entity/body
      * @param geese array of all geese entities/bodies
@@ -33,8 +35,8 @@ public class ObjectTable {
      * @throws IllegalArgumentException if any values are out of range
      */
     @SuppressWarnings("unchecked")
-    // Compiler cant check that all members of array are Collider/Entity
-    // we don't put anything else in the arrays other than Entities and Colliders so just suppress warning
+    // Compiler cant check that all members of an array are what we claim them to be
+    // we don't put anything else in the arrays other than what we say so we can ignore this
     public ObjectTable(int rows, int cols, float cellSize, Player player, Array<Goose> geese, Array<WorldObject> staticObjects) throws IllegalArgumentException {
         if (rows <= 0 || cols <= 0 || cellSize <= 0f) throw new IllegalArgumentException("rows, cols, and cellSize must be positive");
 

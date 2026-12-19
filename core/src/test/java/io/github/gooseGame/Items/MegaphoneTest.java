@@ -14,7 +14,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.ObjectTable;
+import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Items.Inventory;

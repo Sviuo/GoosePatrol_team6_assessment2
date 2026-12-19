@@ -7,7 +7,6 @@ public class Rock extends WorldObject {
 
     private int size;
     private static final float BASE_RADIUS = 14f;
-    private final Texture rock_bob_sheet = new Texture("WorldObjects/rock_bob.png");
 
 
     public Rock(float scale) {

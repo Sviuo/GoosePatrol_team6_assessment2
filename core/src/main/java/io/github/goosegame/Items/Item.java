@@ -3,11 +3,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Circle;
-import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.Disposable;
-import io.github.goosegame.Animation.AnimationManager;
-import io.github.goosegame.Animation.Animator;
-import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Util.Body;
 
@@ -85,7 +80,7 @@ public abstract class Item {
     }
 
     public void useItem(){
-        if (cooldown > 0 ) return;
+        if (cooldown > 0 || amount < 0 ) return;
         onFloor = true;
         cooldown = COOLDOWN;
         timeLeft = DURATION;
@@ -112,7 +107,7 @@ public abstract class Item {
         // If a placedTexture is given it is used, otherwise fallback onto default icon texture
         TextureRegion drawn = placedTexture != null ? placedTexture : texture;
         if (onFloor && drawn != null) {
-            spriteBatch.draw(drawn, x - (size / 2f), y - (size / 2f), size, size);
+            spriteBatch.draw(drawn, placedX - (size / 2f), placedY - (size / 2f), size, size);
         }    }
 
 
@@ -121,9 +116,9 @@ public abstract class Item {
      * @param body distance from this body
      * @return distance
      */
-    public double distFromPlayer(Body body) {
-        float x_distance = player.getCentreX() - x;
-        float y_distance = player.getCentreY() - y;
+    public double distFrom(Body body) {
+        float x_distance = body.getCentreX() - x;
+        float y_distance = body.getCentreY() - y;
 
         return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
     }

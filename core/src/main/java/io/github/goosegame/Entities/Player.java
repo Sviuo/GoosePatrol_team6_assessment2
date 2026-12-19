@@ -3,14 +3,8 @@ package io.github.goosegame.Entities;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Item;
-import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Screens.Screen;
-import io.github.goosegame.Util.ObjectOperations;
-import io.github.goosegame.Util.GameMap;
-import io.github.goosegame.WorldObjects.WorldObject;
 
 public class Player extends Entity {
 
@@ -57,7 +51,7 @@ public class Player extends Entity {
             for (int i = 0; i < maxKeySlots; ++i) {
                 if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + i)) {
                     Item item = inventory.getItemAt(i);
-                    if (item != null) {
+                    if (item != null && item.getAmount() > 0) {
                         item.useItem();
                     }
                 }
@@ -79,7 +73,7 @@ public class Player extends Entity {
             velocity.x += 1;
         }
 
-        // Animates goose based one velocity
+        // Animates player based one velocity
         if (velocity.x > 0) {
             animate(delta, "right");
         } else if (velocity.x < 0) {
@@ -92,7 +86,7 @@ public class Player extends Entity {
             animate(delta, "idle");
         }
 
-        // Move goose
+        // Move player
         velocity.nor();
         hitbox.x += velocity.x * speed * delta;
         hitbox.y += velocity.y * speed * delta;

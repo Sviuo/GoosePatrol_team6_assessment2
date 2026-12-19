@@ -1,18 +1,7 @@
 package io.github.goosegame.Entities;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.*;
-import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.Disposable;
-import io.github.goosegame.Animation.AnimationManager;
-import io.github.goosegame.Animation.Animator;
-import io.github.goosegame.Items.Inventory;
-import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.Util.Body;
-import io.github.goosegame.WorldObjects.WorldObject;
 
 public abstract class Entity extends Body {
     protected final Vector2 velocity = new Vector2(0, 0);    // velocity of entity

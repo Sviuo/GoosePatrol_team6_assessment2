@@ -1,6 +1,5 @@
 package io.github.goosegame.Items;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -8,7 +7,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Null;
-import io.github.goosegame.Util.ScreenUtil;
 import io.github.goosegame.Util.TextUtil;
 
 /**
@@ -17,22 +15,23 @@ import io.github.goosegame.Util.TextUtil;
 public class Inventory {
     // Drawing constants
     // All need updating to change with screensize
-    private int BORDER;                         // border around edge of screen
-    private int SLOT_SIZE;                      // Size of square slot
-    private int slot_x;                         // Starting x value for where the slots are drawn
-    private int slot_y;                         // Starting y value for where the slots are drawn
-    private int SPACING;                        // Spacing between slots
+    private int BORDER;                             // border around edge of screen
+    private int SLOT_SIZE;                          // Size of square slot
+    private int slot_x;                             // Starting x value for where the slots are drawn
+    private int slot_y;                             // Starting y value for where the slots are drawn
+    private int SPACING;                            // Spacing between slots
 
     // Inventory constants
-    private final int MAX_AMOUNT = 30;            // Default MAX just to create the room - Items can have individual Maximums
-    private final int MAX_SLOTS = 10;             // Max Inventory slots
+    private final int MAX_AMOUNT = 30;                                     // Default MAX just to create the room - Items can have individual Maximums
+    private final int MAX_SLOTS = 10;                                      // Max Inventory slots
 
-    private final Array<Item> items = new Array<>(true, MAX_SLOTS);  // Items currently held
+    private final Array<Item> items = new Array<>(true, MAX_SLOTS);       // Items currently held
     protected GlyphLayout layout;
     protected BitmapFont tinyFont;
 
-    // Each item can have MAX_AMOUNT states: 1 for each copy of the item
+
     public Inventory(int slots, BitmapFont tinyFont) throws IllegalArgumentException{
+        // Each item can have MAX_AMOUNT for each copy of the item
         if (slots > MAX_SLOTS || slots < 1)
             throw new IllegalArgumentException("Slots cannot be >MAX_SLOTS or <1\n");
 
@@ -133,8 +132,8 @@ public class Inventory {
             Item currentItem = items.get(i);
             if (stacks && hasItem) {
                 if (currentItem != null && item.getClass().equals(currentItem.getClass())) {
-                    if (item.getAmount() >= item.getMAX_AMOUNT()) return 0;
-                    return setItem(i, item, copies);
+                    if (currentItem.getAmount() >= currentItem.getMAX_AMOUNT()) return 0;
+                    return setItem(i, currentItem, copies);
                 }
             } else {
                 if (currentItem == null) {
@@ -236,6 +235,7 @@ public class Inventory {
      */
     public void drawSlots(ShapeRenderer shapeRenderer, SpriteBatch batch) {
         Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         // Draws Slots
         shapeRenderer.setColor(0.4f, 0.4f, 0.4f, 0.4f);

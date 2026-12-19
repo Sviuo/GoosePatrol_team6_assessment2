@@ -2,17 +2,14 @@ package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
-import io.github.goosegame.Entities.Entity;
-import io.github.goosegame.Entities.ObjectTable;
+import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.Main;
-import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
-import com.badlogic.gdx.graphics.Texture;
 import io.github.goosegame.Util.Body;
 
 
@@ -76,7 +73,7 @@ public class Seeds extends Item {
     public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (Main.DEBUG && onFloor) {
             shapeRenderer.setColor(1, 0, 0, 1);
-            shapeRenderer.circle(x, y, radius, 32);
+            shapeRenderer.circle(placedX, placedY, radius, 32);
         }
     }
 }

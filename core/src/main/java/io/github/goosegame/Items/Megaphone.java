@@ -2,10 +2,8 @@ package io.github.goosegame.Items;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
-import io.github.goosegame.Entities.Entity;
-import io.github.goosegame.Entities.ObjectTable;
+import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.Main;
-import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;
@@ -71,11 +69,11 @@ public class Megaphone extends Item {
     public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (onFloor) {
             shapeRenderer.setColor(1, 1, 1, 1);
-            shapeRenderer.circle(x, y, displayRadius);
+            shapeRenderer.circle(placedX, placedY, displayRadius);
 
             if (Main.DEBUG) {
                 shapeRenderer.setColor(1, 0, 0, 1);
-                shapeRenderer.circle(x, y, radius);
+                shapeRenderer.circle(placedX, placedY, radius);
             }
         }
     }

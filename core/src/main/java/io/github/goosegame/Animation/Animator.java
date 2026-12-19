@@ -23,7 +23,7 @@ public class Animator {
 
     // Splits a sprite sheet into keyframes and cycles through keyframes based on delta time
     public Animator(Texture spriteSheet, int rows, int cols, int fps, String tag) throws IllegalArgumentException{
-        if (spriteSheet == null || rows <= 0 || fps <= 0) {
+        if (spriteSheet == null || rows <= 0 || cols <= 0 || fps <= 0) {
             throw new IllegalArgumentException("Invalid Animator parameters");
         }
         this.spriteSheet = spriteSheet;

@@ -1,14 +1,8 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Items.Inventory;
-import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Items.Item;
-import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.Util.Body;
-import io.github.goosegame.Util.ObjectOperations;
-import io.github.goosegame.WorldObjects.WorldObject;
 
 public class Goose extends Entity {
     // Goose pathfinding
@@ -61,9 +55,11 @@ public class Goose extends Entity {
     @Override
     public void update(float delta) {
         // Checks if goose has moved enough - if not increments stuck timer
-        // Moves goose once stuckTimer reaches the max. Clears timer when gose moves enough
-        float stuckMovement = speed * delta;
-        if (Math.abs(getCentreX() - last_x) < stuckMovement && Math.abs(getCentreY() - last_y) < stuckMovement) {
+        // Moves goose once stuckTimer reaches the max. Clears timer when goose moves enough
+        float dx = getCentreX() - last_x;
+        float dy = getCentreY() - last_y;
+        float minMove = SPEED * delta * 0.5f;
+        if (dx * dx + dy * dy < minMove * minMove) {
             stuckTimer += delta;
         } else {
             stuckTimer = 0f;
@@ -107,9 +103,9 @@ public class Goose extends Entity {
         hitbox.y += velocity.y * speed * delta;
 
         // Sets the animation for the goose
-        if (velocity.x > 0 && Math.abs(velocity.x) > Math.abs(velocity.y)) {
+        if (velocity.x > 0 && Math.abs(velocity.x) >= Math.abs(velocity.y)) {
             animate(delta, "right");
-        } else if (velocity.x < 0 && Math.abs(velocity.x) > Math.abs(velocity.y)) {
+        } else if (velocity.x < 0 && Math.abs(velocity.x) >= Math.abs(velocity.y)) {
             animate(delta, "left");
         } else if (velocity.y > 0 && Math.abs(velocity.y) > Math.abs(velocity.x)) {
             animate(delta, "away");

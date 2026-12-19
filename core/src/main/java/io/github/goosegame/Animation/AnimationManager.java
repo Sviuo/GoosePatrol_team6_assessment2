@@ -23,8 +23,8 @@ public class AnimationManager {
         for (Animator animation : animations) {
             if (animation.getTag().equals(tag) ) {
 
-                currentTexture = animation.animate(delta);
                 output = animation.animate(delta);
+                currentTexture = output;
 
             } else {
                 animation.reset();

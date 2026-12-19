@@ -2,7 +2,6 @@ package io.github.goosegame.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -53,6 +52,11 @@ public abstract class Screen extends ScreenAdapter {
         // Gets starting height and width
         WINDOW_HEIGHT = Gdx.graphics.getHeight();
         WINDOW_WIDTH = Gdx.graphics.getWidth();
+    }
+
+    @Override
+    public void show() {
+        resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     /**

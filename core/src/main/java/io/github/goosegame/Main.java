@@ -105,7 +105,7 @@ public class Main extends Game {
     public void switchScreen(com.badlogic.gdx.Screen nextScreen) {
         com.badlogic.gdx.Screen oldScreen = getScreen();
         setScreen(nextScreen);
-        if (oldScreen != null) {
+        if (oldScreen != null && oldScreen != nextScreen) {
             oldScreen.dispose();
         }
     }

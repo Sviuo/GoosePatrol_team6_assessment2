@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.*;
 import io.github.goosegame.Util.GameMap;
+import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
