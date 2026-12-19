@@ -47,8 +47,8 @@ public class SeedsTest {
         GameMap.tile_h = 5;
         GameMap.layer_w = 384;
         GameMap.layer_h = 216;
-        GameScreen.WORLD_WIDTH = 1920;
-        GameScreen.WORLD_HEIGHT = 1080;
+        GameScreen.worldWidth = 1920;
+        GameScreen.worldHeight = 1080;
         geese = new Array<>();
         worldObjects = new Array<>();
         inventory = new Inventory(1);

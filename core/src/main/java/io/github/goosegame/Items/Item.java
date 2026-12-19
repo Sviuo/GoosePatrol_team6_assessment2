@@ -80,7 +80,7 @@ public abstract class Item {
     }
 
     public void useItem(){
-        if (cooldown > 0 || amount < 0 ) return;
+        if (cooldown > 0 || amount <= 0 ) return;
         onFloor = true;
         cooldown = COOLDOWN;
         timeLeft = DURATION;

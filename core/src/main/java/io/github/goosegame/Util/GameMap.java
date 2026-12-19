@@ -6,19 +6,15 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Goose;
-import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Items.Inventory;
-import io.github.goosegame.WorldObjects.WorldObject;
 
 import java.util.HashMap;
 import java.util.Map;
 
 
 /**
- * A class containing useful methods for using the tiled map. The tiled map is made up of a few different layers:
+ * A class containing useful methods for using the tiled map and expressing it. The tiled map is made up of a few different layers. for the campus map for example:
  * ----------------
- *  -- Imager layer
+ *  -- Image layer
  *  -- rockLayer
  *  -- treeLayer
  *  -- buildingLayer
@@ -182,6 +178,34 @@ public class GameMap {
         float x = body.getCentreX();
         float y = body.getCentreY();
         float radius = body.getHitbox_radius();
+
+        int minX = MathUtils.floor((x - radius) / tw);
+        int maxX = MathUtils.floor((x + radius) / tw);
+        int minY = MathUtils.floor((y - radius) / th);
+        int maxY = MathUtils.floor((y + radius) / th);
+
+        for (int tx = minX; tx <= maxX; ++tx) {
+            for (int ty = minY; ty <= maxY; ++ty) {
+                if (layer.getCell(tx, ty) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Same as above method but works for a given point not just a body
+     * @param x centre of circular region x pos
+     * @param y centre of circular region y pos
+     * @param radius radius of circular region
+     * @param layerName name of layer that must apply
+     * @return true if all tiles in region apply
+     */
+    public boolean layerAppliesAbsolute(float x, float y, float radius, String layerName) {
+        TiledMapTileLayer layer = getLayer(layerName);
+        float tw = layer.getTileWidth();
+        float th = layer.getTileHeight();
 
         int minX = MathUtils.floor((x - radius) / tw);
         int maxX = MathUtils.floor((x + radius) / tw);

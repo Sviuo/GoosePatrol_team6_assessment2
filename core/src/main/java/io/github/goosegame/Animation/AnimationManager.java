@@ -9,7 +9,7 @@ import com.badlogic.gdx.utils.Array;
 public class AnimationManager {
 
     private final Array<Animator> animations = new Array<>();    // holds groups of animators
-    private TextureRegion currentTexture;                        // current texture for the group
+
 
     /**
      * Animates requested animation and resets all others
@@ -24,7 +24,6 @@ public class AnimationManager {
             if (animation.getTag().equals(tag) ) {
 
                 output = animation.animate(delta);
-                currentTexture = output;
 
             } else {
                 animation.reset();

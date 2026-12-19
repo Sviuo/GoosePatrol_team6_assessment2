@@ -22,31 +22,39 @@ public class Animator {
     private float animationTimer;
 
     // Splits a sprite sheet into keyframes and cycles through keyframes based on delta time
-    public Animator(Texture spriteSheet, int rows, int cols, int fps, String tag) throws IllegalArgumentException{
+    public Animator(Texture spriteSheet, int rows, int cols, int fps, String tag) throws IllegalArgumentException {
         if (spriteSheet == null || rows <= 0 || cols <= 0 || fps <= 0) {
             throw new IllegalArgumentException("Invalid Animator parameters");
         }
         this.spriteSheet = spriteSheet;
         FRAME_ROWS = rows;
         FRAME_COLS = cols;
-        FRAME_INTERVAL = 1f/fps;
+        FRAME_INTERVAL = 1f / fps;
         this.tag = tag;
 
         animationTimer = 0f;
 
-        TextureRegion[][] temp = TextureRegion.split(spriteSheet,
-            spriteSheet.getWidth()/FRAME_COLS,
-            spriteSheet.getHeight()/FRAME_ROWS);
+        int frameWidth = spriteSheet.getWidth() / FRAME_COLS;
+        int frameHeight = spriteSheet.getHeight() / FRAME_ROWS;
+        if (frameWidth <= 0 || frameHeight <= 0) {
+            throw new IllegalArgumentException(
+                "Sprite sheet for '" + tag + "' (" + spriteSheet.getWidth() + "x" + spriteSheet.getHeight()
+                    + ") is too small for " + FRAME_ROWS + "x" + FRAME_COLS + " frames"
+            );
+        }
 
-        TextureRegion[] frames = new TextureRegion[FRAME_COLS*FRAME_ROWS];
+        TextureRegion[][] temp = TextureRegion.split(spriteSheet, frameWidth, frameHeight);
+        TextureRegion[] frames = new TextureRegion[FRAME_COLS * FRAME_ROWS];
 
-
-        for (int i = 0; i < FRAME_ROWS; ++i)
-            for (int j = 0; j < FRAME_COLS; ++j)
-                frames[(i*FRAME_COLS) + j] = temp[i][j];
+        for (int i = 0; i < FRAME_ROWS; ++i) {
+            for (int j = 0; j < FRAME_COLS; ++j) {
+                frames[(i * FRAME_COLS) + j] = temp[i][j];
+            }
+        }
 
         animation = new Animation<>(FRAME_INTERVAL, frames);
     }
+
 
     /**
      * Updates and returns most up to date keyframe

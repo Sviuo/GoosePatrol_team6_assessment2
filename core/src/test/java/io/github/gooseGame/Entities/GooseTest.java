@@ -36,8 +36,8 @@ public class GooseTest {
 
     @BeforeEach
     void setUp() {
-        GameScreen.WORLD_WIDTH = 1000;
-        GameScreen.WORLD_HEIGHT = 1000;
+        GameScreen.worldWidth = 1000;
+        GameScreen.worldHeight = 1000;
         geese = new Array<>();
         worldObjects = new Array<>();
         player = new Player(0.1f, geese, worldObjects, null, null);
