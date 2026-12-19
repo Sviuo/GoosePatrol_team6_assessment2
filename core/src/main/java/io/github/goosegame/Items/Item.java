@@ -9,6 +9,7 @@ import io.github.goosegame.Animation.AnimationManager;
 import io.github.goosegame.Animation.Animator;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
+import io.github.goosegame.Util.Body;
 
 /*
 
@@ -24,7 +25,7 @@ States:
 2 - placed, can not pick up
 */
 
-public abstract class Item implements Disposable {
+public abstract class Item {
     // --- attributes --- //
     protected final float SCALE;            // scale of the placed item
     protected float DURATION;               // time the item lasts when placed
@@ -45,8 +46,8 @@ public abstract class Item implements Disposable {
 
     // --- objects --- //
     protected Circle hitbox;                     // pickup hitbox
-    protected TextureRegion texture;             // texture of item
-    protected AnimationManager animationManager;
+    protected TextureRegion texture;             // inventory icon texture
+    protected TextureRegion placedTexture;       // optional alternate texture for when item is placed
 
     // --- local references --- //
     protected final Player player;               // local reference to player
@@ -58,11 +59,9 @@ public abstract class Item implements Disposable {
     protected boolean onFloor;                   // item is on the floor
 
 
-    public Item(float DURATION,boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float PICKUP_RADIUS, float COOLDOWN, float PLACED_SCALE, Player player, Array<Goose> geese, Inventory inventory) {
+    public Item(float DURATION, boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float PICKUP_RADIUS, float COOLDOWN, float PLACED_SCALE, Player player, Inventory inventory) {
         x = n_x;
         y = n_y;
-
-        animationManager = new AnimationManager();
 
         this.DURATION = DURATION;
         this.COOLDOWN = COOLDOWN;
@@ -71,17 +70,15 @@ public abstract class Item implements Disposable {
         this.MAX_AMOUNT = MAX_AMOUNT;
         this.SCALE = PLACED_SCALE;
         this.player = player;
-        this.geese = geese;
 
         hitbox = new Circle(x, y, PICKUP_RADIUS);
         size = SIZE * PLACED_SCALE;
         stacks = stackingAllowed;
-
         cooldown = 0f;
     }
 
     public void update(float delta){
-        inInventory = inventory.itemInInventory(this);
+        inInventory = inventory != null && inventory.itemInInventory(this);
         if (timeLeft > 0) timeLeft -= delta;
         if (cooldown > 0) cooldown -= delta;
         if (timeLeft <= 0) onFloor = false;
@@ -93,10 +90,14 @@ public abstract class Item implements Disposable {
         onFloor = true;
         cooldown = COOLDOWN;
         timeLeft = DURATION;
-        inventory.removeItem(this, 1);
-        player.addItemUsed();
-        x = player.getCentreX();
-        y = player.getCentreY();
+
+        if (inventory != null)
+            inventory.removeItem(this, 1);
+        if (player != null) {
+            player.addItemUsed();
+            x = player.getCentreX();
+            y = player.getCentreY();
+        }
 
         placedX = x;
         placedY = y;
@@ -109,71 +110,43 @@ public abstract class Item implements Disposable {
      * @param spriteBatch draw batch
      */
     public void drawItem(SpriteBatch spriteBatch) {
-        if (onFloor) spriteBatch.draw(texture, x - (size / 2), y - (size / 2), size, size);
-    }
+        // If a placedTexture is given it is used, otherwise fallback onto default icon texture
+        TextureRegion drawn = placedTexture != null ? placedTexture : texture;
+        if (onFloor && drawn != null) {
+            spriteBatch.draw(drawn, x - (size / 2f), y - (size / 2f), size, size);
+        }    }
 
 
     /**
-     * Gets the items distance from player
-     * @param player distance from this player
+     * Gets the items distance from a Body
+     * @param body distance from this body
      * @return distance
      */
-    public double distFromPlayer(Player player) {
+    public double distFromPlayer(Body body) {
         float x_distance = player.getCentreX() - x;
         float y_distance = player.getCentreY() - y;
 
         return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
     }
 
-    /**
-     * Gets the items distance from Goose
-     * @param goose distance from this goose
-     * @return distance
-     */
-    public double distFromGoose(Goose goose) {
-        float x_distance = goose.getCentreX() - x;
-        float y_distance = goose.getCentreY() - y;
-
-        return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
-    }
 
     // --- abstract methods --- //
     public abstract void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta);   // used when an item should have some drawn effect when placed
 
 
     // --- getters and setters --- //
-    public float getPlacedX() {return placedX;}
-    public float getPlacedY() {return placedY;}
-    public float getX() {
-        return x;
-    }
-    public float getY() {
-        return y;
-    }
-    public int getMAX_AMOUNT() {return MAX_AMOUNT;}
-    public float getPICKUP_RADIUS() {return PICKUP_RADIUS;}
-    public int getAmount() {return amount;}
-    public void setAmount(int newAmount) { amount = newAmount;}
-    public boolean isStackable() {return stacks;}
-    public boolean isOnFloor() {return onFloor;}
-    public boolean isInInventory() {return inInventory;}
-    public TextureRegion getTexture() {
-        return texture;
-    }
-    public void setTexture(TextureRegion new_texture) {
-        texture = new_texture;
-    }
-
-    @Override
-    public void dispose() {
-        if (this.texture != null) {
-            texture.getTexture().dispose();
-        }
-        for(Animator animator : animationManager.getAnimations()){
-            if (animator.getCurrentTexture() != null) {
-                animator.getCurrentTexture().getTexture().dispose();
-            }
-        }
-    }
+    public float getPlacedX() { return placedX; }
+    public float getPlacedY() { return placedY; }
+    public float getX() { return x; }
+    public float getY() { return y; }
+    public int getMAX_AMOUNT() { return MAX_AMOUNT; }
+    public float getPICKUP_RADIUS() { return PICKUP_RADIUS; }
+    public int getAmount() { return amount; }
+    public void setAmount(int newAmount) { amount = newAmount; }
+    public boolean isStackable() { return stacks; }
+    public boolean isOnFloor() { return onFloor; }
+    public boolean isInInventory() { return inInventory; }
+    public TextureRegion getTexture() { return texture; }
+    public void setTexture(TextureRegion new_texture) { texture = new_texture; }
 
 }
