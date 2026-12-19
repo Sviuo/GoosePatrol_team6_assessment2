@@ -1,6 +1,5 @@
 package io.github.goosegame.Items;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Main;
@@ -12,7 +11,6 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 
 public class Seeds extends Item {
@@ -56,7 +54,7 @@ public class Seeds extends Item {
             }
 
             Array<Entity> near = new Array<>();
-            GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), RADIUS, near);
+            GameScreen.objectTable.getNearby(getPlacedX(), getPlacedY(), RADIUS, near);
             // iterates through nearby entities and sets this to targeted item for any geese in its radius
             for (Entity entity : near) {
                 if (entity instanceof Goose goose) {

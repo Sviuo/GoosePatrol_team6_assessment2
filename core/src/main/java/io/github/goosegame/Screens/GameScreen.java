@@ -3,14 +3,14 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
-import io.github.goosegame.Entities.Collider;
+import io.github.goosegame.WorldObjects.Collider;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Main;
-import io.github.goosegame.Entities.EntityTable;
+import io.github.goosegame.Entities.ObjectTable;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.Util.GameMap;
 import io.github.goosegame.WorldObjects.Rock;
@@ -68,7 +68,7 @@ public class GameScreen extends Screen {
     private Player player;                                                // player object
 
     // Collision Lookup tables
-    public static EntityTable entityTable;
+    public static ObjectTable objectTable;
 
     // time keeping
     private float gameTimer;                                            // time left of the game
@@ -125,8 +125,8 @@ public class GameScreen extends Screen {
             ObjectOperations.placeObject(obj);
         }
 
-        // Initialize EntityTable - How we optimize collisions
-        entityTable = new EntityTable(player, geese, worldCollision);
+        // Initialize ObjectTable - How we optimize collisions
+        objectTable = new ObjectTable(player, geese, worldCollision);
 
         // Initialize Tiled map Renderer
         renderer = new OrthogonalTiledMapRenderer(campusMap, 1f);
@@ -172,7 +172,7 @@ public class GameScreen extends Screen {
 
         // Updates Entities array with entities we want to update
         entities.clear();
-        entityTable.getAllNoneColliders(entities);
+        objectTable.getAllNonStatic(entities);
 
         // Adds new goose to Geese every GOOSE_INTERVAL seconds after grace ends
         if (gameTimer <= graceEnd) {
@@ -199,14 +199,14 @@ public class GameScreen extends Screen {
         }
 
         // Rebuild table before collisions - collisions will cause the table to be inaccurate
-        entityTable.rebuild(player, geese);
+        objectTable.rebuild(player, geese);
 
         // --- COLLISION --- //
         // Checks all entities 'near' each goose
         // Colliders shove harder. Goose-on-goose collisions are softer to avoid messy looking collisions when there's lots of geese
         Array<Entity> near = new Array<>();
         for (Goose goose : geese) {
-            entityTable.getNearby(goose, near);
+            objectTable.getNearby(goose, near);
             for (int i = 0; i < near.size; ++i) {
                 Entity other = near.get(i);
 
@@ -221,7 +221,7 @@ public class GameScreen extends Screen {
         // Checks all entities 'near' the player
         // Colliders shove the player. The player shoves geese.
         // (we don't want the player shoving colliders as it will make them move)
-        entityTable.getNearby(player, near);
+        objectTable.getNearby(player, near);
         for (int i = 0; i < near.size; ++i) {
             Entity other = near.get(i);
 

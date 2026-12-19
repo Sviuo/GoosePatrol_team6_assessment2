@@ -17,7 +17,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Collider;
+import io.github.goosegame.WorldObjects.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Util.GameMap;

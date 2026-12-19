@@ -53,7 +53,7 @@ public class Megaphone extends Item {
             // increment inner radius - 'sound wave'
             displayRadius = (RADIUS * (DURATION - timeLeft)/DURATION);
             Array<Entity> near = new Array<>();
-            GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), RADIUS, near);
+            GameScreen.objectTable.getNearby(getPlacedX(), getPlacedY(), RADIUS, near);
 
             // iterates through nearby entities and 'scares' any geese in its radius
             for (Entity entity : near) {

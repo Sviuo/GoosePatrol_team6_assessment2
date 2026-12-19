@@ -14,7 +14,7 @@ import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.EntityTable;
+import io.github.goosegame.Entities.ObjectTable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Items.Inventory;
@@ -75,7 +75,7 @@ public class SeedsTest {
         nearGoose.setCentreX(550);
         nearGoose.setCentreY(500);
         geese.add(nearGoose);
-        GameScreen.entityTable = new EntityTable(player, geese, new Array<>());
+        GameScreen.objectTable = new ObjectTable(player, geese, new Array<>());
         seeds.useItem();
         seeds.drawPlacedEffect(mock(ShapeRenderer.class), 0.1f);
         assertSame(seeds, nearGoose.targetedItem, "goose 50 away, radius 120, goose go for seeds");
