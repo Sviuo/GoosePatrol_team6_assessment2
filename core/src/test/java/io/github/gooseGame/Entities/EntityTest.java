@@ -6,18 +6,33 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import static org.mockito.Mockito.mock;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.backends.headless.HeadlessApplication;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.WorldObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class EntityTest {
     private Array<Goose> geese;
     private Array<WorldObject> worldObjects;
+
+    // no graphics in headless so stub GL otherwise textures crash
+    @BeforeAll
+    static void setUpGdx() {
+        new HeadlessApplication(new ApplicationAdapter() {});
+        Gdx.gl = mock(GL20.class);
+        Gdx.gl20 = Gdx.gl;
+    }
 
     @BeforeEach
     void setUp() {
@@ -28,7 +43,7 @@ public class EntityTest {
     }
 
     private Collider newColliderAt(float x, float y) {
-        return new Collider(x, y, 10f, null, geese, worldObjects);
+        return new Collider(x, y, 10f, null, geese, worldObjects, null, null);
     }
 
     // Overlap Tests
@@ -60,7 +75,9 @@ public class EntityTest {
     @Test
     void entityOverlapsOverlappingWorldObject() {
         Collider entity = newColliderAt(100, 100);
-        Rock rock = new Rock(null, 110, 100, 1f);
+        Rock rock = new Rock(1f);
+        rock.setCentreX(110);
+        rock.setCentreY(100);
         assertTrue(entity.overlaps(rock), "radius 10 entity 10 from radius 14 rock overlap");
     }
 

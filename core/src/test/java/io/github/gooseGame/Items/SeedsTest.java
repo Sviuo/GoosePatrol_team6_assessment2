@@ -3,7 +3,9 @@
 package io.github.gooseGame.Items;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import com.badlogic.gdx.ApplicationAdapter;
@@ -15,7 +17,7 @@ import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.EntityTable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Items.InventorySlot;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Seeds;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Util.TiledOperations;
@@ -28,6 +30,7 @@ public class SeedsTest {
     private Player player;
     private Array<Goose> geese;
     private Array<WorldObject> worldObjects;
+    private Inventory inventory;
     private Seeds seeds;
 
     // no graphics in headless so stub GL otherwise font plus textures crash
@@ -48,11 +51,12 @@ public class SeedsTest {
         GameScreen.WORLD_HEIGHT = 1080;
         geese = new Array<>();
         worldObjects = new Array<>();
-        player = new Player(null, 500, 500, 0.1f, geese, worldObjects, new Array<>(), new Array<>());
-        seeds = new Seeds(null, 500, 500, player, geese);
-        InventorySlot invSlot = new InventorySlot(1);
-        invSlot.setItem(seeds);
-        seeds.setInventorySlot(invSlot);
+        inventory = new Inventory(1);
+        player = new Player(0.1f, geese, worldObjects, inventory, null);
+        player.setCentreX(500);
+        player.setCentreY(500);
+        seeds = new Seeds(500, 500, player, geese, inventory);
+        inventory.addItem(seeds, 1);
     }
 
     // Test seeds get put down where player is
@@ -67,29 +71,31 @@ public class SeedsTest {
     // Test goose near the seeds go for seeds
     @Test
     void gooseNearSeedsGoesForThem() {
-        Goose nearGoose = new Goose(null, 550, 500, 1f, player, geese, worldObjects);
+        Goose nearGoose = new Goose(1f, player, geese, worldObjects, inventory, null);
+        nearGoose.setCentreX(550);
+        nearGoose.setCentreY(500);
         geese.add(nearGoose);
         GameScreen.entityTable = new EntityTable(player, geese, new Array<>());
         seeds.useItem();
         seeds.drawPlacedEffect(mock(ShapeRenderer.class), 0.1f);
-        assertSame(seeds, nearGoose.targetedItem, "goose 50 away, radius 125, goose go for seeds");
+        assertSame(seeds, nearGoose.targetedItem, "goose 50 away, radius 120, goose go for seeds");
     }
 
-    // Test seeds still down just before 10s up
+    // Test seeds still down just before 6s up
     @Test
-    void seedsStillDownBefore10s() {
+    void seedsStillDownBefore6s() {
         seeds.useItem();
-        seeds.update(9.9f);
+        seeds.update(5.9f);
         seeds.update(0.01f);
-        assertEquals(2, seeds.getState(), "9.91s after placing, seed still placed (state 2)");
+        assertTrue(seeds.isOnFloor(), "5.91s after placing, seed still placed");
     }
 
-    // Test seeds gone just after 10s up
+    // Test seeds gone just after 6s up
     @Test
-    void seedsGoneAfter10s() {
+    void seedsGoneAfter6s() {
         seeds.useItem();
-        seeds.update(10.1f);
+        seeds.update(6.1f);
         seeds.update(0.01f);
-        assertEquals(-1, seeds.getState(), "10.11s after placing, seed used up (state -1)");
+        assertFalse(seeds.isOnFloor(), "6.11s after placing, seed used up");
     }
 }

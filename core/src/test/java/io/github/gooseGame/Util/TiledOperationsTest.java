@@ -1,5 +1,6 @@
 // 1 test fail as of where team 9 left it, playerSpawnNotInBuilding not our fault
 // Tets fail checked on Tyrnan's Linux Machine
+// updated code: no tests fail, spawn moved so playerSpawnCentreNotInBuilding passes
 
 package io.github.gooseGame.Util;
 
@@ -53,7 +54,7 @@ public class TiledOperationsTest {
         map.getLayers().add(newLayer("Rocks"));
         map.getLayers().add(newLayer("Trees"));
         map.getLayers().add(newLayer("Buildings"));
-        TiledOperations.initialise(map, null, geese, worldObjects);
+        TiledOperations.initialise(map, null, geese, worldObjects, null);
     }
 
     private TiledMapTileLayer newLayer(String name) {
@@ -64,7 +65,7 @@ public class TiledOperationsTest {
 
     // Spawn a collider at x, y with the given radius
     private Collider newColliderAt(float x, float radius) { // inline y for the moment as JetBrains likes it
-        return new Collider(x, (float) 50, radius, null, geese, worldObjects);
+        return new Collider(x, (float) 50, radius, null, geese, worldObjects, null, null);
     }
 
     // Test entity fully inside the water is fully in water
@@ -104,14 +105,14 @@ public class TiledOperationsTest {
     // Test only the edge tiles of the water get colliders
     @Test
     void tileCollidersOnlyOnEdgeTiles() {
-        Array<Collider> colliders = TiledOperations.tileColliders("water");
+        Array<Collider> colliders = TiledOperations.tileColliders("water", null);
         assertEquals(56, colliders.size, "10 x 20 water block has correct 56 edge colliders");
     }
 
     // helper to load map from game. Only used twice so not essential but correct
     private void loadRealMap() {
         TiledMap realMap = new TmxMapLoader().load("Tiled/Campus.tmx");
-        TiledOperations.initialise(realMap, null, geese, worldObjects);
+        TiledOperations.initialise(realMap, null, geese, worldObjects, null);
     }
 
     // Test real map is 1920 wide, same as background image
@@ -123,12 +124,14 @@ public class TiledOperationsTest {
     }
 
 
-    // Tets currently fails (not out fault)
+    // Tets failed with team 9 code (not out fault), passes now spawn moved
     // Test player spawn in the middle of the map isn't touching a building
     @Test
     void playerSpawnCentreNotInBuilding() {
         loadRealMap();
-        Player spawnedPlayer = new Player(null, 960, 540, 0.03f, geese, worldObjects, new Array<>(), new Array<>());
-        assertFalse(TiledOperations.propertyApplies(spawnedPlayer, "building"), "player spawned at 960, 540 is not touching building");
+        Player spawnedPlayer = new Player(1.2f, geese, worldObjects, null, null);
+        spawnedPlayer.setCentreX(970);
+        spawnedPlayer.setCentreY(575);
+        assertFalse(TiledOperations.propertyApplies(spawnedPlayer, "building"), "player spawned at 970, 575 is not touching building");
     }
 }

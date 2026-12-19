@@ -5,18 +5,33 @@ package io.github.gooseGame.Util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import static org.mockito.Mockito.mock;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.backends.headless.HeadlessApplication;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.WorldObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class ObjectOperationsTest {
     private Array<Goose> geese;
     private Array<WorldObject> worldObjects;
+
+    // no graphics in headless so stub GL otherwise textures crash
+    @BeforeAll
+    static void setUpGdx() {
+        new HeadlessApplication(new ApplicationAdapter() {});
+        Gdx.gl = mock(GL20.class);
+        Gdx.gl20 = Gdx.gl;
+    }
 
     @BeforeEach
     void setUp() {
@@ -25,7 +40,7 @@ public class ObjectOperationsTest {
     }
 
     private Collider newColliderAt(float x) { // Inline y as 100 for now but if any goose spawns away from that will need a y float
-        return new Collider(x, (float) 100, 10f, null, geese, worldObjects);
+        return new Collider(x, (float) 100, 10f, null, geese, worldObjects, null, null);
     }
 
     // Test overlapping entity is pushed away by half of the overlap
@@ -68,7 +83,9 @@ public class ObjectOperationsTest {
     @Test
     void separatePushesEntityAwayFromWorldObject() {
         Collider target = newColliderAt(100);
-        Rock rock = new Rock(null, 110, 100, 1f);
+        Rock rock = new Rock(1f);
+        rock.setCentreX(110);
+        rock.setCentreY(100);
         ObjectOperations.separate(target, rock, 1f);
         assertEquals(93f, target.getCentreX(), 0.001f, "overlap 14 with rock, force 1 results in target pushed 7 left to x 93");
     }

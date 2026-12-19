@@ -6,11 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import static org.mockito.Mockito.mock;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.backends.headless.HeadlessApplication;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.WorldObjects.WorldObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,18 +26,31 @@ public class GooseTest {
     private Array<Goose> geese;
     private Array<WorldObject> worldObjects;
 
+    // no graphics in headless so stub GL otherwise textures crash
+    @BeforeAll
+    static void setUpGdx() {
+        new HeadlessApplication(new ApplicationAdapter() {});
+        Gdx.gl = mock(GL20.class);
+        Gdx.gl20 = Gdx.gl;
+    }
+
     @BeforeEach
     void setUp() {
         GameScreen.WORLD_WIDTH = 1000;
         GameScreen.WORLD_HEIGHT = 1000;
         geese = new Array<>();
         worldObjects = new Array<>();
-        player = new Player(null, 100, 100, 0.1f, geese, worldObjects, new Array<>(), new Array<>());
+        player = new Player(0.1f, geese, worldObjects, null, null);
+        player.setCentreX(100);
+        player.setCentreY(100);
     }
 
     // Spawn a new goose at x and y
     private Goose newGooseAt(float x, float y) {
-        return new Goose(null, x, y, 1f, player, geese, worldObjects);
+        Goose goose = new Goose(1f, player, geese, worldObjects, null, null);
+        goose.setCentreX(x);
+        goose.setCentreY(y);
+        return goose;
     }
 
     // test scared goose is scared
@@ -106,7 +126,7 @@ public class GooseTest {
         goose.update(0.01f);
         goose.scare(2.25f);
         goose.update(1f);
-        assertEquals(12f, goose.getCentreX(), 0.001f, "scared goose running left past edge is x clamped to 12");
+        assertEquals(15f, goose.getCentreX(), 0.001f, "scared goose running left past edge, x clamped to half its sprite width 15");
     }
 
     // Test goose is straight line from player

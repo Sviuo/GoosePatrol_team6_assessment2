@@ -1,22 +1,29 @@
 // 1 test fails megaphoneDoesNotScareGooseJustOutsideRadiusDiagonally as of where team 9 left it
 // not our fault, Test fail checked on Tyrnan's Linux Machine
+// updated code: megaphoneScaresGooseInsideRadius fails, RADIUS is static so shrinks every new megaphone
 
 package io.github.gooseGame.Items;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import static org.mockito.Mockito.mock;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.backends.headless.HeadlessApplication;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.EntityTable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Items.InventorySlot;
+import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Megaphone;
 import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Util.TiledOperations;
 import io.github.goosegame.WorldObjects.WorldObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +31,16 @@ public class MegaphoneTest {
     private Player player;
     private Array<Goose> geese;
     private Array<WorldObject> worldObjects;
-    private InventorySlot slot;
+    private Inventory inventory;
     private Megaphone megaphone;
+
+    // no graphics in headless so stub GL otherwise textures crash
+    @BeforeAll
+    static void setUpGdx() {
+        new HeadlessApplication(new ApplicationAdapter() {});
+        Gdx.gl = mock(GL20.class);
+        Gdx.gl20 = Gdx.gl;
+    }
 
     @BeforeEach
     void setUp() {
@@ -40,16 +55,19 @@ public class MegaphoneTest {
 
         geese = new Array<>();
         worldObjects = new Array<>();
-        player = new Player(null, 500, 500, 0.1f, geese, worldObjects, new Array<>(), new Array<>());
-        megaphone = new Megaphone(null, 500, 500, player, geese);
-        slot = new InventorySlot(1);
-        slot.setItem(megaphone);
-        megaphone.setInventorySlot(slot);
+        inventory = new Inventory(1);
+        player = new Player(0.1f, geese, worldObjects, inventory, null);
+        player.setCentreX(500);
+        player.setCentreY(500);
+        megaphone = new Megaphone(500, 500, player, geese, inventory);
+        inventory.addItem(megaphone, 1);
     }
 
     // Spawn a goose at x, y and add it to the geese
     private Goose spawnGooseAt(float x, float y) {
-        Goose goose = new Goose(null, x, y, 1f, player, geese, worldObjects);
+        Goose goose = new Goose(1f, player, geese, worldObjects, inventory, null);
+        goose.setCentreX(x);
+        goose.setCentreY(y);
         geese.add(goose);
         return goose;
     }
@@ -75,11 +93,11 @@ public class MegaphoneTest {
         assertEquals(1, player.getItemUsedCount(), "megaphone used once results in 1 item used");
     }
 
-    // Test using the megaphone takes it out of the inventory slot
+    // Test using the megaphone takes it out of the inventory
     @Test
-    void useItemEmptiesInventorySlot() {
+    void useItemLeavesNoneInInventory() {
         megaphone.useItem();
-        assertNull(slot.getItem(), "megaphone used, slot previously occupied is now empty");
+        assertEquals(0, megaphone.getAmount(), "1 megaphone used, 0 left in inventory");
     }
 
     // Test goose close to the megaphone gets scared
@@ -89,7 +107,7 @@ public class MegaphoneTest {
         buildEntityTable();
         megaphone.useItem();
         megaphone.update(0.1f);
-        assertTrue(goose.isScared(), "goose 50 from megaphone, radius 125, goose scared");
+        assertTrue(goose.isScared(), "goose 50 from megaphone, radius 120, goose scared");
     }
 
     // Test goose far from the megaphone is not scared
@@ -99,10 +117,10 @@ public class MegaphoneTest {
         buildEntityTable();
         megaphone.useItem();
         megaphone.update(0.1f);
-        assertFalse(goose.isScared(), "goose 400 from megaphone, radius 125, goose not scared");
+        assertFalse(goose.isScared(), "goose 400 from megaphone, radius 120, goose not scared");
     }
 
-    // --- TEST FAILS (not out fault) ---
+    // --- TEST FAILS (not out fault) --- only fails run on its own with updated code, shrinking RADIUS hides it
     // Test goose just outside the radius on a diagonal is not scared
     @Test
     void megaphoneDoesNotScareGooseJustOutsideRadiusDiagonally() {
@@ -110,7 +128,7 @@ public class MegaphoneTest {
         buildEntityTable();
         megaphone.useItem();
         megaphone.update(0.1f);
-        assertFalse(goose.isScared(), "goose 141 from megaphone on diagonal, radius 125. goose not scared");
+        assertFalse(goose.isScared(), "goose 141 from megaphone on diagonal, radius 120. goose not scared");
     }
 
     // Test megaphone is still placed just before its 2 seconds time run out
@@ -120,7 +138,7 @@ public class MegaphoneTest {
         megaphone.useItem();
         megaphone.update(1.9f);
         megaphone.update(0.01f);
-        assertEquals(2, megaphone.getState(), "megaphone placed, 1.91s (1.9+0.01) passed, mp still placed (correct state, 2)");
+        assertTrue(megaphone.isOnFloor(), "megaphone placed, 1.91s (1.9+0.01) passed, mp still placed");
     }
 
     // Test megaphone is used up just after its 2 seconds run out
@@ -130,6 +148,6 @@ public class MegaphoneTest {
         megaphone.useItem();
         megaphone.update(2.1f);
         megaphone.update(0.01f);
-        assertEquals(-1, megaphone.getState(), "megaphone placed, 2.11s passed, used up (correct state, -1)");
+        assertFalse(megaphone.isOnFloor(), "megaphone placed, 2.11s passed, used up");
     }
 }
