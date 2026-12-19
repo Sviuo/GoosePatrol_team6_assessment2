@@ -51,7 +51,6 @@ public abstract class Item {
 
     // --- local references --- //
     protected final Player player;               // local reference to player
-    protected final Array<Goose> geese;          // local reference to geese
     protected Inventory inventory;               // local reference to inventory
 
     // --- states --- //
