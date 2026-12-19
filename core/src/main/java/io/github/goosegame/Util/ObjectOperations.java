@@ -107,7 +107,7 @@ public class ObjectOperations {
                 if (isOffScreen(entity, entity.getCurrentScreen())) valid = true;
 
                 // as long as not touching building spawn location allowed
-                if (GameMap.propertyApplies(entity, "building")) {
+                if (GameMap.layerApplies(entity, "building")) {
                     valid = false;
                 }
             }
@@ -210,7 +210,7 @@ public class ObjectOperations {
     // isValid SHOULD return true when overlapping - not false.
     private static boolean isValid(Object obj) throws IllegalArgumentException {
         if (obj instanceof Entity entity) {
-            if (!GameMap.propertyAppliesAbsolute(entity, "water"))
+            if (!GameMap.layerAppliesAbsolute(entity, "water"))
                 return false;
 
             if (entity.overlaps(player)) return false;
@@ -228,7 +228,7 @@ public class ObjectOperations {
             return true;
         } else if (obj instanceof WorldObject worldObject) {
 
-            if (GameMap.propertyApplies(worldObject, "water") || GameMap.propertyApplies(worldObject, "building"))
+            if (GameMap.layerApplies(worldObject, "water") || GameMap.layerApplies(worldObject, "building"))
                 return false;
 
             if (worldObject.overlaps(player)) return false;
@@ -244,8 +244,8 @@ public class ObjectOperations {
                 }
             }
 
-            if (worldObject instanceof Rock) return (GameMap.propertyAppliesAbsolute(worldObject, "rock"));
-            if (worldObject instanceof Tree) return (GameMap.propertyAppliesAbsolute(worldObject, "tree"));
+            if (worldObject instanceof Rock) return (GameMap.layerAppliesAbsolute(worldObject, "rock"));
+            if (worldObject instanceof Tree) return (GameMap.layerAppliesAbsolute(worldObject, "tree"));
 
             return true; // incase new object passed in so while loop doesn't cause game to hang
         } else {

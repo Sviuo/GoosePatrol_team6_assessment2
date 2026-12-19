@@ -1,17 +1,20 @@
 package io.github.goosegame.Util;
 
+import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Entity;
 import io.github.goosegame.Items.Inventory;
-import io.github.goosegame.Screens.Screen;
 import io.github.goosegame.WorldObjects.WorldObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 
 /**
@@ -29,145 +32,196 @@ import java.util.ArrayList;
  *  -Our tiled map is 5X smaller than our 1920x1080 image - this makes all the 'visible pixels' on the map addressable as the image is upscaled and the pixels aren't 1:1
  */
 public class GameMap {
-    protected static TiledMap map;
-    protected static TiledMapTileLayer waterLayer;
-    protected static TiledMapTileLayer rockLayer;
-    protected static TiledMapTileLayer treeLayer;
-    protected static TiledMapTileLayer buildingLayer ;
+    private final TiledMap map;
+    private final Map<String, TiledMapTileLayer> layers = new HashMap<>();
 
-    public static float tile_w;
-    public static float tile_h;
-    public static int layer_w ;
-    public static int layer_h;
+    private float tile_w;
+    private float tile_h;
+    private int layer_w ;
+    private int layer_h;
+    private float world_w;
+    private float world_h;
 
     private static Player player;
     private static Array<Goose> geese;
     private static Array<WorldObject> worldObjects;
     private static Inventory inventory;
 
-    public static void initialise(TiledMap campusMap, Player p, Array<Goose> g, Array<WorldObject> wObj, Inventory i) {
-        map = campusMap;
+    public GameMap(TiledMap map) {
+        if (map == null) throw new IllegalArgumentException("Valid TiledMap not given.");
 
-        rockLayer = (TiledMapTileLayer) map.getLayers().get("Rocks");
-        waterLayer = (TiledMapTileLayer) map.getLayers().get("Water");
-        treeLayer = (TiledMapTileLayer) map.getLayers().get("Trees");
-        buildingLayer = (TiledMapTileLayer) map.getLayers().get("Buildings");
+        this.map = map;
+        boolean dimensionsSet = false;
+        for (MapLayer ml : map.getLayers()) {
+            if(ml instanceof TiledMapTileLayer layer) {
+                String name = layer.getName();
+                if (name != null && !name.trim().isEmpty())
+                    addLayer(name, layer);
 
-        tile_w = waterLayer.getTileWidth();
-        tile_h = waterLayer.getTileHeight();
-        layer_w = waterLayer.getWidth();
-        layer_h = waterLayer.getHeight();
-
-        inventory = i;
-        player = p;
-        geese = g;
-        worldObjects = wObj;
-    }
-
-
-    /**
-     * Gets an array of collider objects for all edge tiles in a layer
-     * @param property the property we want the edges of
-     * @return array of collider objects
-     */
-    public static Array<Collider> tileColliders(String property, Screen screen) {
-        Array<Collider> colliders = new Array<>();
-        TiledMapTileLayer layer = getLayer(property);
-
-        for (int y = 0; y < layer_h; ++y) {
-            for (int x = 0; x < layer_w; ++x) {
-                if (layer.getCell(x,y) == null) continue;
-                if (isEdge(layer, x, y)){
-                    colliders.add(new Collider(x*tile_w + tile_w/2f, y*tile_h + tile_h/2f, 3f, player, geese, worldObjects, inventory, screen));
+                if (!dimensionsSet) {
+                    tile_w = layer.getTileWidth();
+                    tile_h = layer.getTileHeight();
+                    layer_w = layer.getWidth();
+                    layer_h = layer.getHeight();
+                    world_w = layer_w * tile_w;
+                    world_h = layer_h * tile_h;
+                    dimensionsSet = true;
                 }
             }
         }
-        return colliders;
+
+        if(!dimensionsSet) throw new IllegalArgumentException("TiledMap provided contains no tile layers.");
     }
+
+    /**
+     * Adds layer details to layer map<>
+     * @param name layer name
+     * @param layer map layer from TiledMap
+     */
+    public void addLayer(String name, TiledMapTileLayer layer) {
+        if (name == null || layer == null) {
+            throw new IllegalArgumentException("Invalid layer and or name. Cannot be null.");
+        }
+        layers.put(name.trim().toLowerCase(), layer);
+    }
+
+    /**
+     * Checks GameMap for specified layer by name
+     * @param layerName the name of the layer to look up
+     * @return true if GameMap contains layer of name given
+     */
+    public boolean hasLayer(String layerName) {
+        if (layerName == null) {
+            return false;
+        }
+        return layers.containsKey(layerName.trim().toLowerCase());
+    }
+
+    /**
+     * Gets all layer names in current GameMap
+     * @return string array containing names
+     */
+    public Array<String> getLayerNames() {
+        Array<String> names = new Array<>();
+        for (String key : layers.keySet()) {
+            names.add(key);
+        }
+        return names;
+    }
+
+    /**
+     * Gets the names of all layers that currently apply to a given body
+     * @param body the body we are checking the layers of
+     * @return string array containing all the layers of a body
+     */
+    public Array<String> getLayersAt(Body body) {
+        Array<String> found = new Array<>();
+        for (Map.Entry<String, TiledMapTileLayer> entry : layers.entrySet()) {
+            if (layerApplies(entry.getValue(), body)) {
+                found.add(entry.getKey());
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Gets the names of all layers that currently apply to a given tile
+     * @param tileX tile x pos to check
+     * @param tileY tile y pos to check
+     * @return string array containing all the layers applied to a tile
+     */
+    public Array<String> getLayersAt(int tileX, int tileY) {
+        Array<String> found = new Array<>();
+        for (Map.Entry<String, TiledMapTileLayer> entry : layers.entrySet()) {
+            if (entry.getValue().getCell(tileX, tileY) != null) {
+                found.add(entry.getKey());
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Gets co-ordinates of all 'edge' tiles in a layer
+     * 'edge' - being a tile that is adjacent to at least 1 tile that -
+     * doesn't have the specified property
+     * @param layerName the layer we are wanting the edges of
+     * @return Vector2 array containing all co-ordinats of 'edge' tiles
+     */
+    public Array<Vector2> getEdgePositions(String layerName) {
+        TiledMapTileLayer layer = getLayer(layerName);
+        Array<Vector2> edges = new Array<>();
+        float tw = layer.getTileWidth();
+        float th = layer.getTileHeight();
+
+        for (int y = 0; y < layer.getHeight(); ++y) {
+            for (int x = 0; x < layer.getWidth(); ++x) {
+                if (layer.getCell(x, y) == null) continue;
+                if (isEdge(layer, x, y)) {
+                    edges.add(new Vector2(x * tw + tw / 2f, y * th + th / 2f));
+                }
+            }
+        }
+        return edges;
+    }
+
+
 
     /**
      * Checks at least 1 tile in hotbox has the property
-     * @param obj object to check for
-     * @param property layer property
-     * @return true/false
+     * @param body Body to check for
+     * @param layerName name of layer to check
+     * @return true if a tile in radius is in the layer
      */
-    public static boolean propertyApplies(Object obj, String property) {
-        for (ArrayList<Integer> pos : getTiles(obj)) {
-            if (hasProperty(property, pos.get(0), pos.get(1))) return true;
-        }
-        return false;
+    public boolean layerApplies(Body body, String layerName) {
+        return layerApplies(getLayer(layerName), body);
     }
 
     /**
-     * Checks all tiles in hotbox have property
-     * @param obj object to check for
-     * @param property layer property
-     * @return true/false
+     * Checks all tiles in hitbox are in a layer
+     * @param body Body to check for
+     * @param layerName name of layer to check for
+     * @return true if all tiles in radius are in the layer
      */
-    public static boolean propertyAppliesAbsolute(Object obj, String property) {
-        for (ArrayList<Integer> pos : getTiles(obj)) {
-            if (!hasProperty(property, pos.get(0), pos.get(1))) return false;
-        }
+    public boolean layerAppliesAbsolute(Body body, String layerName) {
+        TiledMapTileLayer layer = getLayer(layerName);
+        float tw = layer.getTileWidth();
+        float th = layer.getTileHeight();
+        float x = body.getCentreX();
+        float y = body.getCentreY();
+        float radius = body.getHitbox_radius();
 
+        int minX = MathUtils.floor((x - radius) / tw);
+        int maxX = MathUtils.floor((x + radius) / tw);
+        int minY = MathUtils.floor((y - radius) / th);
+        int maxY = MathUtils.floor((y + radius) / th);
+
+        for (int tx = minX; tx <= maxX; ++tx) {
+            for (int ty = minY; ty <= maxY; ++ty) {
+                if (layer.getCell(tx, ty) == null) {
+                    return false;
+                }
+            }
+        }
         return true;
     }
 
 
     /**
-     * Checks if a tile has a property - converts from position to tiled units inside (/5 to get tiled units)
-     * @param property property to check for
-     * @param x screen pos of tile
-     * @param y screen pos of tile
-     * @return has property
+     * Checks if a tile has a given layer
+     * @param layerName layer to check for
+     * @param x
+     * @param y
+     * @return true when has layer
      */
-    public static boolean hasProperty(String property, int x, int y) {
-
-        TiledMapTileLayer layer = getLayer(property);
-        return layer.getCell(x, y) != null;
-
-    }
-
-    /**
-     * Returns a lists of all the co-ordinate pairs of tiles inside an objects hitbox
-     * @param obj object we want the tiles of
-     * @return list of lists containing co-ordinate pairs
-     * @throws IllegalArgumentException when obj is not of type Entity or WorldObject
-     */
-    public static ArrayList<ArrayList<Integer>> getTiles(Object obj) throws IllegalArgumentException{
-        float x;
-        float y;
-        float radius;
-
-        ArrayList<ArrayList<Integer>> output = new ArrayList<>();
-
-        if (obj instanceof Entity entity) {
-            x = entity.getCentreX();
-            y = entity.getCentreY();
-            radius = entity.getHitbox_radius();
-        } else if (obj instanceof WorldObject worldObject) {
-            x = worldObject.getCentreX();
-            y = worldObject.getCentreY();
-            radius = worldObject.getHitbox_radius();
-        } else {
-            throw new IllegalArgumentException("\nInvalid type - Object passed was not instanceof WorldObject or Entity.\n");
-        }
-
-        for (int i = (int) (x/tile_w - radius/tile_w); i <= (int) (x/tile_w + radius/tile_w); ++i) {
-            for (int j = (int) (y/tile_h - radius/tile_h); j <= (int) (y/tile_h + radius/tile_h); ++j) {
-                ArrayList<Integer> pair = new ArrayList<>(2);
-                pair.add(i);
-                pair.add(j);
-                output.add(pair);
-            }
-        }
-        return output;
+    public boolean hasLayer(String layerName, int x, int y) {
+        return getLayer(layerName).getCell(x, y) != null;
     }
 
 
     /**
      *  An edge is a tile that has at least one null tile surrounding it.
      *  Checks all neighbors and only returns true if at least 1 neighbor is null
-     *  - (doesn't have the same property meaning it's an edge tile)
+     *  - (doesn't have layer meaning it's an edge tile)
      * @param layer the current layer
      * @param x pos of tile
      * @param y pos of tile
@@ -182,24 +236,67 @@ public class GameMap {
         );
     }
 
+    // --- Helper methods --- //
+    private boolean layerApplies(TiledMapTileLayer layer, Body body) {
+        float tw = layer.getTileWidth();
+        float th = layer.getTileHeight();
+        float x = body.getCentreX();
+        float y = body.getCentreY();
+        float radius = body.getHitbox_radius();
 
-    private static TiledMapTileLayer getLayer(String property) {
-        switch (property) {
-            case "water" -> {
-                return waterLayer;
-            }
-            case "rock" -> {
-                return rockLayer;
-            }
-            case "tree" -> {
-                return treeLayer;
-            }
-            case "building" -> {
-                return buildingLayer;
+        int minX = MathUtils.floor((x - radius) / tw);
+        int maxX = MathUtils.floor((x + radius) / tw);
+        int minY = MathUtils.floor((y - radius) / th);
+        int maxY = MathUtils.floor((y + radius) / th);
+
+        for (int tx = minX; tx <= maxX; ++tx) {
+            for (int ty = minY; ty <= maxY; ++ty) {
+                if (layer.getCell(tx, ty) != null) {
+                    return true;
+                }
             }
         }
-        throw new IllegalArgumentException();
+        return false;
     }
 
+    public TiledMapTileLayer getLayer(String layerName) throws IllegalArgumentException{
+        if (layerName == null) {
+            throw new IllegalArgumentException("Layer name cannot be null");
+        }
+        TiledMapTileLayer layer = layers.get(layerName.trim().toLowerCase());
+        if (layer == null) {
+            throw new IllegalArgumentException("Map does not contain layer: " + layerName);
+        }
+        return layer;
+    }
 
+    // --- Getters --- //
+    public TiledMap getMap() {
+        return map;
+    }
+
+    public float getTileWidth() {
+        return tile_w;
+    }
+
+    public float getTileHeight() {
+        return tile_h;
+    }
+
+    public int getLayerWidth() {
+        return layer_w;
+    }
+
+    public int getLayerHeight() {
+        return layer_h;
+    }
+
+    public float getWorldWidth() {
+        return world_w;
+    }
+
+    public float getWorldHeight() {
+        return world_h;
+    }
 }
+

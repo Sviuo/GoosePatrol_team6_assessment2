@@ -104,7 +104,7 @@ public class Player extends Entity {
 
         velocity.nor();
         // only triggers when player is completely surrounded by water
-        if (GameMap.propertyAppliesAbsolute(this, "water")) {
+        if (GameMap.layerAppliesAbsolute(this, "water")) {
             speed *= SLOWED_MULTI;
         }
 

@@ -70,34 +70,34 @@ public class GameMapTest {
     @Test
     void waterPropertyAppliesAbsoluteWhenFullyInWater() {
         Collider entity = newColliderAt(20, 3);
-        assertTrue(GameMap.propertyAppliesAbsolute(entity, "water"), "entity well inside water is fully in water");
+        assertTrue(GameMap.layerAppliesAbsolute(entity, "water"), "entity well inside water is fully in water");
     }
 
     // Test entity half on the shore isn't fully in water
     @Test
     void waterPropertyAppliesAbsoluteFalseWhenPartlyInWater() {
         Collider entity = newColliderAt(50, 10);
-        assertFalse(GameMap.propertyAppliesAbsolute(entity, "water"), "entity across the water edge is not fully in water");
+        assertFalse(GameMap.layerAppliesAbsolute(entity, "water"), "entity across the water edge is not fully in water");
     }
 
     // Test entity half on the shore is touching water
     @Test
     void waterPropertyAppliesWhenPartlyInWater() {
         Collider entity = newColliderAt(50, 10);
-        assertTrue(GameMap.propertyApplies(entity, "water"), "entity across the water edge is touching water");
+        assertTrue(GameMap.layerApplies(entity, "water"), "entity across the water edge is touching water");
     }
 
     // Test entity on dry land isn't touching water
     @Test
     void waterPropertyAppliesFalseOnDryLand() {
         Collider entity = newColliderAt(80, 3);
-        assertFalse(GameMap.propertyApplies(entity, "water"), "entity well inside dry land is not touching water");
+        assertFalse(GameMap.layerApplies(entity, "water"), "entity well inside dry land is not touching water");
     }
 
     // Test asking for a property the map doesn't know/have throws an error
     @Test
     void rejectsUnknownProperty() {
-        assertThrows(IllegalArgumentException.class, () -> GameMap.hasProperty("lava", 0, 0), "property lava doesn't exist. IllegalArgumentException");
+        assertThrows(IllegalArgumentException.class, () -> GameMap.hasLayer("lava", 0, 0), "property lava doesn't exist. IllegalArgumentException");
     }
 
     // Test only the edge tiles of the water get colliders
@@ -129,6 +129,6 @@ public class GameMapTest {
         Player spawnedPlayer = new Player(1.2f, geese, worldObjects, null, null);
         spawnedPlayer.setCentreX(970);
         spawnedPlayer.setCentreY(575);
-        assertFalse(GameMap.propertyApplies(spawnedPlayer, "building"), "player spawned at 970, 575 is not touching building");
+        assertFalse(GameMap.layerApplies(spawnedPlayer, "building"), "player spawned at 970, 575 is not touching building");
     }
 }
