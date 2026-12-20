@@ -2,7 +2,6 @@ package io.github.goosegame.Screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -35,9 +34,11 @@ public abstract class Screen extends ScreenAdapter {
 
 
     public Screen(Main game) {
-        // Sets fonts sizes and colors
-        bigFont = TextUtil.getFont(Color.WHITE, 100);
-        smallFont = TextUtil.getFont(Color.WHITE, 35);
+        this.game = game;
+
+        // Gets fonts
+        bigFont = game.getBigFont();
+        smallFont = game.getSmallFont();
 
         // Sets viewport and camera to have a 16:9 aspect ratio
         mainCamera = new OrthographicCamera(16, 9);
@@ -51,17 +52,24 @@ public abstract class Screen extends ScreenAdapter {
         // Gets starting height and width
         WINDOW_HEIGHT = Gdx.graphics.getHeight();
         WINDOW_WIDTH = Gdx.graphics.getWidth();
+    }
 
-        this.game = game;
+    @Override
+    public void show() {
+        resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     /**
      * Called in render loop of screens that should have:
-     * F11 - FullScreen , ESC - Quit and optionally: Enter - 'nextScreen'
-     * @param nextScreen nullable - optional screen to go to when Enter is pressed
+     * F11 - FullScreen  ESC - Quit
      */
-    public void screenFunctionality(ScreenAdapter nextScreen) {
-        InputControls.screenInputs(game, this, nextScreen, viewport, true, true);
+    public void screenFunctionality() {
+        if (InputControls.escapePressed()) {
+            Gdx.app.exit();
+        }
+        if (InputControls.fullscreenPressed()) {
+            ScreenUtil.toggleFullScreen((int) WINDOW_WIDTH, (int) WINDOW_HEIGHT);
+        }
     }
 
     /**
@@ -87,25 +95,21 @@ public abstract class Screen extends ScreenAdapter {
         if(width <= 0 || height <= 0) return;
 
         viewport.update(width, height);
-        WINDOW_HEIGHT = Gdx.graphics.getHeight();
-        WINDOW_WIDTH = Gdx.graphics.getWidth();
+        WINDOW_HEIGHT = height;
+        WINDOW_WIDTH = width;
 
-        TextUtil.scaleText(bigFont);
-        TextUtil.scaleText(smallFont);
+        float scale = ScreenUtil.screenScale();
+        TextUtil.scaleFont(bigFont, scale);
+        TextUtil.scaleFont(smallFont, scale);
     }
 
     /**
      * Called when screen is no longer in use. Disposes all disposable
-     * attributes of this Screen object.
-     * --
-     * Ideally Should be Overridden and super.dispose()
-     * should be called first.
+     * attributes of this Screen object that aren't handled by Main
      */
     @Override
     public void dispose() {
         batch.dispose();
-        smallFont.dispose();
-        bigFont.dispose();
         shapeRenderer.dispose();
     }
 

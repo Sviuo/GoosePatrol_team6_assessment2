@@ -12,7 +12,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.Collider;
+import io.github.goosegame.WorldObjects.Collider;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObjects.Rock;

@@ -14,13 +14,13 @@ import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
-import io.github.goosegame.Entities.EntityTable;
+import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Seeds;
 import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Util.TiledOperations;
+import io.github.goosegame.Util.GameMap;
 import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,12 +43,12 @@ public class SeedsTest {
 
     @BeforeEach
     void setUp() {
-        TiledOperations.tile_w = 5;
-        TiledOperations.tile_h = 5;
-        TiledOperations.layer_w = 384;
-        TiledOperations.layer_h = 216;
-        GameScreen.WORLD_WIDTH = 1920;
-        GameScreen.WORLD_HEIGHT = 1080;
+        GameMap.tile_w = 5;
+        GameMap.tile_h = 5;
+        GameMap.layer_w = 384;
+        GameMap.layer_h = 216;
+        GameScreen.worldWidth = 1920;
+        GameScreen.worldHeight = 1080;
         geese = new Array<>();
         worldObjects = new Array<>();
         inventory = new Inventory(1);
@@ -75,7 +75,7 @@ public class SeedsTest {
         nearGoose.setCentreX(550);
         nearGoose.setCentreY(500);
         geese.add(nearGoose);
-        GameScreen.entityTable = new EntityTable(player, geese, new Array<>());
+        GameScreen.objectTable = new ObjectTable(player, geese, new Array<>());
         seeds.useItem();
         seeds.drawPlacedEffect(mock(ShapeRenderer.class), 0.1f);
         assertSame(seeds, nearGoose.targetedItem, "goose 50 away, radius 120, goose go for seeds");

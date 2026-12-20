@@ -1,15 +1,15 @@
 package io.github.goosegame.Items;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import io.github.goosegame.Entities.Entity;
+import com.badlogic.gdx.math.Vector2;
+import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.Main;
-import io.github.goosegame.Screens.GameScreen;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import io.github.goosegame.Entities.Entity;
 
 
 public class Megaphone extends Item {
@@ -18,28 +18,22 @@ public class Megaphone extends Item {
     private static final float DURATION = 2f;             // duration of placed megaphone
     private static final float COOLDOWN = 6f;             // cooldown in seconds
     private final static float PICKUP_RADIUS = 30f;       // range of pickup hitbox
-    private static float RADIUS = 200;                    // Base Area of affect radius - gets scaled
-    private final float SCARE_TIME = 2.25f;               // time goose is scared for
-    float displayRadius = 0f;                             // shows the moving blast for megaphone zone
+    private static final float BASE_RADIUS = 200f;        // Base Area of effect radius - gets scaled
+    private static final float SCARE_TIME = 2.25f;        // time goose is scared for
+
+    private final float radius = BASE_RADIUS * SCALE;
+    private final ObjectTable objectTable;
+    private final Array<Entity> near = new Array<>();
+    float displayRadius = 0f;
 
 
-    private final TextureRegion megaphoneTexture = new TextureRegion(new Texture("Items/megaphone.png"));
-
-
-    public Megaphone(float n_x, float n_y, Player player, Array<Goose> geese, Inventory inventory) {
-        super(DURATION, true, 10,  n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, geese, inventory);
+    public Megaphone(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion megaphoneTexture) {
+        super(DURATION, true, 10, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
+        this.objectTable = objectTable;
         setTexture(megaphoneTexture);
-        RADIUS *= SCALE;
         inInventory = true;
     }
 
-    /**
-     * Uses item. Sets position to the players position, 'clears' item and changes state to 'placed'.
-     */
-    @Override
-    public void useItem() {
-        super.useItem();
-    }
 
     /**
      * Checks if item has finished being used. Checks for geese in radius and stuns them
@@ -49,18 +43,19 @@ public class Megaphone extends Item {
     public void update(float delta) {
         super.update(delta);
 
-        if (onFloor) {
-            // increment inner radius - 'sound wave'
-            displayRadius = (RADIUS * (DURATION - timeLeft)/DURATION);
-            Array<Entity> near = new Array<>();
-            GameScreen.entityTable.getNearby(getPlacedX(), getPlacedY(), RADIUS, near);
+        if (onFloor && objectTable != null) {
+            displayRadius = radius * (DURATION - timeLeft) / DURATION;
+            objectTable.getNearbyEntities(getPlacedX(), getPlacedY(), radius, near);
 
-            // iterates through nearby entities and 'scares' any geese in its radius
-            for (Entity entity : near) {
-                if (entity instanceof Goose goose) {
-                    if (goose.targetedItem != this)
-                        goose.scare(2.25f);
-                    goose.targetedItem = this;
+            float radiusSq = radius * radius;
+            for (int i = 0; i < near.size; ++i) {
+                if (near.get(i) instanceof Goose goose) {
+                    if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
+                        if (!goose.isScared()) {
+                            goose.scare(SCARE_TIME);
+                        }
+                        goose.targetedItem = this;
+                    }
                 }
             }
         }
@@ -74,11 +69,11 @@ public class Megaphone extends Item {
     public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (onFloor) {
             shapeRenderer.setColor(1, 1, 1, 1);
-            shapeRenderer.circle(x, y, displayRadius);
+            shapeRenderer.circle(placedX, placedY, displayRadius);
 
             if (Main.DEBUG) {
                 shapeRenderer.setColor(1, 0, 0, 1);
-                shapeRenderer.circle(x, y, RADIUS);
+                shapeRenderer.circle(placedX, placedY, radius);
             }
         }
     }

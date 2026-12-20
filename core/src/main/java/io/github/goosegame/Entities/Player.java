@@ -3,44 +3,34 @@ package io.github.goosegame.Entities;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Item;
-import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Screens.Screen;
-import io.github.goosegame.Util.ObjectOperations;
-import io.github.goosegame.Util.TiledOperations;
-import io.github.goosegame.WorldObjects.WorldObject;
 
 public class Player extends Entity {
 
     private int itemsUsed;
+    private boolean slowed;
 
+    private final float worldWidth;
+    private final float worldHeight;
+    private final Inventory inventory;                   // players inventory
 
-    // Sprite sheets
-    private final Texture idle_sheet = new Texture("Entities/player_idle.png");
-    private final Texture toward_sheet = new Texture("Entities/player_towards.png");
-    private final Texture away_sheet = new Texture("Entities/player_away.png");
-    private final Texture left_sheet = new Texture("Entities/player_walk_left.png");
-    private final Texture right_sheet = new Texture("Entities/player_walk_right.png");
-
-
-    // Player attributes
-    private static final float BASE_RADIUS = 7f;       // base radius - is scaled by constructor
+    // Player Constants
+    private static final float BASE_RADIUS = 7f;         // base radius - is scaled by constructor
     private static final float SLOWED_MULTI = 0.7f;      // slowness multiplier
     private static final float SPEED = 100f;             // base speed
 
-    private float speed;                                 // current speed
 
-    // --- Constructors --- //
 
     /**
      * Default start pos is (0,0)
      * @param scale scale of player - scales hitbox too
      */
-    public Player(float scale, Array<Goose> geese, Array<WorldObject> worldObjects, Inventory inventory, Screen currentScreen) {
-        super(0, 0, BASE_RADIUS, scale, null, geese, worldObjects, inventory, currentScreen);
-        speed = SPEED;
+    public Player(float startX, float startY, float scale, float worldWidth, float worldHeight, Inventory inventory, Texture idle_sheet, Texture toward_sheet, Texture away_sheet, Texture left_sheet, Texture right_sheet) {
+        super(startX, startY, BASE_RADIUS, scale);
+        this.worldWidth = worldWidth;
+        this.worldHeight = worldHeight;
+        this.inventory = inventory;
 
         addAnimationTexture(toward_sheet, 1, 4, 6 , "forward");
         addAnimationTexture(idle_sheet, 1, 2, 2, "idle");
@@ -50,75 +40,65 @@ public class Player extends Entity {
     }
 
     // --- Methods --- //
+    @Override
     public void update(float delta) {
-        speed = SPEED; // reset speed
+        // Gets current speed
+        float speed = slowed ? SPEED * SLOWED_MULTI : SPEED;
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            tryPickupItems();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
-            if (inventory.getItemAt(0) == null) return;
-            inventory.getItemAt(0).useItem();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
-            if (inventory.getItemAt(1) == null) return;
-            inventory.getItemAt(1).useItem();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) {
-            if (inventory.getItemAt(2) == null) return;
-            inventory.getItemAt(2).useItem();
+        // Checks each item to see if it needs to be used based on inputs
+        if (inventory != null) {
+            int maxKeySlots = Math.min(inventory.getSlotCount(), 9);
+            for (int i = 0; i < maxKeySlots; ++i) {
+                if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + i)) {
+                    Item item = inventory.getItemAt(i);
+                    if (item != null && item.getAmount() > 0) {
+                        item.useItem();
+                    }
+                }
+            }
         }
 
-        // updates velocity based on arrow keys. Doesn't increase velocity when at world boundary.
-        velocity.set(0,0);
-        if (Gdx.input.isKeyPressed(Input.Keys.UP))
-            if (getCentreY()+(getHeight()/2f) < GameScreen.WORLD_HEIGHT) {
-                velocity.y += 1;
-            }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN))
-            if (getCentreY()-(getHeight()/2f) > 0) {
-                velocity.y -= 1;
-            }
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT))
-            if (getCentreX()-(getWidth()/2f) > 0) {
-                velocity.x -= 1;
-            }
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT))
-            if (getCentreX()+(getWidth()/2f) < GameScreen.WORLD_WIDTH) {
-                velocity.x += 1;
-            }
+        // Sets velocity based on input
+        velocity.set(0, 0);
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) && getCentreY() + (getHeight() / 2f) < worldHeight) {
+            velocity.y += 1;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && getCentreY() - (getHeight() / 2f) > 0) {
+            velocity.y -= 1;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && getCentreX() - (getWidth() / 2f) > 0) {
+            velocity.x -= 1;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && getCentreX() + (getWidth() / 2f) < worldWidth) {
+            velocity.x += 1;
+        }
 
+        // Animates player based one velocity
         if (velocity.x > 0) {
-            animationManager.animate(delta, "right");
+            animate(delta, "right");
         } else if (velocity.x < 0) {
-            animationManager.animate(delta, "left");
+            animate(delta, "left");
         } else if (velocity.y > 0) {
-            animationManager.animate(delta, "away");
+            animate(delta, "away");
         } else if (velocity.y < 0) {
-            animationManager.animate(delta, "forward");
-        }
-        else{
-            animationManager.animate(delta, "idle");
+            animate(delta, "forward");
+        } else {
+            animate(delta, "idle");
         }
 
-
+        // Move player
         velocity.nor();
-        // only triggers when player is completely surrounded by water
-        if (TiledOperations.propertyAppliesAbsolute(this, "water")) {
-            speed *= SLOWED_MULTI;
-        }
-
         hitbox.x += velocity.x * speed * delta;
         hitbox.y += velocity.y * speed * delta;
 
-        // not many world objects so we just check all of them
-        for (int i = 0; i < worldObjects.size; ++i) {
-            if (this.overlaps(worldObjects.get(i)) && worldObjects.get(i).isCollidable()) ObjectOperations.separate(this, worldObjects.get(i), 1f);
-        }
-
-        clampToWorld();
+        // Clamp to world boundary
+        clampToWorld(worldWidth, worldHeight);
     }
 
+
+    public void setSlowed(boolean slowed) {
+        this.slowed = slowed;
+    }
 
     public void addItemUsed() {
         itemsUsed += 1;
@@ -126,14 +106,5 @@ public class Player extends Entity {
 
     public int getItemUsedCount() {
         return itemsUsed;
-    }
-
-
-    private void tryPickupItems() {
-        for (Item item : inventory.getItems()) {
-            if (!(item.distFromPlayer(this) < item.getPICKUP_RADIUS() && item.isOnFloor())) {
-               continue;
-            }
-        }
     }
 }
