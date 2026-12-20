@@ -44,15 +44,16 @@ public class MapPickup extends Body {
 
     @Override
     public void update(float delta) {
+        // creates floating effect
         bobTimer += delta;
         bobOffset = MathUtils.sin(bobTimer * BOB_SPEED) * BOB_HEIGHT;
     }
 
     /**
-     * Transfers copies into the player's inventory when overlapped.
-     * If the inventory is full or hits the item's max stack, leftover copies stay on the map.
-     *
-     * @return true when completely collected and ready to be removed from PickupManager
+     * Attempts pickup by player
+     * @param player the player attempting pickup
+     * @param inventory the inventory the item will go on success
+     * @return true on success
      */
     public boolean tryCollect(Player player, Inventory inventory) {
         if (amount <= 0) {
@@ -67,6 +68,10 @@ public class MapPickup extends Body {
         return amount <= 0;
     }
 
+    /**
+     * Draws the item texture with a floating/bobing effect
+     * @param batch current draw batch
+     */
     @Override
     public void draw(SpriteBatch batch) {
         if (drawnTexture != null && amount > 0) {

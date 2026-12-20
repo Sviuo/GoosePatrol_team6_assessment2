@@ -26,7 +26,8 @@ public class PickupManager {
     private final Array<Body> nearbyScratch = new Array<>();
 
     /**
-     * Adds an already-positioned pickup to the map.
+     * Adds an existing pickup item to map
+     * @param pickup the pickup that gets added
      */
     public void add(MapPickup pickup) {
         if (pickup != null && !pickup.isCollected()) {
@@ -35,7 +36,14 @@ public class PickupManager {
     }
 
     /**
-     * Creates and registers a pickup at explicit world coordinates.
+     * Creates a new pickup item at co-ords and adds it to pickups array
+     * @param x pos x spawn
+     * @param y pos y spawn
+     * @param pickupRadius hitbox for the map pickup - used for collision detection
+     * @param drawSize how big the icon ison the map
+     * @param amount how many of the item are rewarded on pickup
+     * @param item  The map pickup item
+     * @return the new pickup item
      */
     public MapPickup addAt(float x, float y, float pickupRadius, float drawSize, int amount, Item item) {
         MapPickup pickup = new MapPickup(x, y, pickupRadius, drawSize, amount, item);
@@ -44,8 +52,15 @@ public class PickupManager {
     }
 
     /**
-     * Places a pickup at a random valid location clear of buildings, collidable world objects,
-     * and the player's pickup reach. Returns null if no clear spot is found.
+     * Spawns pickup item at a random valid location on the map
+     * @param pickupRadius hitbox for the map pickup - used for collision detection
+     * @param drawSize how big the icon ison the map
+     * @param amount how many of the item are rewarded on pickup
+     * @param item The map pickup item
+     * @param gameMap the map the item is on
+     * @param objectTable the table associated with the map - used to test valid spawn location
+     * @param player the player who will be picking it up
+     * @return null if wasn't spawned / The pickup item if it was spawned
      */
     public MapPickup spawnRandom(float pickupRadius, float drawSize, int amount, Item item, GameMap gameMap, ObjectTable objectTable, Player player) {
         float worldWidth = gameMap.getWorldWidth();
@@ -107,7 +122,10 @@ public class PickupManager {
     }
 
     /**
-     * Animates pickups, attempts collection into inventory, and removes fully collected entries.
+     * Updates all pickup items and trys to pick them up
+     * @param delta time since last render call
+     * @param player the player trying tp pick it up
+     * @param inventory the inventory that the item will go to on successful pickup
      */
     public void update(float delta, Player player, Inventory inventory) {
         for (int i = pickups.size - 1; i >= 0; --i) {
@@ -119,6 +137,11 @@ public class PickupManager {
         }
     }
 
+    /**
+     * Calls draw on the map pickup items
+     * @param batch current draw batch
+     * @param camera current camera
+     */
     public void draw(SpriteBatch batch, OrthographicCamera camera) {
         for (int i = 0; i < pickups.size; ++i) {
             MapPickup pickup = pickups.get(i);
@@ -128,6 +151,11 @@ public class PickupManager {
         }
     }
 
+    /**
+     * Draws hitboxes for the pickup radius
+     * @param shapeRenderer current shape renderer batch
+     * @param camera current camera
+     */
     public void drawHitboxes(ShapeRenderer shapeRenderer, OrthographicCamera camera) {
         for (int i = 0; i < pickups.size; ++i) {
             MapPickup pickup = pickups.get(i);
@@ -137,14 +165,23 @@ public class PickupManager {
         }
     }
 
+    /**
+     * @return array of all map pickups
+     */
     public Array<MapPickup> getPickups() {
         return pickups;
     }
 
+    /**
+     * @return number of map pickups currently available
+     */
     public int getCount() {
         return pickups.size;
     }
 
+    /**
+     * Clears all map pickups
+     */
     public void clear() {
         pickups.clear();
     }

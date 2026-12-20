@@ -16,7 +16,6 @@ import io.github.goosegame.WorldObjects.Rock;
 import io.github.goosegame.WorldObjects.Tree;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
@@ -26,8 +25,8 @@ import io.github.goosegame.WorldObjects.WorldObject;
 
 public class GameScreen extends Screen {
     // Constants
-    private final float PICKUP_RADIUS = 30f;          // pickup radius
-    private final float PICKUP_DRAW_SIZE = 30f;       // size of pickup items
+    private final float PICKUP_RADIUS = 20f;          // pickup radius
+    private final float PICKUP_DRAW_SIZE = 22f;       // size of pickup items
     private final float CELL_SIZE = 64f;              // size of ObjectTable cells in pixels - changing this will break how the colliders work
     private final float VIEWPORT_ZOOM = 4.5f;         // how zoomed in the viewport is
     private float viewportHeight;                     // portion of world visible
