@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.*;
 import io.github.goosegame.Util.Body;
 
 public abstract class Entity extends Body {
-    protected final Vector2 velocity = new Vector2(0, 0);    // velocity of entity
+    protected final Vector2 velocity = new Vector2(0, 0);          // velocity of entity
     protected final float BASE_RADIUS;                             // base radius - is scaled by the constructor
 
     public Entity(float startX, float startY, float radius, float scale) {

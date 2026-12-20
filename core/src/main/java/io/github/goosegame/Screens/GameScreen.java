@@ -48,6 +48,7 @@ public class GameScreen extends Screen {
     private final int MEGAPHONE_PICKUPS = 2;
 
     // Objects
+    private final Array<Body> drawOrder = new Array<>();                  // used for drawing Bodies in order. Higher up the screen = drawn earlier
     private final GameMap gameMap;                                        // used to operate on a TiledMap
     private OrthogonalTiledMapRenderer renderer;                          // used to render the .tsx file
     private final int padding = 15;                                       // used for Ui spacing
@@ -237,6 +238,15 @@ public class GameScreen extends Screen {
 
         pickupManager.update(delta, player, inventory);
 
+        drawOrder.clear();
+
+        // Adds all Bodies that have textures to array and sorts them based on their Y value - highest Y value first
+        for (Goose goose : geese) if (!ObjectOperations.isOffScreen(goose, mainCamera)) drawOrder.add(goose);
+        drawOrder.add(player);
+        for (WorldObject obj : worldObjects) if (!ObjectOperations.isOffScreen(obj, mainCamera)) drawOrder.add(obj);
+        drawOrder.sort((a, b) -> Float.compare(b.getY(), a.getY()));
+
+
         return true;
     }
 
@@ -325,15 +335,11 @@ public class GameScreen extends Screen {
             }
         }
 
-        // Draws all geese on Screen
-        for (Goose goose : geese) {
-            if (!ObjectOperations.isOffScreen(goose, mainCamera)) goose.draw(batch);
+        // Draws Bodies in order they are on screen
+        for (Body body : drawOrder) {
+            body.draw(batch);
         }
-        player.draw(batch);
-        // Draws all worldObjects on screen
-        for (WorldObject obj : worldObjects) {
-            if (!ObjectOperations.isOffScreen(obj, mainCamera)) obj.draw(batch);
-        }
+
         batch.end();
 
         // -- debugging --
