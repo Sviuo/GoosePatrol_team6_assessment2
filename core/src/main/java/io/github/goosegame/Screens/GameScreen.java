@@ -47,8 +47,10 @@ public class GameScreen extends Screen {
     private final int SEED_PICKUPS = 3;
     private final int MEGAPHONE_PICKUPS = 2;
 
-    // Objects
+    // Drawing assist
     private final Array<Body> drawOrder = new Array<>();                  // used for drawing Bodies in order. Higher up the screen = drawn earlier
+
+    // Objects
     private final GameMap gameMap;                                        // used to operate on a TiledMap
     private OrthogonalTiledMapRenderer renderer;                          // used to render the .tsx file
     private final int padding = 15;                                       // used for Ui spacing
@@ -161,7 +163,7 @@ public class GameScreen extends Screen {
      */
     @Override
     public void show() {
-
+        // not in use right now.
     }
 
     /**
@@ -339,6 +341,8 @@ public class GameScreen extends Screen {
         for (Body body : drawOrder) {
             body.draw(batch);
         }
+
+
 
         batch.end();
 
