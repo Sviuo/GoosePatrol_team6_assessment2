@@ -9,7 +9,7 @@ import io.github.goosegame.Entities.Goose;
 import com.badlogic.gdx.utils.Array;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import io.github.goosegame.Util.Body;
+import io.github.goosegame.Entities.Entity;
 
 
 public class Megaphone extends Item {
@@ -18,12 +18,12 @@ public class Megaphone extends Item {
     private static final float DURATION = 2f;             // duration of placed megaphone
     private static final float COOLDOWN = 6f;             // cooldown in seconds
     private final static float PICKUP_RADIUS = 30f;       // range of pickup hitbox
-    private static float BASE_RADIUS = 200;               // Base Area of affect radius - gets scaled
-    private final float SCARE_TIME = 2.25f;               // time goose is scared for
+    private static final float BASE_RADIUS = 200f;        // Base Area of effect radius - gets scaled
+    private static final float SCARE_TIME = 2.25f;        // time goose is scared for
 
     private final float radius = BASE_RADIUS * SCALE;
     private final ObjectTable objectTable;
-    private final Array<Body> near = new Array<>();
+    private final Array<Entity> near = new Array<>();
     float displayRadius = 0f;
 
 
@@ -45,13 +45,13 @@ public class Megaphone extends Item {
 
         if (onFloor && objectTable != null) {
             displayRadius = radius * (DURATION - timeLeft) / DURATION;
-            objectTable.getNearby(getPlacedX(), getPlacedY(), radius, near);
+            objectTable.getNearbyEntities(getPlacedX(), getPlacedY(), radius, near);
 
             float radiusSq = radius * radius;
-            for (Body body : near) {
-                if (body instanceof Goose goose) {
+            for (int i = 0; i < near.size; ++i) {
+                if (near.get(i) instanceof Goose goose) {
                     if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
-                        if (goose.targetedItem != this) {
+                        if (!goose.isScared()) {
                             goose.scare(SCARE_TIME);
                         }
                         goose.targetedItem = this;

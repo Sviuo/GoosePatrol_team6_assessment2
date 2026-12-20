@@ -86,20 +86,16 @@ public class Inventory {
      */
     public int removeItem(Item item, int number) throws IllegalArgumentException {
         if (item == null || number <= 0) throw new IllegalArgumentException("Item cannot be null and amount must be a positive integer\n");
-        if (!itemInInventory(item)) return 0;
-
         int index = getIndex(item);
-        int removed = number;
+        if (index == -1) return 0;
 
-        // if we are about to remove all of one item set item to null
-        // else just reduce the amount stored
+        int removed = number;
         if (item.getAmount() <= number) {
             removed = item.getAmount();
             item.setAmount(0);
             if (!item.isOnFloor())
                 items.set(index, null);
-        }
-        else {
+        } else {
             item.setAmount(item.getAmount() - number);
         }
 
@@ -116,29 +112,25 @@ public class Inventory {
      * @return copies accepted and added
      */
     public int addItem(Item item, int copies) {
-        if (item == null || copies <= 0) return 0;                           // checks item isn't null and copies is a positive integer
-        if (item.getMAX_AMOUNT() <= 0 || MAX_AMOUNT < item.getMAX_AMOUNT())   // throws an exception when MAX_AMOUNT is an illegal value
+        if (item == null || copies <= 0) return 0;
+        if (item.getMAX_AMOUNT() <= 0 || MAX_AMOUNT < item.getMAX_AMOUNT())
             throw new IllegalArgumentException("Item has an illegal Maximum\n");
 
-        boolean stacks = item.isStackable();      // can the current item stack or not
-        boolean hasItem = itemInInventory(item);  // is the item already present in inventory
-
-        // Can't have more than 1 item if it doesn't stack
+        boolean stacks = item.isStackable();
         if (!stacks && copies > 1) return 0;
 
-        // Iterate through all items and sets item pos in items
-        // according to the above boolean flags
+        if (stacks) {
+            int existingIndex = getIndex(item);
+            if (existingIndex != -1) {
+                Item currentItem = items.get(existingIndex);
+                if (currentItem.getAmount() >= currentItem.getMAX_AMOUNT()) return 0;
+                return setItem(existingIndex, currentItem, copies);
+            }
+        }
+
         for (int i = 0; i < items.size; ++i) {
-            Item currentItem = items.get(i);
-            if (stacks && hasItem) {
-                if (currentItem != null && item.getClass().equals(currentItem.getClass())) {
-                    if (currentItem.getAmount() >= currentItem.getMAX_AMOUNT()) return 0;
-                    return setItem(i, currentItem, copies);
-                }
-            } else {
-                if (currentItem == null) {
-                    return setItem(i, item, copies);
-                }
+            if (items.get(i) == null) {
+                return setItem(i, item, copies);
             }
         }
         return 0;
@@ -217,8 +209,7 @@ public class Inventory {
         return items.get(slot);
     }
 
-    @Null
-     public Array<Item> getItems() {
+    public Array<Item> getItems() {
         return items;
      }
 
@@ -266,11 +257,12 @@ public class Inventory {
                 tinyFont.draw(
                     batch,
                     layout,
-                    slot_x + (i * SPACING) + BORDER + layout.width / 2f,
-                    slot_y + BORDER + layout.height / 2f
+                    slot_x + (i * SPACING) + BORDER,
+                    slot_y + BORDER + layout.height
                 );
             }
         }
         batch.end();
     }
+
 }

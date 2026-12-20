@@ -166,7 +166,7 @@ public class ObjectTable {
      * @param x centre of the region x pos
      * @param y centre of the region y pos
      * @param search_radius radius to search within
-     * @param nearby the array that gets updated
+     * @param nearby the array that gets checked
      */
     public void getNearby(float x, float y, float search_radius, Array<Body> nearby) {
         if (!nearby.isEmpty()) {
@@ -184,6 +184,31 @@ public class ObjectTable {
                 int index = getPosIndex(i, j);
                 nearby.addAll(entity_cells[index]);
                 nearby.addAll(static_cells[index]);
+            }
+        }
+    }
+
+    /**
+     * Adds all nearby non-static entities within a circular region to passed array
+     * @param x centre of the region x pos
+     * @param y centre of the region y pos
+     * @param search_radius radius to search within
+     * @param nearby the array that gets checked
+     */
+    public void getNearbyEntities(float x, float y, float search_radius, Array<Entity> nearby) {
+        if (!nearby.isEmpty()) {
+            nearby.clear();
+        }
+
+        int centreX = MathUtils.floor(x / cellSize);
+        int centreY = MathUtils.floor(y / cellSize);
+        int range = Math.max(0, MathUtils.ceil(search_radius / cellSize));
+
+        for (int i = centreX - range; i <= centreX + range; ++i) {
+            for (int j = centreY - range; j <= centreY + range; ++j) {
+                if (!isInBounds(i, j)) continue;
+
+                nearby.addAll(entity_cells[getPosIndex(i, j)]);
             }
         }
     }

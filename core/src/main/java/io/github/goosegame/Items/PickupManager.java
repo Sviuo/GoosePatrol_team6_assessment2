@@ -37,14 +37,7 @@ public class PickupManager {
     /**
      * Creates and registers a pickup at explicit world coordinates.
      */
-    public MapPickup addAt(
-        float x,
-        float y,
-        float pickupRadius,
-        float drawSize,
-        int amount,
-        Item item
-    ) {
+    public MapPickup addAt(float x, float y, float pickupRadius, float drawSize, int amount, Item item) {
         MapPickup pickup = new MapPickup(x, y, pickupRadius, drawSize, amount, item);
         pickups.add(pickup);
         return pickup;
@@ -54,15 +47,7 @@ public class PickupManager {
      * Places a pickup at a random valid location clear of buildings, collidable world objects,
      * and the player's pickup reach. Returns null if no clear spot is found.
      */
-    public MapPickup spawnRandom(
-        float pickupRadius,
-        float drawSize,
-        int amount,
-        Item item,
-        GameMap gameMap,
-        ObjectTable objectTable,
-        Player player
-    ) {
+    public MapPickup spawnRandom(float pickupRadius, float drawSize, int amount, Item item, GameMap gameMap, ObjectTable objectTable, Player player) {
         float worldWidth = gameMap.getWorldWidth();
         float worldHeight = gameMap.getWorldHeight();
         float clearanceRadius = drawSize / 2f;
@@ -91,6 +76,16 @@ public class PickupManager {
                     continue;
                 }
             }
+
+            boolean overlapsPickup = false;
+            for (int i = 0; i < pickups.size; ++i) {
+                if (probe.overlaps(pickups.get(i))) {
+                    overlapsPickup = true;
+                    break;
+                }
+            }
+            if (overlapsPickup) continue;
+
 
             boolean blocked = false;
             if (objectTable != null) {

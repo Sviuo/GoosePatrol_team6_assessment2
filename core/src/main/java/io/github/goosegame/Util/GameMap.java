@@ -172,27 +172,14 @@ public class GameMap {
      * @return true if all tiles in radius are in the layer
      */
     public boolean layerAppliesAbsolute(Body body, String layerName) {
-        TiledMapTileLayer layer = getLayer(layerName);
-        float tw = layer.getTileWidth();
-        float th = layer.getTileHeight();
-        float x = body.getCentreX();
-        float y = body.getCentreY();
-        float radius = body.getHitbox_radius();
-
-        int minX = MathUtils.floor((x - radius) / tw);
-        int maxX = MathUtils.floor((x + radius) / tw);
-        int minY = MathUtils.floor((y - radius) / th);
-        int maxY = MathUtils.floor((y + radius) / th);
-
-        for (int tx = minX; tx <= maxX; ++tx) {
-            for (int ty = minY; ty <= maxY; ++ty) {
-                if (layer.getCell(tx, ty) == null) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return layerAppliesAbsolute(
+            body.getCentreX(),
+            body.getCentreY(),
+            body.getHitbox_radius(),
+            layerName
+        );
     }
+
 
     /**
      * Same as above method but works for a given point not just a body

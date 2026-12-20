@@ -72,7 +72,6 @@ public abstract class Item {
     }
 
     public void update(float delta){
-        inInventory = inventory != null && inventory.itemInInventory(this);
         if (timeLeft > 0) timeLeft -= delta;
         if (cooldown > 0) cooldown -= delta;
         if (timeLeft <= 0) onFloor = false;
