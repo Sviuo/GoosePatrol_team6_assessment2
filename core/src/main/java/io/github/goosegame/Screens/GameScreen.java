@@ -44,8 +44,8 @@ public class GameScreen extends Screen {
     private final int MAX_GEESE = 100;                // max number of geese to instantiated
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
-    private final int SEED_PICKUPS = 3;
-    private final int MEGAPHONE_PICKUPS = 2;
+    private final int SEED_PICKUPS = 20;
+    private final int MEGAPHONE_PICKUPS = 20;
 
     // Drawing assist
     private final Array<Body> drawOrder = new Array<>();                  // used for drawing Bodies in order. Higher up the screen = drawn earlier
@@ -349,7 +349,6 @@ public class GameScreen extends Screen {
         }
 
 
-
         batch.end();
 
         // -- debugging --
@@ -375,6 +374,9 @@ public class GameScreen extends Screen {
 
         // Batch UI
         batch.begin();
+
+        pickupManager.drawNotifications(delta, batch);
+
         layout.setText(smallFont, "Time Remaining: " + (int) gameTimer);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding);
         layout.setText(smallFont, "Score: " + player.getScore());

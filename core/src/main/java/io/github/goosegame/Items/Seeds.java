@@ -12,13 +12,12 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 import io.github.goosegame.Entities.Entity;
 
-import java.util.ArrayDeque;
-
 
 public class Seeds extends Item {
 
     // Constants
     private final int SCORE_PER_GOOSE = 10;                // score rewarded for each goose fed
+    private static final int MAX_AMOUNT = 5;              // Max amount the player can hold of this item
     private static final float COOLDOWN = 6f;              // time between uses
     private static final float PICKUP_RADIUS = 30f;        // range of pickup hitbox
     private static final float DURATION = 6f;              // item usage duration in seconds
@@ -33,7 +32,7 @@ public class Seeds extends Item {
     private final Array<Entity> fed = new Array<>();       // contains all entities fed by this object
 
     public Seeds(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion seedsTexture, TextureRegion openSeedsTexture) {
-        super(DURATION, true, 4, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
+        super(DURATION, true, MAX_AMOUNT, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
         this.objectTable = objectTable;
         this.openSeeds = openSeedsTexture;
         setTexture(seedsTexture);
@@ -76,7 +75,8 @@ public class Seeds extends Item {
                 if (near.get(i) instanceof Goose goose && !goose.isScared()) {
                     if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
                         goose.targetedItem = this;
-                        fed.add(goose);
+                        if (!fed.contains(goose, true))
+                            fed.add(goose);
                     }
                 }
             }
@@ -85,7 +85,6 @@ public class Seeds extends Item {
 
     /**
      * draws a special effect for when placed - Draws circle to show effect radius
-     *
      * @param delta         time since last render call
      * @param shapeRenderer shape renderer batch
      */

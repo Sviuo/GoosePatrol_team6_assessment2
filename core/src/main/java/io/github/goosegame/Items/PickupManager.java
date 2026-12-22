@@ -7,6 +7,9 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Player;
+import io.github.goosegame.Main;
+import io.github.goosegame.Notifications_Achievements.NotificationManager;
+import io.github.goosegame.Notifications_Achievements.WarningNotification;
 import io.github.goosegame.Util.Body;
 import io.github.goosegame.Util.GameMap;
 import io.github.goosegame.Util.ObjectOperations;
@@ -20,8 +23,11 @@ import io.github.goosegame.WorldObjects.WorldObject;
  * persist across temporary screen switches.
  */
 public class PickupManager {
+    private String pickupWarning;
+
     private static final int MAX_SPAWN_ATTEMPTS = 50;
 
+    private final NotificationManager warningNotifications = new NotificationManager();
     private final Array<MapPickup> pickups = new Array<>();
     private final Array<Body> nearbyScratch = new Array<>();
 
@@ -127,13 +133,18 @@ public class PickupManager {
      * @param player the player trying tp pick it up
      * @param inventory the inventory that the item will go to on successful pickup
      */
-    public void update(float delta, Player player, Inventory inventory) {
+    public void update(float delta, Player player, Inventory inventory, Main game) {
         for (int i = pickups.size - 1; i >= 0; --i) {
             MapPickup pickup = pickups.get(i);
             pickup.update(delta);
+
             if (pickup.tryCollect(player, inventory)) {
                 pickups.removeIndex(i);
             }
+
+            int amountLost = pickup.getAmount();
+            if (pickup.justPickedUp() && !pickup.pickedUpAll())
+                addWarningNotif(warningNotifications, amountLost, game);
         }
     }
 
@@ -151,6 +162,11 @@ public class PickupManager {
         }
     }
 
+
+    public void drawNotifications(float delta, SpriteBatch batch) {
+        warningNotifications.draw(delta, batch);
+    }
+
     /**
      * Draws hitboxes for the pickup radius
      * @param shapeRenderer current shape renderer batch
@@ -164,6 +180,27 @@ public class PickupManager {
             }
         }
     }
+
+    /**
+     * Adds a WarningNotification to a given NotificationManager
+     */
+    public void addWarningNotif(NotificationManager manager, int amountLost, Main game) {
+        if (manager == null) return;
+
+        pickupWarning = "Inventory Full: Lost " + amountLost + " items";
+        // to be implemented
+        manager.queue(new WarningNotification(pickupWarning, 2, 3, game));
+    }
+
+//    /**
+//     * Adds a GeneralNotification to a given NotificationManager
+//     */
+//    public void addPickupNotif(NotificationManager manager) {
+//        if (manager == null) return;
+//
+//        // to be implemented
+//        manager.queue(new GeneralNotification());
+//    }
 
     /**
      * @return array of all map pickups
