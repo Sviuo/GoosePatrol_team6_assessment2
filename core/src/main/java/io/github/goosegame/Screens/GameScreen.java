@@ -187,6 +187,9 @@ public class GameScreen extends Screen {
             geese.add(goose);
         }
 
+        // Sets slowed state based on if player on water or not
+        player.setSlowed(gameMap.layerAppliesAbsolute(player, "water"));
+
         // Update Items, Entities and worldObjects
         inventory.update(delta);
         for (WorldObject obj : worldObjects)

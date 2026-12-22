@@ -26,7 +26,7 @@ public abstract class Item {
     protected float DURATION;               // time the item lasts when placed
     protected float COOLDOWN;               // time between uses
     protected float cooldown;               // current cooldown timer
-    protected final int MAX_AMOUNT;         // Mac amount allowed
+    protected final int MAX_AMOUNT;         // Max amount allowed
     protected final float SIZE = 50;        // Base size of item used for drawing on map - scales
     protected float PICKUP_RADIUS;          // pickup radius of item when on map
     protected float x;                      // x pos - used when on the map
