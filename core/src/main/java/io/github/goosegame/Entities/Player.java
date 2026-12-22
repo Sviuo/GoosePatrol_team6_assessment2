@@ -42,6 +42,7 @@ public class Player extends Entity {
     // --- Methods --- //
     @Override
     public void update(float delta) {
+
         // Gets current speed
         float speed = slowed ? SPEED * SLOWED_MULTI : SPEED;
 
