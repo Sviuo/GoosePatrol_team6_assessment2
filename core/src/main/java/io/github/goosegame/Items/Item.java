@@ -49,6 +49,7 @@ public abstract class Item {
     protected Inventory inventory;               // local reference to inventory
 
     // --- states --- //
+    protected boolean justFinished;              // item just finished - resets on next update
     protected boolean inInventory;               // item is in inventory
     protected boolean onFloor;                   // item is on the floor
 
@@ -71,13 +72,30 @@ public abstract class Item {
         cooldown = 0f;
     }
 
+    /**
+     * Should be called to update item.
+     * Default method checks all default timers and also updates onFloor state.
+     * @param delta time since last render call
+     */
     public void update(float delta){
-        if (timeLeft > 0) timeLeft -= delta;
+        // resets flag
+        if (justFinished) justFinished = false;
+
+        // sets flag if time only just reached 0
+        if (timeLeft > 0) {
+            timeLeft -= delta;
+            if (timeLeft <= 0) justFinished = true;
+        }
         if (cooldown > 0) cooldown -= delta;
         if (timeLeft <= 0) onFloor = false;
 
     }
 
+    /**
+     * Should be called to use an item.
+     * Default method removes 1 copy from inventory, sets a placedX Y pos -
+     * in the event of amount being <= 0, removes item completely from inventory.
+     */
     public void useItem(){
         if (cooldown > 0 || amount <= 0 ) return;
         onFloor = true;
@@ -87,7 +105,6 @@ public abstract class Item {
         if (inventory != null)
             inventory.removeItem(this, 1);
         if (player != null) {
-            player.addItemUsed();
             x = player.getCentreX();
             y = player.getCentreY();
         }
@@ -124,6 +141,7 @@ public abstract class Item {
 
 
     // --- abstract methods --- //
+    public abstract int getScore();                                                    // used to obtain the score of a used item - calculated by whatever metric judges that an item was used well.
     public abstract void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta);   // used when an item should have some drawn effect when placed
 
 

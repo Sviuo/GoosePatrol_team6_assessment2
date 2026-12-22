@@ -11,14 +11,22 @@ import io.github.goosegame.Util.Body;
  * Extends Body to reuse functionality
  */
 public class MapPickup extends Body {
-    private static final float BOB_SPEED = 3f;
-    private static final float BOB_HEIGHT = 2f;
+    // Constants
+    private static final float BOB_SPEED = 3f;          // speed of bobing effect
+    private static final float BOB_HEIGHT = 2f;         // height of bobing effect
 
-    private final Item item;
-    private final float drawSize;
-    private int amount;
-    private float bobTimer;
-    private float bobOffset;
+    // Pickup Attributes
+    private final Item item;                            // related item that will be picked up
+    private final float drawSize;                       // size of drawn texture
+    private int amount;                                 // amount received on pickup
+
+    // Bob attributes
+    private float bobTimer;                             // keeps a running timer of game (accounts for pausing)
+    private float bobOffset;                            // where the bob should be at a point in time - calculated via sin function and bobTimer
+
+    // State flag
+    private boolean justPickedUp = false;               // true for 1 update call and is reset
+    private boolean pickedUpAll = false;                // true when amount <= 0 - should always be 0 or more but there as just a precaution
 
     /**
      * @param x            world center x position
@@ -47,6 +55,7 @@ public class MapPickup extends Body {
         // creates floating effect
         bobTimer += delta;
         bobOffset = MathUtils.sin(bobTimer * BOB_SPEED) * BOB_HEIGHT;
+        if (justPickedUp) justPickedUp = false; // resets pickup - is set to true just after this in PickupManager
     }
 
     /**
@@ -56,16 +65,17 @@ public class MapPickup extends Body {
      * @return true on success
      */
     public boolean tryCollect(Player player, Inventory inventory) {
-        if (amount <= 0) {
-            return true;
-        }
         if (player == null || inventory == null || !overlaps(player)) {
             return false;
         }
 
+        // set status flag if not all items were picked up to send a warning to the player
+        // and sets justPickedUp for 1 render call
         int accepted = inventory.addItem(item, amount);
         amount -= accepted;
-        return amount <= 0;
+        if (amount <= 0) pickedUpAll = true;
+        justPickedUp = true;
+        return true;
     }
 
     /**
@@ -75,14 +85,12 @@ public class MapPickup extends Body {
     @Override
     public void draw(SpriteBatch batch) {
         if (drawnTexture != null && amount > 0) {
-            batch.draw(
-                drawnTexture,
+            batch.draw(drawnTexture,
                 hitbox.x - (drawSize / 2f),
                 hitbox.y - (drawSize / 2f) + bobOffset,
-                drawSize,
-                drawSize
-            );
+                drawSize, drawSize);
         }
+
     }
 
     @Override
@@ -116,5 +124,9 @@ public class MapPickup extends Body {
     public boolean isCollected() {
         return amount <= 0;
     }
+
+    public boolean pickedUpAll() {return pickedUpAll;}
+
+    public boolean justPickedUp() {return justPickedUp;}
 }
 

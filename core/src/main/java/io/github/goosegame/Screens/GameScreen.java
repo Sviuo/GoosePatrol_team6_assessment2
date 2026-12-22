@@ -187,7 +187,10 @@ public class GameScreen extends Screen {
             geese.add(goose);
         }
 
-        // Sets slowed state based on if player on water or not
+        // Sets slowed state based on if player on water or not - reduces score by 10 for going in the water.
+        // Only reduces score when initially entering the water
+        if (!player.isSlowed() && gameMap.layerAppliesAbsolute(player, "water"))
+            player.addEventScore(-10);
         player.setSlowed(gameMap.layerAppliesAbsolute(player, "water"));
 
         // Update Items, Entities and worldObjects
@@ -241,7 +244,7 @@ public class GameScreen extends Screen {
                 ObjectOperations.separate(other, player, 1f);
         }
 
-        pickupManager.update(delta, player, inventory);
+        pickupManager.update(delta, player, inventory, game);
 
         drawOrder.clear();
 
@@ -374,7 +377,7 @@ public class GameScreen extends Screen {
         batch.begin();
         layout.setText(smallFont, "Time Remaining: " + (int) gameTimer);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding);
-        layout.setText(smallFont, "Items Used: " + player.getItemUsedCount());
+        layout.setText(smallFont, "Score: " + player.getScore());
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding - layout.height * 2);
         batch.end();
 

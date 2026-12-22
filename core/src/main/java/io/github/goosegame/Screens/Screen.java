@@ -28,6 +28,7 @@ public abstract class Screen extends ScreenAdapter {
 
     protected final BitmapFont smallFont;                    // Used for smaller text like UI
     protected final BitmapFont bigFont;                      // Used for things like the game title on the main menu
+    protected final BitmapFont warningFont;                  // Used when warning the player. Used in WarningNotification
 
     protected float WINDOW_HEIGHT;                           // Height of the window in pixels - refreshed every time resize is called
     protected float WINDOW_WIDTH;                            // Width of window in pixels - refreshed every time resize is called
@@ -36,9 +37,11 @@ public abstract class Screen extends ScreenAdapter {
     public Screen(Main game) {
         this.game = game;
 
-        // Gets fonts
+        // Gets fonts and text objects
         bigFont = game.getBigFont();
         smallFont = game.getSmallFont();
+        warningFont = game.getWarningFont();
+        layout = game.getLayout();
 
         // Sets viewport and camera to have a 16:9 aspect ratio
         mainCamera = new OrthographicCamera(16, 9);
@@ -47,7 +50,7 @@ public abstract class Screen extends ScreenAdapter {
         // Initialize objects
         shapeRenderer = new ShapeRenderer();
         batch = new SpriteBatch();
-        layout = new GlyphLayout();
+
 
         // Gets starting height and width
         WINDOW_HEIGHT = Gdx.graphics.getHeight();
@@ -101,6 +104,7 @@ public abstract class Screen extends ScreenAdapter {
         float scale = ScreenUtil.screenScale();
         TextUtil.scaleFont(bigFont, scale);
         TextUtil.scaleFont(smallFont, scale);
+        TextUtil.scaleFont(warningFont, scale);
     }
 
     /**

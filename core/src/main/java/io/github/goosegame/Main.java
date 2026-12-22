@@ -4,6 +4,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.maps.tiled.TiledMap;
@@ -53,13 +54,17 @@ public class Main extends Game {
     // Map
     private TiledMap campusMap;
 
-    // Fonts
+    // Fonts + text objects
+    // Layout
+    private GlyphLayout layout;
     // Titles
     private BitmapFont bigFont;
     // UI and instructions
     private BitmapFont smallFont;
     // Very small UI elements
     private BitmapFont tinyFont;
+    // Used for alerts about game functionality for the user
+    private BitmapFont warningFont;
 
     @Override
     public void create() {
@@ -92,6 +97,7 @@ public class Main extends Game {
         bigFont = TextUtil.getFont(generator, Color.WHITE, 100);
         smallFont = TextUtil.getFont(generator, Color.WHITE, 35);
         tinyFont = TextUtil.getFont(generator, Color.WHITE, 24);
+        warningFont = TextUtil.getFont(generator, Color.RED, 30);
         generator.dispose();
 
         // Set first Screen
@@ -130,9 +136,12 @@ public class Main extends Game {
 
     public TiledMap getCampusMap() { return campusMap; }
 
+    public GlyphLayout getLayout() {return layout;}
+
     public BitmapFont getBigFont() { return bigFont; }
     public BitmapFont getSmallFont() { return smallFont; }
     public BitmapFont getTinyFont() { return tinyFont; }
+    public BitmapFont getWarningFont() {return warningFont; }
 
     @Override
     public void dispose() {
