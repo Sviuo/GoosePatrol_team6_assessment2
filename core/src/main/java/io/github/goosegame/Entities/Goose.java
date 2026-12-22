@@ -1,6 +1,7 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.Null;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Util.Body;
 
@@ -160,6 +161,19 @@ public class Goose extends Entity {
      */
     public void unstuck() {
         stuckTimer = 0f;
+    }
+
+    /**
+     * Sets new target item for goose.
+     * Returns old target item.
+     * @param newTarget new target item
+     * @return old target item - may return Null
+     */
+    @Null
+    public Item setTargetedItem(Item newTarget) {
+        Item oldItem = targetedItem;
+        targetedItem = newTarget;
+        return oldItem;
     }
 }
 

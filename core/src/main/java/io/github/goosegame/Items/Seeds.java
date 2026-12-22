@@ -12,19 +12,25 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 import io.github.goosegame.Entities.Entity;
 
+import java.util.ArrayDeque;
+
 
 public class Seeds extends Item {
 
+    // Constants
+    private final int SCORE_PER_GOOSE = 10;                // score rewarded for each goose fed
     private static final float COOLDOWN = 6f;              // time between uses
     private static final float PICKUP_RADIUS = 30f;        // range of pickup hitbox
     private static final float DURATION = 6f;              // item usage duration in seconds
     private static final float BASE_RADIUS = 200f;         // Base radius
     private static final float SCALE = 0.6f;               // Scale - scales radius and texture
 
+    // Objects and global variables
     private final float radius = BASE_RADIUS * SCALE;      // scaled radius
     private final ObjectTable objectTable;                 // objectTable for easy lookup
     private final TextureRegion openSeeds;                 // alternate texture
     private final Array<Entity> near = new Array<>();      // array containing all entities in range of seeds
+    private final Array<Entity> fed = new Array<>();       // contains all entities fed by this object
 
     public Seeds(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion seedsTexture, TextureRegion openSeedsTexture) {
         super(DURATION, true, 4, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
@@ -43,6 +49,11 @@ public class Seeds extends Item {
         placedTexture = openSeeds;
     }
 
+    @Override
+    public int getScore() {
+        return fed.size * SCORE_PER_GOOSE;
+    }
+
     /**
      * Updates itemDuration every render call and checks if the state needs changing
      * @param delta time since last render call
@@ -50,6 +61,12 @@ public class Seeds extends Item {
     @Override
     public void update(float delta) {
         super.update(delta);
+
+        // when item just finished adds the score accumulated during usage
+        if (justFinished) {
+            player.addItemScore(getScore());
+            fed.clear();
+        }
 
         if (onFloor && objectTable != null) {
             objectTable.getNearbyEntities(getPlacedX(), getPlacedY(), radius, near);
@@ -59,6 +76,7 @@ public class Seeds extends Item {
                 if (near.get(i) instanceof Goose goose && !goose.isScared()) {
                     if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
                         goose.targetedItem = this;
+                        fed.add(goose);
                     }
                 }
             }

@@ -89,7 +89,7 @@ public class MegaphoneTest {
     @Test
     void useItemCountsAsItemUsed() {
         megaphone.useItem();
-        assertEquals(1, player.getItemUsedCount(), "megaphone used once results in 1 item used");
+        assertEquals(1, player.getScore(), "megaphone used once results in 1 item used");
     }
 
     // Test using the megaphone takes it out of the inventory

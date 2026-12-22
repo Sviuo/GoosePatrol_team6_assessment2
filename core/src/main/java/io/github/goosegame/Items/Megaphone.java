@@ -14,6 +14,8 @@ import io.github.goosegame.Entities.Entity;
 
 public class Megaphone extends Item {
 
+    // Constants
+    private final int SCORE_PER_GOOSE = 10;               // score rewarded for each scared goose
     private static final float SCALE = 0.6f;              // scale - scales radius and texture
     private static final float DURATION = 2f;             // duration of placed megaphone
     private static final float COOLDOWN = 6f;             // cooldown in seconds
@@ -21,10 +23,12 @@ public class Megaphone extends Item {
     private static final float BASE_RADIUS = 200f;        // Base Area of effect radius - gets scaled
     private static final float SCARE_TIME = 2.25f;        // time goose is scared for
 
-    private final float radius = BASE_RADIUS * SCALE;
-    private final ObjectTable objectTable;
-    private final Array<Entity> near = new Array<>();
-    float displayRadius = 0f;
+    // Objects and global variables
+    private final float radius = BASE_RADIUS * SCALE;     // scaled radius
+    private final ObjectTable objectTable;                // local objectTable reference
+    private final Array<Entity> near = new Array<>();     // all entities in a given radius (movingRadius)
+    private final Array<Entity> scared = new Array<>();   // contains all geese caught by the megaphone
+    float movingRadius = 0f;                              // moving radius front of megaphone
 
 
     public Megaphone(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion megaphoneTexture) {
@@ -43,22 +47,42 @@ public class Megaphone extends Item {
     public void update(float delta) {
         super.update(delta);
 
-        if (onFloor && objectTable != null) {
-            displayRadius = radius * (DURATION - timeLeft) / DURATION;
-            objectTable.getNearbyEntities(getPlacedX(), getPlacedY(), radius, near);
+        // when item just finished adds the score accumulated during usage
+        if (justFinished) {
+            player.addItemScore(getScore());
+            scared.clear();
+        }
 
-            float radiusSq = radius * radius;
+        //
+        if (onFloor && objectTable != null) {
+            movingRadius = radius * (DURATION - timeLeft) / DURATION;
+            objectTable.getNearbyEntities(placedX, placedY, movingRadius, near);
+
+            // use dst2 as it's faster + more accurate than dst from libGDX library - doesn't sqrt
+            float radiusSq = movingRadius * movingRadius;
             for (int i = 0; i < near.size; ++i) {
                 if (near.get(i) instanceof Goose goose) {
                     if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
                         if (!goose.isScared()) {
+                            // Only Scares a goose once - goose not scared whilst already scared
                             goose.scare(SCARE_TIME);
+                            if (!scared.contains(goose, true))
+                                scared.add(goose);
                         }
-                        goose.targetedItem = this;
                     }
+                    // Continually sets scared goose target
+                    if (goose.isScared()) goose.setTargetedItem(this);
                 }
             }
         }
+    }
+
+    /**
+     * @return score based on number of geese scared
+     */
+    @Override
+    public int getScore() {
+        return scared.size * SCORE_PER_GOOSE;
     }
 
     /**
@@ -69,7 +93,7 @@ public class Megaphone extends Item {
     public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (onFloor) {
             shapeRenderer.setColor(1, 1, 1, 1);
-            shapeRenderer.circle(placedX, placedY, displayRadius);
+            shapeRenderer.circle(placedX, placedY, movingRadius);
 
             if (Main.DEBUG) {
                 shapeRenderer.setColor(1, 0, 0, 1);

@@ -8,7 +8,8 @@ import io.github.goosegame.Items.Item;
 
 public class Player extends Entity {
 
-    private int itemsUsed;
+    private int eventScore;
+    private int itemScore;
     private boolean slowed;
 
     private final float worldWidth;
@@ -97,15 +98,26 @@ public class Player extends Entity {
     }
 
 
+
     public void setSlowed(boolean slowed) {
         this.slowed = slowed;
     }
 
-    public void addItemUsed() {
-        itemsUsed += 1;
-    }
+    public boolean isSlowed() {return slowed;}
 
-    public int getItemUsedCount() {
-        return itemsUsed;
+    /**
+     * Adds amount to eventScore
+     * @param amount score value of triggered event - can be negative
+     */
+    public void addEventScore(int amount) { eventScore += amount; }
+
+    /**
+     * Adds amount to itemScore
+     * @param amount score for item usage - can be negative
+     */
+    public void addItemScore(int amount) {itemScore += amount;}
+
+    public int getScore() {
+        return itemScore + eventScore;
     }
 }
