@@ -94,6 +94,7 @@ public class Main extends Game {
 
         // Generating Fonts
         FreeTypeFontGenerator generator = TextUtil.createGenerator("TTFont.ttf");
+        layout = new GlyphLayout();
         bigFont = TextUtil.getFont(generator, Color.WHITE, 100);
         smallFont = TextUtil.getFont(generator, Color.WHITE, 35);
         tinyFont = TextUtil.getFont(generator, Color.WHITE, 24);
@@ -173,5 +174,6 @@ public class Main extends Game {
         bigFont.dispose();
         smallFont.dispose();
         tinyFont.dispose();
+        warningFont.dispose();
     }
 }

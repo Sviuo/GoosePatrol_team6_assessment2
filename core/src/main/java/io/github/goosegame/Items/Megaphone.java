@@ -16,6 +16,7 @@ public class Megaphone extends Item {
 
     // Constants
     private final int SCORE_PER_GOOSE = 10;               // score rewarded for each scared goose
+    private static final int MAX_AMOUNT = 10;
     private static final float SCALE = 0.6f;              // scale - scales radius and texture
     private static final float DURATION = 2f;             // duration of placed megaphone
     private static final float COOLDOWN = 6f;             // cooldown in seconds
@@ -32,7 +33,7 @@ public class Megaphone extends Item {
 
 
     public Megaphone(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion megaphoneTexture) {
-        super(DURATION, true, 10, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
+        super(DURATION, true, MAX_AMOUNT, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
         this.objectTable = objectTable;
         setTexture(megaphoneTexture);
         inInventory = true;
@@ -47,9 +48,10 @@ public class Megaphone extends Item {
     public void update(float delta) {
         super.update(delta);
 
-        // when item just finished adds the score accumulated during usage
+        // reset values and add score when just finished
         if (justFinished) {
             player.addItemScore(getScore());
+            movingRadius = 0f;
             scared.clear();
         }
 
