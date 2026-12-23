@@ -5,10 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Main;
 import io.github.goosegame.Util.Button;
-import io.github.goosegame.Util.InputControls;
 import io.github.goosegame.Util.ScreenUtil;
-
-import java.util.ArrayDeque;
 
 public class MainMenuScreen extends Screen {
 
@@ -21,7 +18,7 @@ public class MainMenuScreen extends Screen {
     private String exitTxt = "Exit";
     private String lbTxt = "Leaderboard";
     private String playTxt = "Play";
-    private String settTxt = "Settings";
+    private String achieveTxt = "Achievements";
 
     private int gap = 60 + border;
 
@@ -29,20 +26,20 @@ public class MainMenuScreen extends Screen {
     private final Button exitButton;
     private final Button LBButton;
     private final Button playButton;
-    private final Button settingsButton;
+    private final Button achievementButton;
 
     public MainMenuScreen(Main game) {
         super(game);
 
         playButton = new Button(x, y,7, Color.GREEN, playTxt, game);
         LBButton = new Button(x, y, 7, Color.GREEN, lbTxt, game);
-        settingsButton = new Button(x, y, 7, Color.GREEN, settTxt, game);
+        achievementButton = new Button(x, y, 7, Color.GREEN, achieveTxt, game);
         exitButton = new Button(x, y, 7, Color.GREEN, exitTxt, game);
 
         buttons.add(exitButton);
         buttons.add(LBButton);
         buttons.add(playButton);
-        buttons.add(settingsButton);
+        buttons.add(achievementButton);
 
     }
 
@@ -67,8 +64,20 @@ public class MainMenuScreen extends Screen {
             button.draw(shapeRenderer, batch);
         }
 
-        if (exitButton.isActivated()) {
+        if (exitButton.isActivated())
             Gdx.app.exit();
+
+        if (playButton.isActivated())
+            game.setScreen(new GameScreen(game));
+
+        if (LBButton.isActivated()) {
+            // go to leaderboard W.I.P
         }
+
+        if (achievementButton.isActivated()) {
+            // got to achievements W.I.P
+        }
+
+
     }
 }
