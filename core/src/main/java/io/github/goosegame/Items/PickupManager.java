@@ -138,13 +138,13 @@ public class PickupManager {
             MapPickup pickup = pickups.get(i);
             pickup.update(delta);
 
-            if (pickup.tryCollect(player, inventory)) {
-                pickups.removeIndex(i);
+            // Attempts pickup - if inventory full pickup stays and warningNotif is sent
+            if (pickup.getCooldown() <= 0 && pickup.tryCollect(player, inventory)) {
+                if (pickup.isCollected())
+                    pickups.removeIndex(i);
+                else if (!pickup.justPickedUp())
+                    addWarningNotif(warningNotifications, game, pickup);
             }
-
-            int amountLost = pickup.getAmount();
-            if (pickup.justPickedUp() && !pickup.pickedUpAll())
-                addWarningNotif(warningNotifications, amountLost, game);
         }
     }
 
@@ -181,15 +181,17 @@ public class PickupManager {
         }
     }
 
+
     /**
-     * Adds a WarningNotification to a given NotificationManager
+     * Creates a warning notification when a players inventory is full and they
+     * walk close enough to a pickup that pickup is attempted
      */
-    public void addWarningNotif(NotificationManager manager, int amountLost, Main game) {
+    public void addWarningNotif(NotificationManager manager, Main game, MapPickup pickup) {
         if (manager == null) return;
 
-        pickupWarning = "Inventory Full: Lost " + amountLost + " items";
+        pickupWarning = "Max Amount: "  + pickup.getItem().getMAX_AMOUNT() + " Reached";
         // to be implemented
-        manager.queue(new WarningNotification(pickupWarning, 2, 3, game));
+        manager.queue(new WarningNotification(pickupWarning, 1.5f, 2.5f, game));
     }
 
 //    /**

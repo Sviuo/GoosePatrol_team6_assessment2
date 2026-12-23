@@ -88,15 +88,17 @@ public class Inventory {
         if (item == null || number <= 0) throw new IllegalArgumentException("Item cannot be null and amount must be a positive integer\n");
         int index = getIndex(item);
         if (index == -1) return 0;
+        Item currentItem = getItemAt(index);
+
 
         int removed = number;
-        if (item.getAmount() <= number) {
-            removed = item.getAmount();
-            item.setAmount(0);
-            if (!item.isOnFloor())
+        if (currentItem.getAmount() <= number) {
+            removed = currentItem.getAmount();
+            currentItem.setAmount(0);
+            if (!currentItem.isOnFloor())
                 items.set(index, null);
         } else {
-            item.setAmount(item.getAmount() - number);
+            currentItem.setAmount(currentItem.getAmount() - number);
         }
 
         return removed;
@@ -112,6 +114,7 @@ public class Inventory {
      * @return copies accepted and added
      */
     public int addItem(Item item, int copies) {
+        int roomLeft;
         if (item == null || copies <= 0) return 0;
         if (item.getMAX_AMOUNT() <= 0 || MAX_AMOUNT < item.getMAX_AMOUNT())
             throw new IllegalArgumentException("Item has an illegal Maximum\n");
@@ -120,19 +123,21 @@ public class Inventory {
         if (!stacks && copies > 1) return 0;
 
         if (stacks) {
-            int existingIndex = getIndex(item);
-            if (existingIndex != -1) {
-                Item currentItem = items.get(existingIndex);
-                if (currentItem.getAmount() >= currentItem.getMAX_AMOUNT()) return 0;
-                return setItem(existingIndex, currentItem, copies);
+            int index = getIndex(item);
+            if (index != -1) {
+                Item currentItem = items.get(index);
+                roomLeft = amountTillFull(currentItem);
+                if (copies <= roomLeft )
+                    return setItem(index, currentItem, copies);
+                return 0;
             }
         }
 
-        for (int i = 0; i < items.size; ++i) {
-            if (items.get(i) == null) {
-                return setItem(i, item, copies);
-            }
+        int index = emptySlot();
+        if (index != -1) {
+            return setItem(index, item, copies);
         }
+
         return 0;
     }
 
@@ -173,16 +178,17 @@ public class Inventory {
     }
 
     /**
-     * @return number of empty slots in inventory
+     * @return the index of the first empty slot. Returns -1 if no empty slot
      */
-    public int emptySlots() {
-        int empty = 0;
+    public int emptySlot() {
         for (int i = 0; i < items.size; ++i) {
-            if (items.get(i) == null)
-                ++empty;
+            if (items.get(i) == null) {
+                return i;
+            }
         }
-        return empty;
+        return -1;
     }
+
 
     /**
      * Helper function - Gets internal index of item
@@ -197,6 +203,12 @@ public class Inventory {
         }
         return -1;
     }
+
+    /**
+     * @param item the item we are checking
+     * @return number of items until the slot is full - may return negatives but shouldn't be able to with the current code
+     */
+    public int amountTillFull(Item item) {return item.getMAX_AMOUNT() - item.getAmount();}
 
 
     /**
@@ -216,6 +228,8 @@ public class Inventory {
     public int getSlotCount() {
         return items.size;
     }
+
+    public boolean hasMaxAmount(Item item) {return item.getAmount() >= item.getMAX_AMOUNT(); }
 
     // --- DRAW METHODS --- //
 

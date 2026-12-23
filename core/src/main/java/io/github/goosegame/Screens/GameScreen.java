@@ -375,7 +375,7 @@ public class GameScreen extends Screen {
         // Batch UI
         batch.begin();
 
-        pickupManager.drawNotifications(delta, batch);
+        pickupManager.drawNotifications(clampedDelta, batch);
 
         layout.setText(smallFont, "Time Remaining: " + (int) gameTimer);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding);

@@ -87,6 +87,11 @@ public class Megaphone extends Item {
         return scared.size * SCORE_PER_GOOSE;
     }
 
+    @Override
+    public Item copy() {
+        return new Megaphone(x, y, player, inventory, objectTable, texture);
+    }
+
     /**
      * Drawn when being placed on the ground needs a special draw effect of some kind
      * @param shapeRenderer shape renderer batch
