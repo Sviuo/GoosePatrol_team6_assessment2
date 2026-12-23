@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -33,6 +34,8 @@ public abstract class Screen extends ScreenAdapter {
     protected float WINDOW_HEIGHT;                           // Height of the window in pixels - refreshed every time resize is called
     protected float WINDOW_WIDTH;                            // Width of window in pixels - refreshed every time resize is called
 
+    protected float mouseX;                                  // mouse x pos on screen
+    protected float mouseY;                                  // mouse y pos on screen
 
     public Screen(Main game) {
         this.game = game;
@@ -86,6 +89,10 @@ public abstract class Screen extends ScreenAdapter {
         mainCamera.setToOrtho(false, WINDOW_WIDTH, WINDOW_HEIGHT);
         viewport.setCamera(mainCamera);
         batch.setProjectionMatrix(viewport.getCamera().combined);
+        shapeRenderer.setProjectionMatrix(viewport.getCamera().combined);
+
+        mouseX = Gdx.input.getX();
+        mouseY = WINDOW_HEIGHT - Gdx.input.getY();
     }
 
     /**
