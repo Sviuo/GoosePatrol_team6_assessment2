@@ -140,10 +140,11 @@ public abstract class Item {
     }
 
 
+
     // --- abstract methods --- //
     public abstract int getScore();                                                    // used to obtain the score of a used item - calculated by whatever metric judges that an item was used well.
     public abstract void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta);   // used when an item should have some drawn effect when placed
-
+    public abstract Item copy();
 
     // --- getters and setters --- //
     public float getPlacedX() { return placedX; }

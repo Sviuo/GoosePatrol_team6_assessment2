@@ -49,6 +49,11 @@ public class Seeds extends Item {
     }
 
     @Override
+    public Item copy() {
+        return new Seeds(x, y, player, inventory, objectTable, texture, openSeeds);
+    }
+
+    @Override
     public int getScore() {
         return fed.size * SCORE_PER_GOOSE;
     }

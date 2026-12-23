@@ -12,6 +12,7 @@ import io.github.goosegame.Util.Body;
  */
 public class MapPickup extends Body {
     // Constants
+    private final float COOLDOWN = 3f;                  // time before another pickup can be attempted
     private static final float BOB_SPEED = 3f;          // speed of bobing effect
     private static final float BOB_HEIGHT = 2f;         // height of bobing effect
 
@@ -19,6 +20,7 @@ public class MapPickup extends Body {
     private final Item item;                            // related item that will be picked up
     private final float drawSize;                       // size of drawn texture
     private int amount;                                 // amount received on pickup
+    private float cooldown = 0f;                        // current time till next pickup
 
     // Bob attributes
     private float bobTimer;                             // keeps a running timer of game (accounts for pausing)
@@ -26,7 +28,6 @@ public class MapPickup extends Body {
 
     // State flag
     private boolean justPickedUp = false;               // true for 1 update call and is reset
-    private boolean pickedUpAll = false;                // true when amount <= 0 - should always be 0 or more but there as just a precaution
 
     /**
      * @param x            world center x position
@@ -55,28 +56,32 @@ public class MapPickup extends Body {
         // creates floating effect
         bobTimer += delta;
         bobOffset = MathUtils.sin(bobTimer * BOB_SPEED) * BOB_HEIGHT;
+        if (cooldown > 0) cooldown -= delta;
         if (justPickedUp) justPickedUp = false; // resets pickup - is set to true just after this in PickupManager
     }
 
     /**
-     * Attempts pickup by player
+     * Attempts pickup by player. When successful it also attempts to add to inventory, but
+     * it may not be added to inventory eg) its full so isn't added.
      * @param player the player attempting pickup
      * @param inventory the inventory the item will go on success
-     * @return true on success
+     * @return true when pickup is possible
      */
     public boolean tryCollect(Player player, Inventory inventory) {
-        if (player == null || inventory == null || !overlaps(player)) {
+        if (player == null || inventory == null || amount <= 0 || cooldown > 0f || !overlaps(player)) {
             return false;
         }
 
-        // set status flag if not all items were picked up to send a warning to the player
-        // and sets justPickedUp for 1 render call
+        cooldown = COOLDOWN;
+
         int accepted = inventory.addItem(item, amount);
-        amount -= accepted;
-        if (amount <= 0) pickedUpAll = true;
-        justPickedUp = true;
+        justPickedUp = accepted > 0;
+        if (justPickedUp) {
+            amount -= accepted;
+        }
         return true;
     }
+
 
     /**
      * Draws the item texture with a floating/bobing effect
@@ -121,11 +126,11 @@ public class MapPickup extends Body {
         return item;
     }
 
+    public float getCooldown() {return cooldown; }
+
     public boolean isCollected() {
         return amount <= 0;
     }
-
-    public boolean pickedUpAll() {return pickedUpAll;}
 
     public boolean justPickedUp() {return justPickedUp;}
 }
