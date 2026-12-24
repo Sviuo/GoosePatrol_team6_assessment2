@@ -33,7 +33,7 @@ public class Megaphone extends Item {
 
 
     public Megaphone(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion megaphoneTexture) {
-        super(DURATION, true, MAX_AMOUNT, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
+        super("Megaphone", DURATION, true, MAX_AMOUNT, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
         this.objectTable = objectTable;
         setTexture(megaphoneTexture);
         inInventory = true;

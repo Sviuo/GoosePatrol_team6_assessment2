@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Main;
+import io.github.goosegame.Notifications_Achievements.GeneralNotification;
 import io.github.goosegame.Notifications_Achievements.NotificationManager;
 import io.github.goosegame.Notifications_Achievements.WarningNotification;
 import io.github.goosegame.Util.Body;
@@ -23,13 +24,24 @@ import io.github.goosegame.WorldObjects.WorldObject;
  * persist across temporary screen switches.
  */
 public class PickupManager {
-    private String pickupWarning;
-
+    // Max spawn attempts for each pickup - stop while loops from causing game to hang
     private static final int MAX_SPAWN_ATTEMPTS = 50;
 
+    // Notifications
+    // For inventory warnings
+    private String warningMessage;
     private final NotificationManager warningNotifications = new NotificationManager();
+    private final float warningXPos = 0.5f;
+    private final float warningYPos = 0.75f;
+    // For general notifications
+    private String pickupMessage;
+    private final NotificationManager generalNotifications = new NotificationManager();
+    private final float notifXPos = 0.5f;
+    private final float notifYPos = 0.82f;
+
+    // Arrays
     private final Array<MapPickup> pickups = new Array<>();
-    private final Array<Body> nearbyScratch = new Array<>();
+    private final Array<Body> nearby = new Array<>();
 
     /**
      * Adds an existing pickup item to map
@@ -77,7 +89,8 @@ public class PickupManager {
             return null;
         }
 
-        // Probe uses the sprite footprint rather than the larger pickup aura so narrow paths still work
+        // use collider as probe instead of normal larger pickup radius
+        // so that the pickup can be placed in smaller spots that are still legal
         Collider probe = new Collider(0f, 0f, clearanceRadius);
         boolean checkBuildings = gameMap.hasLayer("buildings");
         boolean checkWater = gameMap.hasLayer("water");
@@ -110,9 +123,9 @@ public class PickupManager {
 
             boolean blocked = false;
             if (objectTable != null) {
-                objectTable.getNearby(probe, nearbyScratch);
-                for (int i = 0; i < nearbyScratch.size; ++i) {
-                    Body other = nearbyScratch.get(i);
+                objectTable.getNearby(probe, nearby);
+                for (int i = 0; i < nearby.size; ++i) {
+                    Body other = nearby.get(i);
                     if (other instanceof WorldObject obj && obj.isCollidable() && probe.overlaps(obj)) {
                         blocked = true;
                         break;
@@ -140,10 +153,16 @@ public class PickupManager {
 
             // Attempts pickup - if inventory full pickup stays and warningNotif is sent
             if (pickup.getCooldown() <= 0 && pickup.tryCollect(player, inventory)) {
-                if (pickup.isCollected())
+                if (pickup.isCollected()) {
                     pickups.removeIndex(i);
+                    if (pickup.getAccepted() > 1) pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + "Items";
+                    else pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + " Item";
+                    addNotif(generalNotifications, game, pickup, pickupMessage);
+                }
                 else if (!pickup.justPickedUp())
-                    addWarningNotif(warningNotifications, game, pickup);
+                    if (pickup.getAccepted() > 1) warningMessage = "Can't pick up x" + pickup.getAccepted() + " " + pickup.getItem() + "s, Max: " + pickup.getItem().getMAX_AMOUNT();
+                    else warningMessage = "Can't pick up x" + pickup.getAmount() + " " + pickup.getItem() + ", Max: " + pickup.getItem().getMAX_AMOUNT();
+                    addWarningNotif(warningNotifications, game, pickup, warningMessage);
             }
         }
     }
@@ -163,8 +182,9 @@ public class PickupManager {
     }
 
 
-    public void drawNotifications(float delta, SpriteBatch batch) {
-        warningNotifications.draw(delta, batch);
+    public void drawNotifications(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
+        warningNotifications.draw(delta, shapeRenderer, batch);
+        generalNotifications.draw(delta, shapeRenderer, batch);
     }
 
     /**
@@ -183,26 +203,22 @@ public class PickupManager {
 
 
     /**
-     * Creates a warning notification when a players inventory is full and they
-     * walk close enough to a pickup that pickup is attempted
+     * Creates a warning notification when the player does something that may not show a visual otherwise on screen.
+     * Similar to addNotif but used as a secondary set of notifications that may display a game mechanic.
+     * EG) inventory is full and payer attempts pickup
      */
-    public void addWarningNotif(NotificationManager manager, Main game, MapPickup pickup) {
-        if (manager == null) return;
-
-        pickupWarning = "Max Amount: "  + pickup.getItem().getMAX_AMOUNT() + " Reached";
-        // to be implemented
-        manager.queue(new WarningNotification(pickupWarning, 1.5f, 2.5f, game));
+    public void addWarningNotif(NotificationManager manager, Main game, MapPickup pickup, String message) {
+        if (manager == null || message == null || game == null || pickup == null) return;
+        manager.queue(new WarningNotification(warningXPos, warningYPos, message, 1.5f, 2f, game));
     }
 
-//    /**
-//     * Adds a GeneralNotification to a given NotificationManager
-//     */
-//    public void addPickupNotif(NotificationManager manager) {
-//        if (manager == null) return;
-//
-//        // to be implemented
-//        manager.queue(new GeneralNotification());
-//    }
+    /**
+     * Creates a notification when the player does something that may not show a visual otherwise on screen.
+     */
+    public void addNotif(NotificationManager manager, Main game, MapPickup pickup, String message) {
+        if (manager == null || message == null || game == null || pickup == null) return;
+        manager.queue(new GeneralNotification(notifXPos, notifYPos, message, 1.5f, 2f, game));
+    }
 
     /**
      * @return array of all map pickups

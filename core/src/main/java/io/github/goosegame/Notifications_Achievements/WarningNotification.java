@@ -1,21 +1,20 @@
 package io.github.goosegame.Notifications_Achievements;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import io.github.goosegame.Main;
 
 public class WarningNotification extends Notification{
-    private static float x = Gdx.graphics.getWidth() / 2f;
-    private static float y = Gdx.graphics.getHeight() * 0.75f;
-
     /**
-     * Notification object:
-     * @param message    text for the notification to display with its methods
-     * @param hoverTimer time that the notification remains on screen in full view
-     * @param total_time the total time that a notification exists for
-     * @param game       a local reference to Main object
+     * Creates a warning notification
+     * @param x 0.0 to 1.0 relative to the screen
+     * @param y 0.0 to 1.0 relative to the screen
+     * @param message the notification text
+     * @param hoverTimer time the text remains a solid color
+     * @param total_time time the text hovers for + fade time which happens after hovering
+     * @param game local reference to game object
      */
-    public WarningNotification(String message, float hoverTimer, float total_time, Main game) {
+    public WarningNotification(float x, float y, String message, float hoverTimer, float total_time, Main game) {
         super(x, y, message, hoverTimer, total_time, game);
     }
 
@@ -25,17 +24,14 @@ public class WarningNotification extends Notification{
      * @param batch current draw batch
      */
     @Override
-    public void draw(float delta, SpriteBatch batch) {
-        currentX = Gdx.graphics.getWidth() / 2f;
-        currentY = Gdx.graphics.getHeight() * 0.75f;
-
-        // Gets and then resets old color to avoid issues later
-        float oldAlpha = warningFont.getColor().a;
-        timeLeft -= delta;
+    public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
+        batch.begin();
+        super.draw(delta, shapeRenderer, batch);
+        oldAlpha = warningFont.getColor().a;
 
         // Sets color to fade out after hoverTime
-        if (TOTAL_TIME - HOVER_TIME >= timeLeft && timeLeft > 0) {
-            warningFont.getColor().a = timeLeft / (TOTAL_TIME - HOVER_TIME);
+        if (TRANSITION_TIME >= timeLeft && timeLeft > 0) {
+            warningFont.getColor().a = timeLeft / TRANSITION_TIME;
         }
 
         // If timeLeft < 0 drawing finished flag set, else draw
@@ -49,5 +45,6 @@ public class WarningNotification extends Notification{
 
         // Set back to old alpha
         warningFont.getColor().a = oldAlpha;
+        batch.end();
     }
 }

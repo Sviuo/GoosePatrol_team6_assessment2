@@ -18,7 +18,6 @@ public class MainMenuScreen extends Screen {
     private String exitTxt = "Exit";
     private String lbTxt = "Leaderboard";
     private String playTxt = "Play";
-    private String achieveTxt = "Achievements";
 
     private int gap = 60 + border;
 
@@ -26,20 +25,17 @@ public class MainMenuScreen extends Screen {
     private final Button exitButton;
     private final Button LBButton;
     private final Button playButton;
-    private final Button achievementButton;
 
     public MainMenuScreen(Main game) {
         super(game);
 
-        playButton = new Button(x, y,7, Color.GREEN, playTxt, game);
-        LBButton = new Button(x, y, 7, Color.GREEN, lbTxt, game);
-        achievementButton = new Button(x, y, 7, Color.GREEN, achieveTxt, game);
-        exitButton = new Button(x, y, 7, Color.GREEN, exitTxt, game);
+        playButton = new Button(x, y,7, Color.OLIVE, playTxt, game);
+        LBButton = new Button(x, y, 7, Color.OLIVE, lbTxt, game);
+        exitButton = new Button(x, y, 7, Color.OLIVE, exitTxt, game);
 
         buttons.add(exitButton);
         buttons.add(LBButton);
         buttons.add(playButton);
-        buttons.add(achievementButton);
 
     }
 
@@ -73,11 +69,6 @@ public class MainMenuScreen extends Screen {
         if (LBButton.isActivated()) {
             // go to leaderboard W.I.P
         }
-
-        if (achievementButton.isActivated()) {
-            // got to achievements W.I.P
-        }
-
 
     }
 }

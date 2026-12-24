@@ -21,8 +21,6 @@ public class Player extends Entity {
     private static final float SLOWED_MULTI = 0.7f;      // slowness multiplier
     private static final float SPEED = 100f;             // base speed
 
-
-
     /**
      * Default start pos is (0,0)
      * @param scale scale of player - scales hitbox too

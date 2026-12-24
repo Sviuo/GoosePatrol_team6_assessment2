@@ -1,4 +1,5 @@
 package io.github.goosegame.Screens;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -91,7 +92,7 @@ public class GameScreen extends Screen {
         worldCentreX = worldWidth / 2f;
         worldCentreY = worldHeight / 2f;
 
-        inventory = new Inventory(INVENTORY_AMOUNT, game.getTinyFont());
+        inventory = new Inventory(INVENTORY_AMOUNT, game);
         player = new Player(worldCentreX + 10f, worldCentreY + 35f, PLAYER_SCALE, worldWidth, worldHeight, inventory, game.getPlayerIdle(), game.getPlayerToward(), game.getPlayerAway(), game.getPlayerLeft(), game.getPlayerRight());
 
         // Edge colliders for buildings
@@ -372,11 +373,15 @@ public class GameScreen extends Screen {
         // Shape renderer UI
         inventory.drawSlots(shapeRenderer, batch);
 
+        if (Gdx.input.isKeyPressed(Input.Keys.E)) {
+            game.getAchievementTracker().completeAchievement("Test");
+        }
+        game.getAchievementTracker().draw(delta, batch, shapeRenderer);
+
+        pickupManager.drawNotifications(clampedDelta, shapeRenderer, batch);
+
         // Batch UI
         batch.begin();
-
-        pickupManager.drawNotifications(clampedDelta, batch);
-
         layout.setText(smallFont, "Time Remaining: " + (int) gameTimer);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding);
         layout.setText(smallFont, "Score: " + player.getScore());
