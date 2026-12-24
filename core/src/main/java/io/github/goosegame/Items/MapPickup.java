@@ -12,7 +12,7 @@ import io.github.goosegame.Util.Body;
  */
 public class MapPickup extends Body {
     // Constants
-    private final float COOLDOWN = 3f;                  // time before another pickup can be attempted
+    private final float COOLDOWN = 4f;                  // time before another pickup can be attempted
     private static final float BOB_SPEED = 3f;          // speed of bobing effect
     private static final float BOB_HEIGHT = 2f;         // height of bobing effect
 
@@ -20,6 +20,7 @@ public class MapPickup extends Body {
     private final Item item;                            // related item that will be picked up
     private final float drawSize;                       // size of drawn texture
     private int amount;                                 // amount received on pickup
+    private int accepted;                               // amount of the pickup received by the player
     private float cooldown = 0f;                        // current time till next pickup
 
     // Bob attributes
@@ -74,7 +75,7 @@ public class MapPickup extends Body {
 
         cooldown = COOLDOWN;
 
-        int accepted = inventory.addItem(item, amount);
+        accepted = inventory.addItem(item, amount);
         justPickedUp = accepted > 0;
         if (justPickedUp) {
             amount -= accepted;
@@ -116,6 +117,12 @@ public class MapPickup extends Body {
 
     public int getAmount() {
         return amount;
+    }
+
+    // Returns number of pickup items accepted by the player
+    public int getAccepted() {
+        if (!isCollected()) return 0;
+        return accepted;
     }
 
     public float getDrawSize() {

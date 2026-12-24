@@ -1,5 +1,6 @@
 package io.github.goosegame.Items;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -7,7 +8,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Null;
+import io.github.goosegame.Main;
 import io.github.goosegame.Util.TextUtil;
+
 
 /**
  * Class to express and to draw the players inventory
@@ -15,6 +18,8 @@ import io.github.goosegame.Util.TextUtil;
 public class Inventory {
     // Drawing constants
     // All need updating to change with screensize
+    private Color slotColor;                        // slot color
+    private Color borderColor;                      // inventory border color
     private int BORDER;                             // border around edge of screen
     private int SLOT_SIZE;                          // Size of square slot
     private int slot_x;                             // Starting x value for where the slots are drawn
@@ -25,12 +30,18 @@ public class Inventory {
     private final int MAX_AMOUNT = 30;                                     // Default MAX just to create the room - Items can have individual Maximums
     private final int MAX_SLOTS = 10;                                      // Max Inventory slots
 
+    Main game;
+
     private final Array<Item> items = new Array<>(true, MAX_SLOTS);       // Items currently held
     protected GlyphLayout layout;
     protected BitmapFont tinyFont;
 
 
-    public Inventory(int slots, BitmapFont tinyFont) throws IllegalArgumentException{
+    public Inventory(int slots, Main game) throws IllegalArgumentException{
+        this.game = game;
+        slotColor = game.getBannerColor();
+        borderColor = game.getBorderColor();
+
         // Each item can have MAX_AMOUNT for each copy of the item
         if (slots > MAX_SLOTS || slots < 1)
             throw new IllegalArgumentException("Slots cannot be >MAX_SLOTS or <1\n");
@@ -39,7 +50,7 @@ public class Inventory {
             items.add(null);
         }
 
-        this.tinyFont = tinyFont;
+        tinyFont = game.getTinyFont();
         layout = new GlyphLayout();
         resize(1f);
     }
@@ -243,7 +254,7 @@ public class Inventory {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         // Draws Slots
-        shapeRenderer.setColor(0.4f, 0.4f, 0.4f, 0.4f);
+        shapeRenderer.setColor(slotColor);
         for (int i = 0; i < items.size; ++i) {
             shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
         }
@@ -252,7 +263,7 @@ public class Inventory {
         Gdx.gl.glLineWidth(5);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         // Draws Slot borders
-        shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 0.4f);
+        shapeRenderer.setColor(borderColor);
         for (int i = 0; i < items.size; ++i) {
             shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE);
         }

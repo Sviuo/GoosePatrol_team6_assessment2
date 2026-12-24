@@ -32,7 +32,7 @@ public class Seeds extends Item {
     private final Array<Entity> fed = new Array<>();       // contains all entities fed by this object
 
     public Seeds(float n_x, float n_y, Player player, Inventory inventory, ObjectTable objectTable, TextureRegion seedsTexture, TextureRegion openSeedsTexture) {
-        super(DURATION, true, MAX_AMOUNT, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
+        super("Seed",DURATION, true, MAX_AMOUNT, n_x, n_y, PICKUP_RADIUS, COOLDOWN, SCALE, player, inventory);
         this.objectTable = objectTable;
         this.openSeeds = openSeedsTexture;
         setTexture(seedsTexture);

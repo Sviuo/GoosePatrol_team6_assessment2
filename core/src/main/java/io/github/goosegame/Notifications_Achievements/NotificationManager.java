@@ -1,6 +1,7 @@
 package io.github.goosegame.Notifications_Achievements;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 import java.util.ArrayDeque;
 
@@ -29,7 +30,7 @@ public class NotificationManager {
      * @param delta time since last render frame
      * @param batch current draw batch
      */
-    public void draw(float delta, SpriteBatch batch) {
+    public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
 
         // checks current is finished and gets next notification
         if (currentNotification != null && currentNotification.isFinishedDrawing()) {
@@ -44,7 +45,7 @@ public class NotificationManager {
             currentNotification = notifications.poll();
 
         if (currentNotification != null) {
-            currentNotification.draw(delta, batch);
+            currentNotification.draw(delta, shapeRenderer, batch);
         }
 
 

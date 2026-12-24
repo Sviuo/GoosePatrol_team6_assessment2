@@ -22,6 +22,7 @@ States:
 
 public abstract class Item {
     // --- attributes --- //
+    protected final String name;            // name of the item - used for UI mostly
     protected final float SCALE;            // scale of the placed item
     protected float DURATION;               // time the item lasts when placed
     protected float COOLDOWN;               // time between uses
@@ -54,10 +55,11 @@ public abstract class Item {
     protected boolean onFloor;                   // item is on the floor
 
 
-    public Item(float DURATION, boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float PICKUP_RADIUS, float COOLDOWN, float PLACED_SCALE, Player player, Inventory inventory) {
+    public Item(String name, float DURATION, boolean stackingAllowed, int MAX_AMOUNT, float n_x, float n_y, float PICKUP_RADIUS, float COOLDOWN, float PLACED_SCALE, Player player, Inventory inventory) {
         x = n_x;
         y = n_y;
 
+        this.name = name;
         this.DURATION = DURATION;
         this.COOLDOWN = COOLDOWN;
         this.PICKUP_RADIUS = PICKUP_RADIUS;
@@ -137,6 +139,11 @@ public abstract class Item {
         float y_distance = body.getCentreY() - y;
 
         return Math.sqrt(x_distance*x_distance + y_distance*y_distance);
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
 
 

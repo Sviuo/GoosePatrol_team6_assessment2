@@ -81,10 +81,13 @@ public class Button {
         height = layout.height + border * 2;
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
         if (hovering) shapeRenderer.setColor(color.r+0.2f, color.g+0.2f, color.b +0.2f, color.a);
-        else if (activated) shapeRenderer.setColor(color);
-         else shapeRenderer.setColor(color.r+0.1f, color.g+0.1f, color.b +0.1f, color.a);
+        else shapeRenderer.setColor(color.r+0.1f, color.g+0.1f, color.b+0.1f, color.a);
         shapeRenderer.rect(x, y, width, height);
+
+        if (hovering) shapeRenderer.setColor(color.r+0.1f, color.g+0.1f, color.b +0.1f, color.a);
+        else shapeRenderer.setColor(color);
         shapeRenderer.rect(x + border, y + border, width - border *2, height - border *2);
         shapeRenderer.end();
 

@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import io.github.goosegame.Notifications_Achievements.Achievement;
+import io.github.goosegame.Notifications_Achievements.AchievementTracker;
 import io.github.goosegame.Screens.MainMenuScreen;
 import io.github.goosegame.Util.TextUtil;
 
@@ -20,6 +22,10 @@ import io.github.goosegame.Util.TextUtil;
 public class Main extends Game {
 
     public static final boolean DEBUG = false;
+
+    // --- Objects --- //
+    private Texture trophyTexture;
+    private AchievementTracker achievementTracker;
 
     // --- Entity textures --- //
     // Goose
@@ -54,6 +60,8 @@ public class Main extends Game {
     // Map
     private TiledMap campusMap;
 
+
+    // --- UI and Text --- //
     // Fonts + text objects
     // Layout
     private GlyphLayout layout;
@@ -65,9 +73,18 @@ public class Main extends Game {
     private BitmapFont tinyFont;
     // Used for alerts about game functionality for the user
     private BitmapFont warningFont;
+    // Color for panels
+    private Color bannerColor;
+    // Color for panel borders
+    private Color borderColor;
 
     @Override
     public void create() {
+        // New AchievementTracker object and achievement additions
+        trophyTexture = new Texture("trophy.png");
+        achievementTracker = new AchievementTracker(this);
+        achievementTracker.add(new Achievement("Test", "This is just a test to see how the achievement implementation works as of right now and also how long the description can be.", 100, trophyTexture ));
+
         // Load each asset once
         gooseToward = new Texture("Entities/goose_towards.png");
         gooseAway = new Texture("Entities/goose_away.png");
@@ -100,6 +117,10 @@ public class Main extends Game {
         tinyFont = TextUtil.getFont(generator, Color.WHITE, 24);
         warningFont = TextUtil.getFont(generator, Color.RED, 30);
         generator.dispose();
+
+        // Colors
+        bannerColor = new Color(0.4f, 0.4f, 0.4f, 0.4f);
+        borderColor = new Color(0.2f, 0.2f, 0.2f, 0.4f);
 
         // Set first Screen
         setScreen(new MainMenuScreen(this));
@@ -139,10 +160,15 @@ public class Main extends Game {
 
     public GlyphLayout getLayout() {return layout;}
 
+    public AchievementTracker getAchievementTracker() {return achievementTracker;}
+
     public BitmapFont getBigFont() { return bigFont; }
     public BitmapFont getSmallFont() { return smallFont; }
     public BitmapFont getTinyFont() { return tinyFont; }
     public BitmapFont getWarningFont() {return warningFont; }
+
+    public Color getBannerColor() {return bannerColor; }
+    public Color getBorderColor() {return borderColor; }
 
     @Override
     public void dispose() {
