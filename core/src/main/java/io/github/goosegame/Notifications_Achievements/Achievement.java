@@ -38,6 +38,7 @@ public class Achievement {
 
     // State alterations and checks
     public void obtain() {obtained = true;}
+    public void unobtain() {obtained = false;}
     public boolean isObtained() {return obtained;}
 
     // --- Getters --- //

@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import io.github.goosegame.Items.*;
+import io.github.goosegame.Notifications_Achievements.AchievementTracker;
 import io.github.goosegame.Util.*;
 import io.github.goosegame.WorldObjects.Collider;
 import io.github.goosegame.Entities.Entity;
@@ -58,13 +59,14 @@ public class GameScreen extends Screen {
     private final OrthographicCamera uiCamera = new OrthographicCamera(); // used for Ui view
 
     // Contains all the world objects.
-    private final PickupManager pickupManager = new PickupManager();      // deals with all map pickups
-    private Array<Collider> worldCollision = new Array<>();               // all colliders for buildings
-    private final Array<WorldObject> worldObjects = new Array<>();        // all placed worldObjects - i.e. trees and rocks
+    private final AchievementTracker achievementTracker;
+    private final PickupManager pickupManager;                            // deals with all map pickups
+    private Array<Collider> worldCollision;                               // all colliders for buildings
+    private final Array<WorldObject> worldObjects;                        // all placed worldObjects - i.e. trees and rocks
     private final Inventory inventory;                                    // Expresses all items in inventory - attaches amounts and methods to items
-    private final Array<Goose> geese = new Array<>();                     // all geese
-    private final Array<Entity> entities = new Array<>();                 // all none-Collider entities
-    private final Array<Body> near = new Array<>();
+    private final Array<Goose> geese;                                     // all geese
+    private final Array<Entity> entities;                                 // all none-Collider entities
+    private final Array<Body> near;                                       // used to contain nearby bodies for game logic
     private Player player;                                                // player object
     private  ObjectTable objectTable;
 
@@ -82,9 +84,20 @@ public class GameScreen extends Screen {
     public GameScreen(Main game) {
         super(game);
 
+        // Instantiate Objects with no dependencies
         TiledMap campusMap = game.getCampusMap();
         gameMap = new GameMap(campusMap);
+        achievementTracker = game.getAchievementTracker();
+        pickupManager = new PickupManager();
+        worldObjects = new Array<>();
+        worldCollision = new Array<>();
+        geese = new Array<>();
+        entities = new Array<>();
+        near = new Array<>();
 
+        achievementTracker.reset();
+
+        // Initializing variables based off of objects
         worldWidth = gameMap.getWorldWidth();
         worldHeight = gameMap.getWorldHeight();
         viewportWidth = worldWidth / VIEWPORT_ZOOM;
@@ -92,6 +105,7 @@ public class GameScreen extends Screen {
         worldCentreX = worldWidth / 2f;
         worldCentreY = worldHeight / 2f;
 
+        // Instantiate objects reliant on late defined variables
         inventory = new Inventory(INVENTORY_AMOUNT, game);
         player = new Player(worldCentreX + 10f, worldCentreY + 35f, PLAYER_SCALE, worldWidth, worldHeight, inventory, game.getPlayerIdle(), game.getPlayerToward(), game.getPlayerAway(), game.getPlayerLeft(), game.getPlayerRight());
 
@@ -154,6 +168,7 @@ public class GameScreen extends Screen {
         mainCamera.update();
         viewport = new ExtendViewport(viewportWidth, viewportHeight, mainCamera);
 
+        // Time keeping reset
         gameTimer = 300f;
         graceEnd = gameTimer - GRACE;
         paused = true;
@@ -259,9 +274,24 @@ public class GameScreen extends Screen {
         return true;
     }
 
-    /* Called once a frame.*/
+    /* Called once a frame.
+    * A point to make about how and why some draw methods are inconsistent:
+    *  - some draw methods for objects are not drawn in a batch that starts in game screen.
+    *    This goes for any method that takes both shape renderer and batch.
+    *    This stops any funny business with shape renderer clearing batch
+    *    cache and vice versa.
+    * ----------
+    * - Calling Shape renderer and batch .begin at the same time causes massive issues.
+    *   This is because they both flush each-others batch to the GPU whenever .begin is called.
+    *   To avoid this we use the approach as described above. Also, just do draw batches in chunks where possible.
+    * ----------
+    * - Along this same idea, be very careful of returning early in any method involving drawing.
+    *   It's easy to forget to .end the batch you started - this will cause a very easy to identify crash
+    *   but when the draw calls are nested it can be hard to follow along.
+    * */
     @Override
     public void render(float delta){
+        // We clamp delta to defend against frame spikes and drops.
         float clampedDelta = Math.min(delta, 0.1f);
 
         ScreenUtils.clear(0.2f, 0.5f, 0.3f, 1);
@@ -331,9 +361,8 @@ public class GameScreen extends Screen {
 
 
         // --- Draw Objects --- //
-        batch.begin();
-
         // Draws map pickup items
+        batch.begin();
         pickupManager.draw(batch, mainCamera);
 
         // Draws Placed items
@@ -348,7 +377,6 @@ public class GameScreen extends Screen {
         for (Body body : drawOrder) {
             body.draw(batch);
         }
-
 
         batch.end();
 
@@ -376,7 +404,7 @@ public class GameScreen extends Screen {
         if (Gdx.input.isKeyPressed(Input.Keys.E)) {
             game.getAchievementTracker().completeAchievement("Test");
         }
-        game.getAchievementTracker().draw(delta, batch, shapeRenderer);
+        game.getAchievementTracker().draw(clampedDelta, batch, shapeRenderer);
 
         pickupManager.drawNotifications(clampedDelta, shapeRenderer, batch);
 

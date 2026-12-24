@@ -179,6 +179,7 @@ public class PickupManager {
                 pickup.draw(batch);
             }
         }
+
     }
 
 
