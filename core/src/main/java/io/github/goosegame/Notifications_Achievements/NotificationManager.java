@@ -24,6 +24,11 @@ public class NotificationManager {
         return notifications.remove(notification);
     }
 
+    public void clear() {
+        notifications.clear();
+        currentNotification = null;
+    }
+
     /**
      * Draws notifications one by one until queue is empty -
      * notifications wait for the previous notification to finish

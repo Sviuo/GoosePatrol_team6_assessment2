@@ -13,8 +13,7 @@ import java.io.OptionalDataException;
  */
 public class AchievementTracker {
     // Notification pos
-    private final float x = 0.7f;
-    private final float y = 0.7f;
+    private final float y = 0.8f;
 
     private final NotificationManager notificationManager;
 
@@ -47,6 +46,12 @@ public class AchievementTracker {
         return true;
     }
 
+    public void reset() {
+        for (Achievement achievement : achievements)
+            achievement.unobtain();
+        notificationManager.clear();
+    }
+
     /**
      * Sets an achievement to obtained = true if it exists and is not already obtained.
      * @param title the title by which the achievement is identified
@@ -55,10 +60,10 @@ public class AchievementTracker {
     @Null
     public void completeAchievement(String title) {
         for (Achievement achievement : achievements) {
-            if (achievement.getTitle().equals(title))  {
+            if (achievement != null && achievement.getTitle().equals(title))  {
                 if (!achievement.isObtained()) {
                     achievement.obtain();
-                    notificationManager.queue(new AchievementNotification(x, y, achievement, 2, 3, game));
+                    notificationManager.queue(new AchievementNotification(y, achievement, 2, 3, game));
                 }
             }
         }

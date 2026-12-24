@@ -38,6 +38,8 @@ public class GeneralNotification extends Notification {
         // If timeLeft < 0 drawing finished flag set, else draw
         if (timeLeft <= 0) {
             finishedDrawing = true;
+            batch.end();
+            return;
         }
         else {
             layout.setText(smallFont, message);
