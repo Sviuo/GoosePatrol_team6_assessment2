@@ -16,11 +16,12 @@ import io.github.goosegame.Entities.Entity;
 public class Seeds extends Item {
 
     // Constants
+    private final float MULTI = 1.2f;                     // multiplier for each goose. Makes getting more geese in 1 go beneficial to score.
     private final int SCORE_PER_GOOSE = 10;                // score rewarded for each goose fed
     private static final int MAX_AMOUNT = 5;              // Max amount the player can hold of this item
-    private static final float COOLDOWN = 6f;              // time between uses
+    private static final float COOLDOWN = 5f;              // time between uses
     private static final float PICKUP_RADIUS = 30f;        // range of pickup hitbox
-    private static final float DURATION = 6f;              // item usage duration in seconds
+    private static final float DURATION = 5f;              // item usage duration in seconds
     private static final float BASE_RADIUS = 200f;         // Base radius
     private static final float SCALE = 0.6f;               // Scale - scales radius and texture
 
@@ -55,7 +56,12 @@ public class Seeds extends Item {
 
     @Override
     public int getScore() {
-        return fed.size * SCORE_PER_GOOSE;
+            int score = 0;
+            for (int i = 0; i < fed.size; ++i) {
+                score += SCORE_PER_GOOSE;
+                score *= MULTI;
+            }
+            return score;
     }
 
     /**

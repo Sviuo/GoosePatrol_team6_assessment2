@@ -6,14 +6,15 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Null;
 import io.github.goosegame.Main;
 
-import java.io.OptionalDataException;
 
 /**
  * Keeps track of all achievements
  */
 public class AchievementTracker {
-    // Notification pos
+    // Notification pos - X pos is worked out using width of the notification
     private final float y = 0.8f;
+
+    private int heldScore = 0;      // holds score that has just been gained before adding it to players total
 
     private final NotificationManager notificationManager;
 
@@ -63,7 +64,9 @@ public class AchievementTracker {
             if (achievement != null && achievement.getTitle().equals(title))  {
                 if (!achievement.isObtained()) {
                     achievement.obtain();
+                    heldScore += achievement.getScore();
                     notificationManager.queue(new AchievementNotification(y, achievement, 2, 3, game));
+                    return;
                 }
             }
         }
@@ -77,5 +80,10 @@ public class AchievementTracker {
     }
     public Array<Achievement> getAchievements() {return achievements;}
     public int getAmount() {return achievements.size;}
+    public int claimHeldScore() {
+        int output = heldScore;
+        heldScore = 0;
+        return output;
+    }
 
 }

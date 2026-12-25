@@ -116,8 +116,8 @@ public abstract class Notification {
      * Sets current x and y relative to the screen, decrements timer and keeps oldAlpha
      * stored in variable - which is useful for resting it at the end of drawing for fade implementations
      * @param delta time since last render call
-     * @param batch current draw batch
-     * @param shapeRenderer may or may not be used in certain notification implementations
+     * @param batch current draw batch - can be null
+     * @param shapeRenderer may or may not be used in certain notification implementations - can be null
      */
     public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
         currentX = getCurrentX();

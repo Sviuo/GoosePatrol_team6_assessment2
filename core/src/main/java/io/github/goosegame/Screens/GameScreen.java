@@ -43,7 +43,7 @@ public class GameScreen extends Screen {
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 1.2f;          // scales size of player
     private final float GOOSE_SCALE = 0.7f;           // scales size of geese
-    private final int MAX_GEESE = 100;                // max number of geese to instantiated
+    private final int MAX_GEESE = 150;                // max number of geese to instantiated at ony one time
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
     private final int SEED_PICKUPS = 20;
@@ -73,7 +73,7 @@ public class GameScreen extends Screen {
     // Time keeping
     private float gameTimer;                                            // time left of the game
     private float nextGoose = 0;                                        // time till next goose
-    private final float GOOSE_INTERVAL = 1f;                            // goose spawn interval
+    private final float GOOSE_INTERVAL = 0.4f;                            // goose spawn interval
     private final float GRACE = 3f;                                     // time before geese spawn
     private final float graceEnd;                                       // time stamp where grace ends gameTimer - grace
 
@@ -107,7 +107,7 @@ public class GameScreen extends Screen {
 
         // Instantiate objects reliant on late defined variables
         inventory = new Inventory(INVENTORY_AMOUNT, game);
-        player = new Player(worldCentreX + 10f, worldCentreY + 35f, PLAYER_SCALE, worldWidth, worldHeight, inventory, game.getPlayerIdle(), game.getPlayerToward(), game.getPlayerAway(), game.getPlayerLeft(), game.getPlayerRight());
+        player = new Player(worldCentreX + 10f, worldCentreY + 35f, PLAYER_SCALE, worldWidth, worldHeight, inventory, game.getPlayerIdle(), game.getPlayerToward(), game.getPlayerAway(), game.getPlayerLeft(), game.getPlayerRight(), game);
 
         // Edge colliders for buildings
         float colliderRadius = Math.max(gameMap.getTileWidth(), gameMap.getTileHeight()) / 2f;
@@ -179,7 +179,8 @@ public class GameScreen extends Screen {
      */
     @Override
     public void show() {
-        // not in use right now.
+        // not in use right now. Contains code that should be reset every time this is made the active screen
+        // This is useful if we want to return to the current screen with all objects and assets intact still
     }
 
     /**
@@ -363,7 +364,7 @@ public class GameScreen extends Screen {
         // --- Draw Objects --- //
         // Draws map pickup items
         batch.begin();
-        pickupManager.draw(batch, mainCamera);
+        pickupManager.draw(clampedDelta, batch, mainCamera);
 
         // Draws Placed items
         if (heldItems != null) {
@@ -375,7 +376,7 @@ public class GameScreen extends Screen {
 
         // Draws Bodies in order they are on screen
         for (Body body : drawOrder) {
-            body.draw(batch);
+            body.draw(clampedDelta, batch);
         }
 
         batch.end();
@@ -401,12 +402,18 @@ public class GameScreen extends Screen {
         // Shape renderer UI
         inventory.drawSlots(shapeRenderer, batch);
 
+        // Code for a dummy achievement for testing
         if (Gdx.input.isKeyPressed(Input.Keys.E)) {
             game.getAchievementTracker().completeAchievement("Test");
         }
+
+        // Draws all pickup notifications
+        pickupManager.drawNotifications(clampedDelta, shapeRenderer, batch);
+        player.drawNotifications(clampedDelta, batch);
         game.getAchievementTracker().draw(clampedDelta, batch, shapeRenderer);
 
-        pickupManager.drawNotifications(clampedDelta, shapeRenderer, batch);
+        // Adds any heldScore to player
+        player.addAchieveScore(game.getAchievementTracker().claimHeldScore());
 
         // Batch UI
         batch.begin();

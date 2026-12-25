@@ -60,8 +60,8 @@ public class Inventory {
      * @param screenScale scale to resize with based on screen
      */
     public void resize(float screenScale) {
-        BORDER = (int) (15 * screenScale);
-        SLOT_SIZE = (int) (100f * screenScale);
+        BORDER = (int) (18 * screenScale);
+        SLOT_SIZE = (int) (120f * screenScale);
         slot_x = BORDER;
         slot_y = BORDER;
         SPACING = SLOT_SIZE + BORDER;
@@ -282,12 +282,24 @@ public class Inventory {
                 tinyFont.draw(
                     batch,
                     layout,
-                    slot_x + (i * SPACING) + BORDER,
-                    slot_y + BORDER + layout.height
+                    slot_x + (i * SPACING) + BORDER/2f,
+                    slot_y + layout.height + BORDER/2f
                 );
             }
         }
-        batch.end();
-    }
 
+        batch.end();
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        for (int i = 0; i < items.size; ++i) {
+            if (items.get(i) == null) continue;
+            Item item = items.get(i);
+            shapeRenderer.setColor(item.getRatioCooldown(), 1 - item.getRatioCooldown(), 0, 0.5f);
+            shapeRenderer.rect(slot_x + (getIndex(item) * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE*item.getRatioCooldown());
+        }
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+        // Test cooldown slider works and is red -> yellow -> green
+    }
 }

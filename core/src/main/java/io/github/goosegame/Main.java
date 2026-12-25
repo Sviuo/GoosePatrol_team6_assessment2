@@ -83,7 +83,8 @@ public class Main extends Game {
         // New AchievementTracker object and achievement additions
         trophyTexture = new Texture("trophy.png");
         achievementTracker = new AchievementTracker(this);
-        achievementTracker.add(new Achievement("Test", "This is just a test to see how the achievement implementation works as of right now and also how long the description can be.", 100, trophyTexture ));
+        achievementTracker.add(new Achievement("Test", "This is just a test to see how the achievement implementation works as of right now and also how long the description can be.",
+            100, trophyTexture ));
 
         // Load each asset once
         gooseToward = new Texture("Entities/goose_towards.png");
@@ -113,9 +114,9 @@ public class Main extends Game {
         FreeTypeFontGenerator generator = TextUtil.createGenerator("TTFont.ttf");
         layout = new GlyphLayout();
         bigFont = TextUtil.getFont(generator, Color.WHITE, 100);
-        smallFont = TextUtil.getFont(generator, Color.WHITE, 35);
-        tinyFont = TextUtil.getFont(generator, Color.WHITE, 24);
-        warningFont = TextUtil.getFont(generator, Color.RED, 30);
+        smallFont = TextUtil.getFont(generator, Color.WHITE, 34);
+        tinyFont = TextUtil.getFont(generator, Color.WHITE, 25);
+        warningFont = TextUtil.getFont(generator, Color.RED, 34);
         generator.dispose();
 
         // Colors

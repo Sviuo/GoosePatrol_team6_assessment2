@@ -1,6 +1,5 @@
 package io.github.goosegame.Notifications_Achievements;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import io.github.goosegame.Main;
@@ -25,7 +24,8 @@ public class GeneralNotification extends Notification {
      * @param batch current draw batch
      */
     @Override
-    public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
+    public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch)  throws IllegalArgumentException{
+        if (batch == null) throw new IllegalArgumentException("Null not expected for batch in this method.");
         batch.begin();
         super.draw(delta, shapeRenderer, batch);
         oldAlpha = smallFont.getColor().a;

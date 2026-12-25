@@ -15,11 +15,12 @@ import io.github.goosegame.Entities.Entity;
 public class Megaphone extends Item {
 
     // Constants
+    private final float MULTI = 1.2f;                     // multiplier for each goose. Makes getting more geese in 1 go beneficial to score.
     private final int SCORE_PER_GOOSE = 10;               // score rewarded for each scared goose
     private static final int MAX_AMOUNT = 10;
     private static final float SCALE = 0.6f;              // scale - scales radius and texture
     private static final float DURATION = 2f;             // duration of placed megaphone
-    private static final float COOLDOWN = 6f;             // cooldown in seconds
+    private static final float COOLDOWN = 5f;             // cooldown in seconds
     private final static float PICKUP_RADIUS = 30f;       // range of pickup hitbox
     private static final float BASE_RADIUS = 200f;        // Base Area of effect radius - gets scaled
     private static final float SCARE_TIME = 2.25f;        // time goose is scared for
@@ -84,7 +85,12 @@ public class Megaphone extends Item {
      */
     @Override
     public int getScore() {
-        return scared.size * SCORE_PER_GOOSE;
+        int score = 0;
+        for (int i = 0; i < scared.size; ++i) {
+            score += SCORE_PER_GOOSE;
+            score *= MULTI;
+        }
+        return score;
     }
 
     @Override

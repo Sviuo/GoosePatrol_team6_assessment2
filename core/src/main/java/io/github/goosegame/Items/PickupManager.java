@@ -26,6 +26,8 @@ import io.github.goosegame.WorldObjects.WorldObject;
 public class PickupManager {
     // Max spawn attempts for each pickup - stop while loops from causing game to hang
     private static final int MAX_SPAWN_ATTEMPTS = 50;
+    private final float COOLDOWN = 2.7f;                  // time before another false pickup can be attempted
+    private float cooldown;
 
     // Notifications
     // For inventory warnings
@@ -152,17 +154,21 @@ public class PickupManager {
             pickup.update(delta);
 
             // Attempts pickup - if inventory full pickup stays and warningNotif is sent
-            if (pickup.getCooldown() <= 0 && pickup.tryCollect(player, inventory)) {
+            if (pickup.tryCollect(player, inventory)) {
                 if (pickup.isCollected()) {
                     pickups.removeIndex(i);
                     if (pickup.getAccepted() > 1) pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + "Items";
                     else pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + " Item";
                     addNotif(generalNotifications, game, pickup, pickupMessage);
                 }
-                else if (!pickup.justPickedUp())
-                    if (pickup.getAccepted() > 1) warningMessage = "Can't pick up x" + pickup.getAccepted() + " " + pickup.getItem() + "s, Max: " + pickup.getItem().getMAX_AMOUNT();
-                    else warningMessage = "Can't pick up x" + pickup.getAmount() + " " + pickup.getItem() + ", Max: " + pickup.getItem().getMAX_AMOUNT();
+                else if (!pickup.justPickedUp() && cooldown <= 0) {
+                    cooldown = COOLDOWN;
+                    if (pickup.getAccepted() > 1)
+                        warningMessage = "Can't pick up x" + pickup.getAccepted() + " " + pickup.getItem() + "s, Max: " + pickup.getItem().getMAX_AMOUNT();
+                    else
+                        warningMessage = "Can't pick up x" + pickup.getAmount() + " " + pickup.getItem() + ", Max: " + pickup.getItem().getMAX_AMOUNT();
                     addWarningNotif(warningNotifications, game, pickup, warningMessage);
+                }
             }
         }
     }
@@ -172,11 +178,11 @@ public class PickupManager {
      * @param batch current draw batch
      * @param camera current camera
      */
-    public void draw(SpriteBatch batch, OrthographicCamera camera) {
+    public void draw(float delta, SpriteBatch batch, OrthographicCamera camera) {
         for (int i = 0; i < pickups.size; ++i) {
             MapPickup pickup = pickups.get(i);
             if (!ObjectOperations.isOffScreen(pickup, camera)) {
-                pickup.draw(batch);
+                pickup.draw(delta, batch);
             }
         }
 
@@ -210,7 +216,7 @@ public class PickupManager {
      */
     public void addWarningNotif(NotificationManager manager, Main game, MapPickup pickup, String message) {
         if (manager == null || message == null || game == null || pickup == null) return;
-        manager.queue(new WarningNotification(warningXPos, warningYPos, message, 1.5f, 2f, game));
+        manager.queue(new WarningNotification(warningXPos, warningYPos, message, 1f, 1.5f, game));
     }
 
     /**
@@ -218,7 +224,7 @@ public class PickupManager {
      */
     public void addNotif(NotificationManager manager, Main game, MapPickup pickup, String message) {
         if (manager == null || message == null || game == null || pickup == null) return;
-        manager.queue(new GeneralNotification(notifXPos, notifYPos, message, 1.5f, 2f, game));
+        manager.queue(new GeneralNotification(notifXPos, notifYPos, message, 1f, 1.5f, game));
     }
 
     /**
