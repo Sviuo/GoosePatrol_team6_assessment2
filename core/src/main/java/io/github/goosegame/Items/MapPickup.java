@@ -12,7 +12,6 @@ import io.github.goosegame.Util.Body;
  */
 public class MapPickup extends Body {
     // Constants
-    private final float COOLDOWN = 4f;                  // time before another pickup can be attempted
     private static final float BOB_SPEED = 3f;          // speed of bobing effect
     private static final float BOB_HEIGHT = 2f;         // height of bobing effect
 
@@ -73,8 +72,6 @@ public class MapPickup extends Body {
             return false;
         }
 
-        cooldown = COOLDOWN;
-
         accepted = inventory.addItem(item, amount);
         justPickedUp = accepted > 0;
         if (justPickedUp) {
@@ -89,7 +86,7 @@ public class MapPickup extends Body {
      * @param batch current draw batch
      */
     @Override
-    public void draw(SpriteBatch batch) {
+    public void draw(float delta, SpriteBatch batch) {
         if (drawnTexture != null && amount > 0) {
             batch.draw(drawnTexture,
                 hitbox.x - (drawSize / 2f),

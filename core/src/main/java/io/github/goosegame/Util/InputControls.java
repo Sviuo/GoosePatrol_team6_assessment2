@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 
 /**
  * Gets inputs as to not need messy longer references to Gdx libraries
+ * Slightly redundant.
  */
 public class InputControls {
     public static boolean enterPressed() {

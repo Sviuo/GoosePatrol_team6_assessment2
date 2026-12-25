@@ -33,7 +33,7 @@ public abstract class Body {
      * If texture present, it's drawn on screen centered over hitbox
      * @param batch current draw batch
      */
-    public void draw(SpriteBatch batch) {
+    public void draw(float delta, SpriteBatch batch) {
         if (drawnTexture != null) {
             batch.draw(drawnTexture, getX(), getY(), getWidth(), getHeight());
         }

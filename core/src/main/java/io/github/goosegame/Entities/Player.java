@@ -3,30 +3,58 @@ package io.github.goosegame.Entities;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Item;
+import io.github.goosegame.Main;
+import io.github.goosegame.Notifications_Achievements.GeneralNotification;
+import io.github.goosegame.Notifications_Achievements.NotificationManager;
+import io.github.goosegame.Notifications_Achievements.WarningNotification;
 
 public class Player extends Entity {
 
-    private int eventScore;
-    private int itemScore;
-    private boolean slowed;
+    // Scoring
+    private int currentScore;                                                     // current score of player
+    private int achieveScore;                                                     // accumulated score from achievements
+    private int eventScore;                                                       // accumulated score from events
+    private int itemScore;                                                        // accumulated score from item usage
 
-    private final float worldWidth;
-    private final float worldHeight;
-    private final Inventory inventory;                   // players inventory
+    // World attributes
+    private final float worldWidth;                                               // current worldWidth
+    private final float worldHeight;                                              // current worldHeight
 
-    // Player Constants
+    // Local references
+    private final Main game;                                                      // local reference to Main
+    private final Inventory inventory;                                            // players inventory
+
+    // Notification related variables
+    private float invalidInputCooldown = 0;                                       // prevents the player from making too many invalid inputs and causing lots of notifications
+    private String warningMessage;                                                // message warning
+    private final NotificationManager warningNotifications;                       // player triggered warnings
+    private final float warningXPos = 0.5f;                                       // relative pos 0.0 to 1.0
+    private final float warningYPos = 0.68f;                                      // relative pos 0.0 to 1.0
+
+    private String scoreMessage;                                                  // score change amount
+    private final NotificationManager scoreNotifications;                         // score change notifications
+    private final float scoreXPos = 0.45f;                                         // relative pos 0.0 to 1.0
+    private final float scoreYPos = 0.45f;                                         // relative pos 0.0 to 1.0
+
+    // Player specific Constants/ Attributes
     private static final float BASE_RADIUS = 7f;         // base radius - is scaled by constructor
     private static final float SLOWED_MULTI = 0.7f;      // slowness multiplier
     private static final float SPEED = 100f;             // base speed
+    private boolean slowed;                              // true when player is slowed
+
 
     /**
      * Default start pos is (0,0)
      * @param scale scale of player - scales hitbox too
      */
-    public Player(float startX, float startY, float scale, float worldWidth, float worldHeight, Inventory inventory, Texture idle_sheet, Texture toward_sheet, Texture away_sheet, Texture left_sheet, Texture right_sheet) {
+    public Player(float startX, float startY, float scale, float worldWidth, float worldHeight, Inventory inventory, Texture idle_sheet, Texture toward_sheet, Texture away_sheet, Texture left_sheet, Texture right_sheet, Main game) {
         super(startX, startY, BASE_RADIUS, scale);
+        warningNotifications = new NotificationManager();
+        scoreNotifications = new NotificationManager();
+        this.game = game;
         this.worldWidth = worldWidth;
         this.worldHeight = worldHeight;
         this.inventory = inventory;
@@ -41,6 +69,16 @@ public class Player extends Entity {
     // --- Methods --- //
     @Override
     public void update(float delta) {
+        if (invalidInputCooldown > 0) invalidInputCooldown -= delta;
+
+        // Checks for score change and makes a notification of it if there is a change
+        if (currentScore != getScore()) {
+            // Sets pos to a 0.2x0.2 region on the centre of the screen
+            scoreMessage = Integer.toString(getScore() - currentScore);
+            if (getScore() > currentScore) scoreMessage = "+" + scoreMessage;
+            scoreNotifications.queue(new GeneralNotification(scoreXPos + (float)Math.random()/10f , scoreYPos + (float)Math.random()/10f, scoreMessage, 0.8f, 1.2f, game));
+        }
+        currentScore = getScore();
 
         // Gets current speed
         float speed = slowed ? SPEED * SLOWED_MULTI : SPEED;
@@ -52,7 +90,12 @@ public class Player extends Entity {
                 if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + i)) {
                     Item item = inventory.getItemAt(i);
                     if (item != null && item.getAmount() > 0) {
-                        item.useItem();
+                        if (item.getCooldown() > 0 && invalidInputCooldown <= 0) {
+                            invalidInputCooldown = 2f;
+                            warningMessage = "Item is on Cooldown";
+                            warningNotifications.queue(new WarningNotification(warningXPos, warningYPos, warningMessage, 1.5f, 2f, game));
+                        } else if (item.getCooldown() <= 0 )
+                            item.useItem();
                     }
                 }
             }
@@ -95,7 +138,10 @@ public class Player extends Entity {
         clampToWorld(worldWidth, worldHeight);
     }
 
-
+    public void drawNotifications(float delta, SpriteBatch batch) {
+        warningNotifications.draw(delta, null, batch);
+        scoreNotifications.draw(delta, null, batch);
+    }
 
     public void setSlowed(boolean slowed) {
         this.slowed = slowed;
@@ -115,7 +161,9 @@ public class Player extends Entity {
      */
     public void addItemScore(int amount) {itemScore += amount;}
 
+    public void addAchieveScore(int amount) {achieveScore += amount; }
+
     public int getScore() {
-        return itemScore + eventScore;
+        return itemScore + eventScore + achieveScore;
     }
 }

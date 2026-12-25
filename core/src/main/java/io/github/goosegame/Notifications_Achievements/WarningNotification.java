@@ -25,6 +25,8 @@ public class WarningNotification extends Notification{
      */
     @Override
     public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
+        if (batch == null) throw new IllegalArgumentException("Null not expected for batch in this method.");
+
         batch.begin();
         super.draw(delta, shapeRenderer, batch);
         oldAlpha = warningFont.getColor().a;

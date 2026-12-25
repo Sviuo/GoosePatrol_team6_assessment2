@@ -61,9 +61,10 @@ public class AchievementNotification extends Notification{
      * @param shapeRenderer shape renderer draw batch
      */
     @Override
-    public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) {
+    public void draw(float delta, ShapeRenderer shapeRenderer, SpriteBatch batch) throws IllegalArgumentException{
+        if (shapeRenderer == null || batch == null) throw new IllegalArgumentException("Null not expected in this method.");
         width = Gdx.graphics.getWidth()/2.8f;
-        height = Gdx.graphics.getHeight()/7.5f;
+        height = Gdx.graphics.getHeight()/7.2f;
         border = Math.min(width, height)/10f;
         originalX = (Gdx.graphics.getWidth() - width) / Gdx.graphics.getWidth();
         iconSize = height - (border*2);

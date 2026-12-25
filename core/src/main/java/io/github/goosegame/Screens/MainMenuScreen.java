@@ -12,14 +12,14 @@ public class MainMenuScreen extends Screen {
     private float x = WINDOW_WIDTH/2f;
     private float y = WINDOW_HEIGHT/2f;
 
-    private int border = 7;
+    private int border = (int)(10 * ScreenUtil.screenScale());
 
-    private String title = "GOOSE GAME";
-    private String exitTxt = "Exit";
-    private String lbTxt = "Leaderboard";
-    private String playTxt = "Play";
+    private final String title = "GOOSE GAME";
+    private final String exitTxt = "Exit";
+    private final String lbTxt = "Leaderboard";
+    private final String playTxt = "Play";
 
-    private int gap = 60 + border;
+    private final int GAP = (int)(90*ScreenUtil.screenScale()) + border;
 
     private final Array<Button> buttons = new Array<>();
     private final Button exitButton;
@@ -29,13 +29,14 @@ public class MainMenuScreen extends Screen {
     public MainMenuScreen(Main game) {
         super(game);
 
-        playButton = new Button(x, y,7, Color.OLIVE, playTxt, game);
-        LBButton = new Button(x, y, 7, Color.OLIVE, lbTxt, game);
-        exitButton = new Button(x, y, 7, Color.OLIVE, exitTxt, game);
+        playButton = new Button(x, y,border, Color.OLIVE, playTxt, game);
+        LBButton = new Button(x, y, border, Color.OLIVE, lbTxt, game);
+        exitButton = new Button(x, y, border, Color.OLIVE, exitTxt, game);
 
-        buttons.add(exitButton);
-        buttons.add(LBButton);
         buttons.add(playButton);
+        buttons.add(LBButton);
+        buttons.add(exitButton);
+
 
     }
 
@@ -55,7 +56,7 @@ public class MainMenuScreen extends Screen {
         batch.end();
 
         for (Button button : buttons) {
-            y -= gap * ScreenUtil.screenScale();
+            y -= GAP * ScreenUtil.screenScale();
             button.newPos(x - button.getWidth()/2f, y);
             button.draw(shapeRenderer, batch);
         }
@@ -66,9 +67,9 @@ public class MainMenuScreen extends Screen {
         if (playButton.isActivated())
             game.setScreen(new GameScreen(game));
 
-        if (LBButton.isActivated()) {
-            // go to leaderboard W.I.P
-        }
+//        if (LBButton.isActivated()) {
+//            // go to leaderboard W.I.P
+//        }
 
     }
 }
