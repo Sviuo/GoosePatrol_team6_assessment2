@@ -1,0 +1,7 @@
+[
+  { "name": "Alice", "score": 420, "time": 185 },
+  { "name": "Bob", "score": 310, "time": 210 },
+  { "name": "Sam", "score": 240, "time": 240 },
+  { "name": "Jo",  "score": 150, "time": 275 },
+  { "name": "Lee", "score": 90,  "time": 295 }
+]
