@@ -67,9 +67,9 @@ public class MainMenuScreen extends Screen {
         if (playButton.isActivated())
             game.setScreen(new GameScreen(game));
 
-//        if (LBButton.isActivated()) {
-//            // go to leaderboard W.I.P
-//        }
+        if (LBButton.isActivated()) {
+            game.setScreen(new LeaderboardScreen(game));
+        }
 
     }
 }

@@ -82,8 +82,8 @@ public class Button {
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
 
-        if (hovering) shapeRenderer.setColor(color.r+0.25f, color.g+0.25f, color.b +0.25f, color.a);
-        else shapeRenderer.setColor(color.r+0.1f, color.g+0.1f, color.b+0.1f, color.a);
+        if (hovering) shapeRenderer.setColor(color.r+0.2f, color.g+0.2f, color.b +0.2f, color.a);
+        else shapeRenderer.setColor(color);
         shapeRenderer.rect(x, y, width, height);
         shapeRenderer.rect(x + border, y + border, width - border *2, height - border *2);
 

@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import io.github.goosegame.LeaderboardHandling.Leaderboard;
 import io.github.goosegame.Notifications_Achievements.Achievement;
 import io.github.goosegame.Notifications_Achievements.AchievementTracker;
 import io.github.goosegame.Screens.MainMenuScreen;
@@ -26,6 +27,7 @@ public class Main extends Game {
     // --- Objects --- //
     private Texture trophyTexture;
     private AchievementTracker achievementTracker;
+    private Leaderboard leaderboard;
 
     // --- Entity textures --- //
     // Goose
@@ -85,6 +87,9 @@ public class Main extends Game {
         achievementTracker = new AchievementTracker(this);
         achievementTracker.add(new Achievement("Test", "This is just a test to see how the achievement implementation works as of right now and also how long the description can be.",
             100, trophyTexture ));
+
+        // Leaderboard
+        leaderboard = new Leaderboard();
 
         // Load each asset once
         gooseToward = new Texture("Entities/goose_towards.png");
@@ -159,7 +164,9 @@ public class Main extends Game {
 
     public TiledMap getCampusMap() { return campusMap; }
 
-    public GlyphLayout getLayout() {return layout;}
+    public GlyphLayout getLayout() {return layout; }
+
+    public Leaderboard getLeaderboard() {return leaderboard; }
 
     public AchievementTracker getAchievementTracker() {return achievementTracker;}
 
