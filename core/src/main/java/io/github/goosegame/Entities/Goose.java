@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Null;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Util.Body;
+import io.github.goosegame.Util.ObjectOperations;
 
 public class Goose extends Entity {
     // Goose pathfinding

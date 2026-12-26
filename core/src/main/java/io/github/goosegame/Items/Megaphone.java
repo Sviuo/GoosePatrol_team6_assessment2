@@ -1,5 +1,6 @@
 package io.github.goosegame.Items;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import io.github.goosegame.Util.ObjectTable;
@@ -15,7 +16,7 @@ import io.github.goosegame.Entities.Entity;
 public class Megaphone extends Item {
 
     // Constants
-    private final float MULTI = 1.2f;                     // multiplier for each goose. Makes getting more geese in 1 go beneficial to score.
+    private final float MULTI = 0.1f;                    // multiplier added for each goose. Makes getting more geese in 1 go beneficial to score.
     private final int SCORE_PER_GOOSE = 10;               // score rewarded for each scared goose
     private static final int MAX_AMOUNT = 10;
     private static final float SCALE = 0.6f;              // scale - scales radius and texture
@@ -23,7 +24,7 @@ public class Megaphone extends Item {
     private static final float COOLDOWN = 5f;             // cooldown in seconds
     private final static float PICKUP_RADIUS = 30f;       // range of pickup hitbox
     private static final float BASE_RADIUS = 200f;        // Base Area of effect radius - gets scaled
-    private static final float SCARE_TIME = 2.25f;        // time goose is scared for
+    private static final float SCARE_TIME = 4f;         // time goose is scared for - geese closer to edge of radius scared for less time proportionally
 
     // Objects and global variables
     private final float radius = BASE_RADIUS * SCALE;     // scaled radius
@@ -68,7 +69,7 @@ public class Megaphone extends Item {
                     if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
                         if (!goose.isScared()) {
                             // Only Scares a goose once - goose not scared whilst already scared
-                            goose.scare(SCARE_TIME);
+                            goose.scare(SCARE_TIME * (1 - (movingRadius/radius)));
                             if (!scared.contains(goose, true))
                                 scared.add(goose);
                         }
@@ -86,10 +87,14 @@ public class Megaphone extends Item {
     @Override
     public int getScore() {
         int score = 0;
+        float currentMultiplier = 1;
         for (int i = 0; i < scared.size; ++i) {
-            score += SCORE_PER_GOOSE;
-            score *= MULTI;
+            score += (int)(SCORE_PER_GOOSE * currentMultiplier);
+            currentMultiplier += MULTI;
         }
+        Gdx.app.log("Score", score + " points");
+        Gdx.app.log("Got with megaphone" , scared.size + " geese");
+        Gdx.app.log("Multiplier reached", "x" + currentMultiplier + "\n\n");
         return score;
     }
 

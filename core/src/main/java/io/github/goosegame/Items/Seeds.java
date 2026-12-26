@@ -1,5 +1,6 @@
 package io.github.goosegame.Items;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import io.github.goosegame.Util.ObjectTable;
@@ -16,9 +17,9 @@ import io.github.goosegame.Entities.Entity;
 public class Seeds extends Item {
 
     // Constants
-    private final float MULTI = 1.2f;                     // multiplier for each goose. Makes getting more geese in 1 go beneficial to score.
+    private final float MULTI = 0.1f;                     // multiplier for each goose. Makes getting more geese in 1 go beneficial to score.
     private final int SCORE_PER_GOOSE = 10;                // score rewarded for each goose fed
-    private static final int MAX_AMOUNT = 5;              // Max amount the player can hold of this item
+    private static final int MAX_AMOUNT = 5;               // Max amount the player can hold of this item
     private static final float COOLDOWN = 5f;              // time between uses
     private static final float PICKUP_RADIUS = 30f;        // range of pickup hitbox
     private static final float DURATION = 5f;              // item usage duration in seconds
@@ -56,12 +57,16 @@ public class Seeds extends Item {
 
     @Override
     public int getScore() {
-            int score = 0;
-            for (int i = 0; i < fed.size; ++i) {
-                score += SCORE_PER_GOOSE;
-                score *= MULTI;
-            }
-            return score;
+        int score = 0;
+        float currentMultiplier = 1.0f;
+        for (int i = 0; i < fed.size; ++i) {
+            score += (int)(SCORE_PER_GOOSE * currentMultiplier);
+            currentMultiplier += MULTI;
+        }
+        Gdx.app.log("Score", score + " points");
+        Gdx.app.log("Got with seeds" , fed.size + " geese");
+        Gdx.app.log("Multiplier reached", "x" + currentMultiplier + "\n\n");
+        return score;
     }
 
     /**
