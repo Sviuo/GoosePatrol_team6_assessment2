@@ -85,6 +85,7 @@ public abstract class Screen extends ScreenAdapter {
      */
     @Override
     public void render(float delta) {
+        screenFunctionality();
         ScreenUtils.clear(0.2f, 0.5f, 0.3f, 1);
         mainCamera.setToOrtho(false, WINDOW_WIDTH, WINDOW_HEIGHT);
         viewport.setCamera(mainCamera);

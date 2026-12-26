@@ -12,14 +12,14 @@ public class MainMenuScreen extends Screen {
     private float x = WINDOW_WIDTH/2f;
     private float y = WINDOW_HEIGHT/2f;
 
-    private int border = (int)(12 * ScreenUtil.screenScale());
+    private int border = (int)(15 * ScreenUtil.screenScale());
 
     private final String title = "GOOSE GAME";
     private final String exitTxt = "Exit";
     private final String lbTxt = "Leaderboard";
     private final String playTxt = "Play";
 
-    private final int GAP = (int)(90*ScreenUtil.screenScale()) + border;
+    private final int GAP = (int)(120*ScreenUtil.screenScale()) + border;
 
     private final Array<Button> buttons = new Array<>();
     private final Button exitButton;
@@ -52,7 +52,7 @@ public class MainMenuScreen extends Screen {
         batch.begin();
         //places text above the screen center Y
         layout.setText(bigFont, title);
-        bigFont.draw(batch, layout, x - layout.width/2f, y + layout.height);
+        bigFont.draw(batch, layout, x - layout.width/2f, y + layout.height*1.4f);
         batch.end();
 
         for (Button button : buttons) {
