@@ -25,9 +25,5 @@ public class WinScreen extends Screen {
         smallFont.draw(batch, layout, WINDOW_WIDTH /2f - layout.width/2f, WINDOW_HEIGHT /2f - layout.height*3);
         batch.end();
 
-        screenFunctionality();
-        if (InputControls.enterPressed()) {
-            game.switchScreen(new GameScreen(game));
-        };
     }
 }
