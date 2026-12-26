@@ -12,7 +12,7 @@ public class MainMenuScreen extends Screen {
     private float x = WINDOW_WIDTH/2f;
     private float y = WINDOW_HEIGHT/2f;
 
-    private int border = (int)(10 * ScreenUtil.screenScale());
+    private int border = (int)(12 * ScreenUtil.screenScale());
 
     private final String title = "GOOSE GAME";
     private final String exitTxt = "Exit";
@@ -29,7 +29,7 @@ public class MainMenuScreen extends Screen {
     public MainMenuScreen(Main game) {
         super(game);
 
-        playButton = new Button(x, y,border, Color.OLIVE, playTxt, game);
+        playButton = new Button(x, y, border, Color.OLIVE, playTxt, game);
         LBButton = new Button(x, y, border, Color.OLIVE, lbTxt, game);
         exitButton = new Button(x, y, border, Color.OLIVE, exitTxt, game);
 

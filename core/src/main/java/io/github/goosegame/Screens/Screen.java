@@ -91,6 +91,7 @@ public abstract class Screen extends ScreenAdapter {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         shapeRenderer.setProjectionMatrix(viewport.getCamera().combined);
 
+        // Inverts mouse Y as getY gives the mouse Y relative to the top of the screen not the bottom
         mouseX = Gdx.input.getX();
         mouseY = WINDOW_HEIGHT - Gdx.input.getY();
     }

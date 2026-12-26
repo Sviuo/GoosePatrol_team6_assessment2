@@ -43,6 +43,7 @@ public class GameScreen extends Screen {
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 1.2f;          // scales size of player
     private final float GOOSE_SCALE = 0.7f;           // scales size of geese
+    private final int GEESE_TO_DISPERSE = 1000;       // number of geese needed to be dispersed to win
     private final int MAX_GEESE = 150;                // max number of geese to instantiated at ony one time
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
@@ -71,9 +72,10 @@ public class GameScreen extends Screen {
     private  ObjectTable objectTable;
 
     // Time keeping
-    private float gameTimer;                                            // time left of the game
+    private int geeseDispersed = 0;                                   // current number of geese dispersed
+    private float gameTimer = 0;                                        // time left of the game
     private float nextGoose = 0;                                        // time till next goose
-    private final float GOOSE_INTERVAL = 0.4f;                            // goose spawn interval
+    private final float GOOSE_INTERVAL = 0.4f;                          // goose spawn interval
     private final float GRACE = 3f;                                     // time before geese spawn
     private final float graceEnd;                                       // time stamp where grace ends gameTimer - grace
 
@@ -168,6 +170,9 @@ public class GameScreen extends Screen {
         mainCamera.update();
         viewport = new ExtendViewport(viewportWidth, viewportHeight, mainCamera);
 
+        // Resets dispersed geese
+        geeseDispersed = 0;
+
         // Time keeping reset
         gameTimer = 300f;
         graceEnd = gameTimer - GRACE;
@@ -217,7 +222,14 @@ public class GameScreen extends Screen {
         for (Entity entity : entities) {
             entity.update(delta);
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
+            // CHECKED FOR GEESE TO BE DISPERSED HERE - based off whatever condition needed
             if (entity instanceof Goose goose) {
+                // If scared and offScreen remove and increment dispersed
+                if (goose.isScared() && ObjectOperations.isOffScreen(goose, mainCamera)) {
+                    geese.removeValue(goose, true);
+                    incrementDispersedGeese();
+                }
+
                 // Game-over when caught by a goose
                 if (goose.overlaps(player) && !Main.DEBUG) {
                     game.switchScreen(new GameOverScreen(game, "A goose caught you"));
@@ -298,9 +310,15 @@ public class GameScreen extends Screen {
         ScreenUtils.clear(0.2f, 0.5f, 0.3f, 1);
         screenFunctionality();
 
-        // win
+        // time out loss
         if (gameTimer <= 0) {
-            game.switchScreen(new WinScreen(game, "Survived 5 minutes!"));
+            game.switchScreen(new GameOverScreen(game, "You Ran Out of Time."));
+            return;
+        }
+
+        // win
+        if (geeseDispersed >= GEESE_TO_DISPERSE) {
+            game.switchScreen(new WinScreen(game, "The Remaining Geese Were Terrified and Ran Away"));
             return;
         }
 
@@ -419,8 +437,11 @@ public class GameScreen extends Screen {
         batch.begin();
         layout.setText(smallFont, "Time Remaining: " + (int) gameTimer);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding);
-        layout.setText(smallFont, "Score: " + player.getScore());
+        layout.setText(smallFont, "Geese Dispersed: " + geeseDispersed + " / " + GEESE_TO_DISPERSE);
         smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding - layout.height * 2);
+        layout.setText(smallFont, "Score: " + player.getScore());
+        smallFont.draw(batch, layout, padding, WINDOW_HEIGHT - padding - layout.height * 4);
+
         batch.end();
 
         // Paused Overlay
@@ -445,6 +466,11 @@ public class GameScreen extends Screen {
             batch.end();
         }
     }
+
+    /**
+     * Increments geese dispersed by 1
+     */
+    public void incrementDispersedGeese() { geeseDispersed ++;}
 
     /**
      * Creates a seed item

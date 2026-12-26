@@ -21,7 +21,7 @@ import io.github.goosegame.Util.TextUtil;
  */
 public class Main extends Game {
 
-    public static final boolean DEBUG = false;
+    public static final boolean DEBUG = true;
 
     // --- Objects --- //
     private Texture trophyTexture;
@@ -113,10 +113,10 @@ public class Main extends Game {
         // Generating Fonts
         FreeTypeFontGenerator generator = TextUtil.createGenerator("TTFont.ttf");
         layout = new GlyphLayout();
-        bigFont = TextUtil.getFont(generator, Color.WHITE, 100);
-        smallFont = TextUtil.getFont(generator, Color.WHITE, 34);
-        tinyFont = TextUtil.getFont(generator, Color.WHITE, 25);
-        warningFont = TextUtil.getFont(generator, Color.RED, 34);
+        bigFont = TextUtil.getFont(generator, Color.WHITE, 100, 6f, Color.BLACK);
+        smallFont = TextUtil.getFont(generator, Color.WHITE, 34, 4f, Color.BLACK);
+        tinyFont = TextUtil.getFont(generator, Color.WHITE, 25, 2f, Color.BLACK);
+        warningFont = TextUtil.getFont(generator, Color.RED, 34, 4f, Color.BLACK);
         generator.dispose();
 
         // Colors

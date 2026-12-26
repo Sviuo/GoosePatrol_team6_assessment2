@@ -16,9 +16,9 @@ public class TextUtil {
      * @param size desired size of produced bitmap font
      * @return bitmap font
      */
-    public static BitmapFont getFont(String fontPath, Color color, int size) {
-        FreeTypeFontGenerator generator = createGenerator(fontPath); // gets font generator
-        BitmapFont font = getFont(generator, color, size);           // takes params with ttf font to generate bitmap font
+    public static BitmapFont getFont(String fontPath, Color color, int size, float borderWidth, Color borderColor) {
+        FreeTypeFontGenerator generator = createGenerator(fontPath);                 // gets font generator
+        BitmapFont font = getFont(generator, color, size, borderWidth, borderColor); // takes params with ttf font to generate bitmap font
         generator.dispose();
 
         return font;
@@ -29,12 +29,20 @@ public class TextUtil {
      * @param generator generator to create the bitmap font
      * @param color desired color of produced bitmap font
      * @param size desired size of produced bitmap font
+     * @param borderWidth can be 0, draws a border around a font
+     * @param borderColor can be null, draws a border around a font
      * @return bitmap font
      */
-    public static BitmapFont getFont(FreeTypeFontGenerator generator, Color color, int size) {
+    public static BitmapFont getFont(FreeTypeFontGenerator generator, Color color, int size, float borderWidth, Color borderColor) {
         FreeTypeFontGenerator.FreeTypeFontParameter fontParam = new FreeTypeFontGenerator.FreeTypeFontParameter();
         fontParam.size = size;
         fontParam.color = color;
+
+        if (borderColor != null && borderWidth != 0) {
+            fontParam.borderWidth = borderWidth;
+            fontParam.borderColor = borderColor;
+            fontParam.borderStraight = false;
+        }
 
         return generator.generateFont(fontParam);
     }
