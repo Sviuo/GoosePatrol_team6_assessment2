@@ -1,7 +1,5 @@
 package io.github.goosegame.LeaderboardHandling;
 
-import java.util.Locale;
-
 public class LeaderboardEntry {
     private String name = "Player";        // name of player
     private int score = 0;                 // players score obtained
