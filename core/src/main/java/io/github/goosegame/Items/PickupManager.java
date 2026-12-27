@@ -149,6 +149,8 @@ public class PickupManager {
      * @param inventory the inventory that the item will go to on successful pickup
      */
     public void update(float delta, Player player, Inventory inventory, Main game) {
+        if (cooldown > 0f) cooldown -= delta;
+
         for (int i = pickups.size - 1; i >= 0; --i) {
             MapPickup pickup = pickups.get(i);
             pickup.update(delta);

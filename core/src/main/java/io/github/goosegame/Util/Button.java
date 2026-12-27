@@ -11,8 +11,11 @@ import io.github.goosegame.Main;
 
 public class Button {
 
-    protected float x;
-    protected float y;
+    protected float currentX;
+    protected float currentY;
+    protected float relativeX;
+    protected float relativeY;
+
     protected float width;
     protected float height;
     protected float BASE_BORDER;
@@ -27,35 +30,65 @@ public class Button {
     protected boolean activated = false;
     protected boolean hovering = false;
 
+    /**
+     * Creates a button object
+     * @param x relative pos to the screen 0.0 to 1.0
+     * @param y relative pos to the screen 0.0 to 1.0
+     * @param border distance from edge of the button the text
+     * @param color color of the button
+     * @param text text to go on the button
+     * @param game local reference to Main
+     */
     public Button(float x, float y, float border, Color color, String text, Main game) {
-        this.x = x;
-        this.y = y;
+        this.relativeX = x;
+        this.relativeY = y;
         this.color = color;
         this.text = text;
-        this.BASE_BORDER = border;
+        BASE_BORDER = border;
+
+        currentX = Gdx.graphics.getWidth() * relativeX;
+        currentY = Gdx.graphics.getHeight() * relativeY;
+
+        this.border = BASE_BORDER * ScreenUtil.screenScale();
 
         layout = game.getLayout();
         smallFont = game.getSmallFont();
 
-        layout.setText(smallFont, text);
+        if (text != null) {
+            layout.setText(smallFont, text);
 
-        width = layout.width + border*2;
-        height = layout.height + border*2;
+            width = layout.width + this.border * 2;
+            height = layout.height + this.border * 2;
+        }
     }
 
+    /**
+     * Updates variables associated with button object
+     * @param mouseX current pos of mouse on screen
+     * @param mouseY current pos of mouse on screen
+     * @param delta time since last render call
+     */
     public void update(float mouseX, float mouseY, float delta) {
+        updateCurrentX();
+        updateCurrentY();
+
+        layout.setText(smallFont, text);
         border = BASE_BORDER * ScreenUtil.screenScale();
+
+        width = layout.width + border * 2;
+        height = layout.height + border * 2;
+
         activated(mouseX, mouseY);
     }
 
     /**
-     * @param x pos of bottom left corner
-     * @param y pos of bottom left corner
-     * @return returns yes if given point within button bounds
+     * @param x pos
+     * @param y pos
+     * @return returns true if given point within button bounds
      */
     public boolean contains(float x, float y) {
-        if (this.x + width > x && this.x < x
-            && this.y + height > y && this.y < y) {
+        if (this.currentX + width/2f + border > x && this.currentX - width/2f - border < x
+            && this.currentY+ height + border*2f > y && this.currentY < y) {
             hovering = true;
             return true;
         }
@@ -77,33 +110,43 @@ public class Button {
      */
     public void draw(ShapeRenderer shapeRenderer, SpriteBatch batch) {
         layout.setText(smallFont, text);
-        width = layout.width + border * 2;
-        height = layout.height + border * 2;
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-
-        if (hovering) shapeRenderer.setColor(color.r+0.2f, color.g+0.2f, color.b +0.2f, color.a);
-        else shapeRenderer.setColor(color);
-        shapeRenderer.rect(x, y, width, height);
-        shapeRenderer.rect(x + border, y + border, width - border *2, height - border *2);
-
+        if (hovering) {
+            shapeRenderer.setColor(
+                Math.min(1f, color.r + 0.2f),
+                Math.min(1f, color.g + 0.2f),
+                Math.min(1f, color.b + 0.2f),
+                color.a
+            );
+        } else {
+            shapeRenderer.setColor(color);
+        }
+        shapeRenderer.rect(currentX - layout.width / 2f - border, currentY, width, height);
         shapeRenderer.end();
 
-
         batch.begin();
-        smallFont.draw(batch, layout, x + border, y + layout.height + border);
+        smallFont.draw(batch, layout, currentX - layout.width/2f, currentY + layout.height + border);
         batch.end();
     }
 
     // --- Getters and Setters --- //
+
+    /**
+     * Sets new relative pos
+     * @param x relative pos to the screen 0.0 to 1.0
+     * @param y relative pos to the screen 0.0 to 1.0
+     */
     public void newPos(float x, float y) {
-        this.x = x;
-        this.y = y;
+        this.relativeX = x;
+        this.relativeY = y;
     }
-    public void setX(float x) {this.x = x;}
-    public void setY(float y) {this.y = y;}
-    public float getX() {return x;}
-    public float getY() {return y;}
+
+    public void updateCurrentX() {currentX = Gdx.graphics.getWidth() * relativeX; }
+    public void updateCurrentY() {currentY = Gdx.graphics.getHeight() * relativeY; }
+
+    public void setRelativeX(float relativeX) {this.relativeX = relativeX;}
+    public void setRelativeY(float relativeY) {this.relativeY = relativeY;}
     public boolean isActivated() {
         return activated;
     }

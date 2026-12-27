@@ -1,6 +1,7 @@
 package io.github.goosegame.Entities;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.utils.Null;
 import io.github.goosegame.Items.Item;
 import io.github.goosegame.Util.Body;
@@ -100,9 +101,12 @@ public class Goose extends Entity {
             speed *= SCARED_SPEED_MULTI * (scareDuration / maxScareDuration);
         }
 
-        // Moves goose
-        hitbox.x += velocity.x * speed * delta;
-        hitbox.y += velocity.y * speed * delta;
+        // Moves goose, if goose over targeted item doesn't move with extended radius
+        if (!(targetedItem != null && ObjectOperations.contains(new Circle(getCentreX(), getCentreY(), getHitbox_radius()*2), targetedItem.getPlacedX(), targetedItem.getPlacedY()))) {
+            hitbox.x += velocity.x * speed * delta;
+            hitbox.y += velocity.y * speed * delta;
+        }
+
 
         // Sets the animation for the goose
         if (velocity.x > 0 && Math.abs(velocity.x) >= Math.abs(velocity.y)) {

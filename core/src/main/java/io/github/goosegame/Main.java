@@ -22,7 +22,7 @@ import io.github.goosegame.Util.TextUtil;
  */
 public class Main extends Game {
 
-    public static final boolean DEBUG = true;
+    public static final boolean DEBUG = false;
 
     // --- Objects --- //
     private Texture trophyTexture;

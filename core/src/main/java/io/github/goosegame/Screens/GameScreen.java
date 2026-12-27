@@ -43,7 +43,7 @@ public class GameScreen extends Screen {
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 1.2f;          // scales size of player
     private final float GOOSE_SCALE = 0.7f;           // scales size of geese
-    private final int GEESE_TO_DISPERSE = 1000;       // number of geese needed to be dispersed to win
+    private final int GEESE_TO_DISPERSE = 10;       // number of geese needed to be dispersed to win
     private final int MAX_GEESE = 150;                // max number of geese to instantiated at ony one time
     private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
@@ -72,6 +72,7 @@ public class GameScreen extends Screen {
     private  ObjectTable objectTable;
 
     // Time keeping
+    private float elapsedTime;
     private int geeseDispersed = 0;                                   // current number of geese dispersed
     private float gameTimer = 0;                                        // time left of the game
     private float nextGoose = 0;                                        // time till next goose
@@ -174,6 +175,7 @@ public class GameScreen extends Screen {
         geeseDispersed = 0;
 
         // Time keeping reset
+        elapsedTime = 0f;
         gameTimer = 300f;
         graceEnd = gameTimer - GRACE;
         paused = true;
@@ -196,6 +198,7 @@ public class GameScreen extends Screen {
         // Updating timers
         gameTimer -= delta;
         nextGoose -= delta;
+        elapsedTime += delta;
 
         // Updates Entities array with entities we want to update
         entities.clear();
@@ -318,7 +321,9 @@ public class GameScreen extends Screen {
 
         // win
         if (geeseDispersed >= GEESE_TO_DISPERSE) {
-            game.switchScreen(new WinScreen(game, "The Remaining Geese Were Terrified and Ran Away"));
+            if (game.getLeaderboard().beatsEntry(player.getScore(), (int)elapsedTime))
+                game.setScreen(new EnterScoreScreen(game, player.getScore(), (int)elapsedTime));
+            else game.switchScreen(new WinScreen(game, "The Remaining Geese Were Terrified and Ran Away"));
             return;
         }
 

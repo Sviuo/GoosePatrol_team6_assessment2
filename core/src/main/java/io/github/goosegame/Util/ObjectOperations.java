@@ -1,6 +1,7 @@
 package io.github.goosegame.Util;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Vector3;
 
 
@@ -79,7 +80,14 @@ public class ObjectOperations {
         return x > x_upper || x < x_lower || y > y_upper || y < y_lower;
     }
 
+    public static boolean contains(Circle circle, float x, float y) {
+        return circle.contains(x,y);
+    }
 
+
+    public static boolean contains(Body body, float x, float y) {
+        return body.hitbox.contains(x, y);
+    }
 
     /**
      * Sets the position of a Body to a 'random' location.
