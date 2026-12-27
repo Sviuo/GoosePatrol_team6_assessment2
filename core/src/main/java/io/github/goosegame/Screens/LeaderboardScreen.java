@@ -18,13 +18,13 @@ public class LeaderboardScreen extends Screen {
 
     private float x;
     private float y;
-    private final float GAP = 20f * ScreenUtil.screenScale();
+    private final float GAP = 10f * ScreenUtil.screenScale();
 
     private final Button mainMenuButton;
     private final String mainMenu = "Main Menu";
     private final float border = 12f * ScreenUtil.screenScale();
-    private final float menuButtonX = border;
-    private final float menuButtonY = border;
+    private final float menuButtonX = 0.1f;
+    private final float menuButtonY = border/WINDOW_HEIGHT;
 
 
     public LeaderboardScreen(Main game) {
@@ -92,7 +92,7 @@ public class LeaderboardScreen extends Screen {
             layout.setText(smallFont, Integer.toString(entry.getScore()));
             smallFont.draw(batch, layout, x, y);
             x += width/3f;
-            layout.setText(smallFont, Integer.toString(entry.getScore()));
+            layout.setText(smallFont, Integer.toString(entry.getTime()));
             smallFont.draw(batch, layout, x, y);
             y -= height + GAP;
         }
@@ -100,7 +100,9 @@ public class LeaderboardScreen extends Screen {
         batch.end();
 
 
-        if (mainMenuButton.isActivated()) game.setScreen(new MainMenuScreen(game));
+        if (mainMenuButton.isActivated()) {
+            game.switchScreen(new MainMenuScreen(game));
+        }
     }
 
    private void drawEntry(LeaderboardEntry entry, float x, float y, SpriteBatch batch) {

@@ -81,11 +81,11 @@ public abstract class Body {
     }
 
     public float getX() {
-        return hitbox.x - (getWidth() / 2f);
+        return getCentreX() - (getWidth() / 2f);
     }
 
     public float getY() {
-        return hitbox.y - (getHeight() / 2f);
+        return getCentreY()- (getHeight() / 2f);
     }
 
     public float getHitbox_radius() {

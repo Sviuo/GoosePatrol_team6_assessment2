@@ -9,8 +9,8 @@ import io.github.goosegame.Util.ScreenUtil;
 
 public class MainMenuScreen extends Screen {
 
-    private float x = WINDOW_WIDTH/2f;
-    private float y = WINDOW_HEIGHT/2f;
+    private float x = 0.5f;
+    private float y = 0.5f;
 
     private int border = (int)(15 * ScreenUtil.screenScale());
 
@@ -43,8 +43,8 @@ public class MainMenuScreen extends Screen {
     @Override
     public void render(float delta) {
         super.render(delta);
-        float x = WINDOW_WIDTH/2f;
-        float y = WINDOW_HEIGHT/2f;
+        x = 0.5f;
+        y = 0.5f;
 
         for (Button button : buttons)
             button.update(mouseX, mouseY, delta);
@@ -52,23 +52,27 @@ public class MainMenuScreen extends Screen {
         batch.begin();
         //places text above the screen center Y
         layout.setText(bigFont, title);
-        bigFont.draw(batch, layout, x - layout.width/2f, y + layout.height*1.4f);
+        bigFont.draw(batch, layout, x*Gdx.graphics.getWidth() - layout.width/2f, y*Gdx.graphics.getHeight() + layout.height*1.4f);
         batch.end();
 
         for (Button button : buttons) {
-            y -= GAP * ScreenUtil.screenScale();
-            button.newPos(x - button.getWidth()/2f, y);
+            button.newPos(x , y - (button.getHeight()/WINDOW_HEIGHT ));
+            y -= (button.getHeight()*1.5f/Gdx.graphics.getHeight());
             button.draw(shapeRenderer, batch);
         }
 
-        if (exitButton.isActivated())
+        if (exitButton.isActivated()) {
             Gdx.app.exit();
+            return;
+        }
 
-        if (playButton.isActivated())
-            game.setScreen(new GameScreen(game));
+        if (playButton.isActivated()) {
+            game.switchScreen(new GameScreen(game));
+            return;
+        }
 
         if (LBButton.isActivated()) {
-            game.setScreen(new LeaderboardScreen(game));
+            game.switchScreen(new LeaderboardScreen(game));
         }
 
     }
