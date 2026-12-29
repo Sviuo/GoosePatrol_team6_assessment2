@@ -12,14 +12,14 @@ public class MainMenuScreen extends Screen {
     private float x = 0.5f;
     private float y = 0.5f;
 
-    private int border = (int)(15 * ScreenUtil.screenScale());
+    private int border = 15;
 
     private final String title = "GOOSE GAME";
     private final String exitTxt = "Exit";
     private final String lbTxt = "Leaderboard";
     private final String playTxt = "Play";
 
-    private final int GAP = (int)(120*ScreenUtil.screenScale()) + border;
+    private final int GAP = 120 + border;
 
     private final Array<Button> buttons = new Array<>();
     private final Button exitButton;

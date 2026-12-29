@@ -295,8 +295,11 @@ public class Inventory {
         for (int i = 0; i < items.size; ++i) {
             if (items.get(i) == null) continue;
             Item item = items.get(i);
-            shapeRenderer.setColor(item.getRatioCooldown(), 1 - item.getRatioCooldown(), 0, 0.5f);
-            shapeRenderer.rect(slot_x + (getIndex(item) * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE*item.getRatioCooldown());
+            float ratio = item.getRatioCooldown();
+            if (item.getAmount() > 0) {
+                shapeRenderer.setColor(ratio, 1f - ratio, 0f, 0.5f);
+                shapeRenderer.rect(slot_x + (i * SPACING), slot_y, SLOT_SIZE, SLOT_SIZE * ratio);
+            }
         }
         shapeRenderer.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);

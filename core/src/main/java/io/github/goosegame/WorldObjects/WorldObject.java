@@ -25,14 +25,15 @@ public abstract class WorldObject extends Body {
     }
 
     /**
-     * Changes the position of worldObject's hitbox - this is attached to their textureRegion
-     * @param n_x
-     * @param n_y
+     * Changes the position of worldObject's hitbox - this is attached to their textureRegion + offset if there is one
+     * @param n_x new x pos
+     * @param n_y new y pos
      */
     public void changePos(float n_x, float n_y) {
-        hitbox.x = n_x;
-        hitbox.y = n_y;
+        setCentreX(n_x);
+        setCentreY(n_y);
     }
+
 
     /**
      * Changes the radius of the worldObjects hitbox

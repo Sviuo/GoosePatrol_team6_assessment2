@@ -27,8 +27,8 @@ import io.github.goosegame.WorldObjects.WorldObject;
 
 public class GameScreen extends Screen {
     // Constants
-    private final float PICKUP_RADIUS = 20f;          // pickup radius
-    private final float PICKUP_DRAW_SIZE = 22f;       // size of pickup items
+    private final float PICKUP_RADIUS = 18f;          // pickup radius
+    private final float PICKUP_DRAW_SIZE = 20f;       // size of pickup items
     private final float CELL_SIZE = 64f;              // size of ObjectTable cells in pixels - changing this will break how the colliders work
     private final float VIEWPORT_ZOOM = 4.5f;         // how zoomed in the viewport is
     private float viewportHeight;                     // portion of world visible
@@ -43,11 +43,11 @@ public class GameScreen extends Screen {
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 1.2f;          // scales size of player
     private final float GOOSE_SCALE = 0.7f;           // scales size of geese
-    private final int GEESE_TO_DISPERSE = 10;       // number of geese needed to be dispersed to win
-    private final int MAX_GEESE = 150;                // max number of geese to instantiated at ony one time
-    private final int ROCK_AMOUNT = 20;               // number of rocks to be drawn
+    private final int GEESE_TO_DISPERSE = 300;        // number of geese needed to be dispersed to win
+    private final int MAX_GEESE = 200;                // max number of geese to instantiated at ony one time
+    private final int ROCK_AMOUNT = 30;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 30;               // number of trees to be drawn
-    private final int SEED_PICKUPS = 20;
+    private final int SEED_PICKUPS = 8;
     private final int MEGAPHONE_PICKUPS = 20;
 
     // Drawing assist
@@ -73,10 +73,10 @@ public class GameScreen extends Screen {
 
     // Time keeping
     private float elapsedTime;
-    private int geeseDispersed = 0;                                   // current number of geese dispersed
+    private int geeseDispersed = 0;                                     // current number of geese dispersed
     private float gameTimer = 0;                                        // time left of the game
     private float nextGoose = 0;                                        // time till next goose
-    private final float GOOSE_INTERVAL = 0.4f;                          // goose spawn interval
+    private final float GOOSE_INTERVAL = 0.8f;                          // goose spawn interval
     private final float GRACE = 3f;                                     // time before geese spawn
     private final float graceEnd;                                       // time stamp where grace ends gameTimer - grace
 
@@ -192,7 +192,7 @@ public class GameScreen extends Screen {
 
     /**
      *  Contains update calls for all objects and collisions between them
-     *  @param delta is divided by 2 - time since last render call
+     *  @param delta time since last render call
      */
     public boolean update(float delta) {
         // Updating timers
@@ -214,9 +214,10 @@ public class GameScreen extends Screen {
 
         // Sets slowed state based on if player on water or not - reduces score by 10 for going in the water.
         // Only reduces score when initially entering the water
-        if (!player.isSlowed() && gameMap.layerAppliesAbsolute(player, "water"))
+        boolean inWater = gameMap.layerAppliesAbsolute(player, "water");
+        if (!player.isSlowed() && inWater)
             player.addEventScore(-10);
-        player.setSlowed(gameMap.layerAppliesAbsolute(player, "water"));
+        player.setSlowed(inWater);
 
         // Update Items, Entities and worldObjects
         inventory.update(delta);
@@ -322,7 +323,7 @@ public class GameScreen extends Screen {
         // win
         if (geeseDispersed >= GEESE_TO_DISPERSE) {
             if (game.getLeaderboard().beatsEntry(player.getScore(), (int)elapsedTime))
-                game.setScreen(new EnterScoreScreen(game, player.getScore(), (int)elapsedTime));
+                game.switchScreen(new EnterScoreScreen(game, player.getScore(), (int)elapsedTime));
             else game.switchScreen(new WinScreen(game, "The Remaining Geese Were Terrified and Ran Away"));
             return;
         }
@@ -426,9 +427,9 @@ public class GameScreen extends Screen {
         inventory.drawSlots(shapeRenderer, batch);
 
         // Code for a dummy achievement for testing
-        if (Gdx.input.isKeyPressed(Input.Keys.E)) {
-            game.getAchievementTracker().completeAchievement("Test");
-        }
+//        if (Gdx.input.isKeyPressed(Input.Keys.E)) {
+//            game.getAchievementTracker().completeAchievement("Test");
+//        }
 
         // Draws all pickup notifications
         pickupManager.drawNotifications(clampedDelta, shapeRenderer, batch);
@@ -464,7 +465,7 @@ public class GameScreen extends Screen {
             bigFont.draw(batch, layout, WINDOW_WIDTH / 2f - layout.width / 2f, WINDOW_HEIGHT / 2f + 50f + layout.height);
             layout.setText(smallFont, "Press P to resume");
             smallFont.draw(batch, layout, WINDOW_WIDTH / 2f - layout.width / 2f, WINDOW_HEIGHT / 2f + 50f - layout.height);
-            layout.setText(smallFont, "Use arrow keys to move");
+            layout.setText(smallFont, "Use arrow keys / WASD to move");
             smallFont.draw(batch, layout, WINDOW_WIDTH / 2f - layout.width / 2f, WINDOW_HEIGHT / 2f + 50f - layout.height * 3f);
             layout.setText(smallFont, "Use number keys to use items");
             smallFont.draw(batch, layout, WINDOW_WIDTH / 2f - layout.width / 2f, WINDOW_HEIGHT / 2f + 50f - layout.height * 5f);

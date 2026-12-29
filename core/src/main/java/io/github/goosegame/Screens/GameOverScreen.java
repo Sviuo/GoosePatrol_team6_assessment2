@@ -10,7 +10,7 @@ public class GameOverScreen extends Screen {
     private final Button playButton;
     private final Button mainMenuButton;
 
-    private int border = (int)(15 * ScreenUtil.screenScale());
+    private int border = 15;
 
     private final String reason;
 

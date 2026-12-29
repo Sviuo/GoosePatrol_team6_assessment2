@@ -87,8 +87,8 @@ public class Button {
      * @return returns true if given point within button bounds
      */
     public boolean contains(float x, float y) {
-        if (this.currentX + width/2f + border > x && this.currentX - width/2f - border < x
-            && this.currentY+ height + border*2f > y && this.currentY < y) {
+        if (this.currentX + width/2f > x && this.currentX - width/2f < x
+            && this.currentY + height  > y && this.currentY < y) {
             hovering = true;
             return true;
         }
@@ -122,7 +122,7 @@ public class Button {
         } else {
             shapeRenderer.setColor(color);
         }
-        shapeRenderer.rect(currentX - layout.width / 2f - border, currentY, width, height);
+        shapeRenderer.rect(currentX - width/2f, currentY, width, height);
         shapeRenderer.end();
 
         batch.begin();

@@ -83,9 +83,9 @@ public class InputTextBox extends Button{
         shapeRenderer.rect(currentX - width/2f, currentY, width, height);
 
         if (selected && ((int)cursorBlinkTimer) % 2 == 0) {
-            cursorX += layout.width;
+            float drawCursorX = cursorX + layout.width;
             shapeRenderer.setColor(1f,1f,1f, 0.7f);
-            shapeRenderer.rect(cursorX, cursorY, width/100f, height - border*2f);
+            shapeRenderer.rect(drawCursorX, cursorY, width/100f, height - border*2f);
         }
 
         shapeRenderer.end();

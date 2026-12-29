@@ -173,8 +173,8 @@ public class GameMap {
      */
     public boolean layerAppliesAbsolute(Body body, String layerName) {
         return layerAppliesAbsolute(
-            body.getCentreX(),
-            body.getCentreY(),
+            body.getHitboxCentreX(),
+            body.getHitboxCentreY(),
             body.getHitbox_radius(),
             layerName
         );
@@ -213,8 +213,8 @@ public class GameMap {
     /**
      * Checks if a tile has a given layer
      * @param layerName layer to check for
-     * @param x
-     * @param y
+     * @param x x pos of tile
+     * @param y y pos of tile
      * @return true when has layer
      */
     public boolean hasLayer(String layerName, int x, int y) {
@@ -244,8 +244,8 @@ public class GameMap {
     private boolean layerApplies(TiledMapTileLayer layer, Body body) {
         float tw = layer.getTileWidth();
         float th = layer.getTileHeight();
-        float x = body.getCentreX();
-        float y = body.getCentreY();
+        float x = body.getHitboxCentreX();
+        float y = body.getHitboxCentreY();
         float radius = body.getHitbox_radius();
 
         int minX = MathUtils.floor((x - radius) / tw);

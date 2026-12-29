@@ -11,6 +11,10 @@ public abstract class Entity extends Body {
         super(startX, startY, radius, scale);
         BASE_RADIUS = radius;
     }
+    public Entity(float startX, float startY, float radius, float scale, float hitboxOffsetX, float hitboxOffsetY) {
+        super(startX, startY, radius, scale, hitboxOffsetX, hitboxOffsetY);
+        BASE_RADIUS = radius;
+    }
 
 
     /**
@@ -23,10 +27,12 @@ public abstract class Entity extends Body {
     }
 
     /**
-     * Clamps entity x and y
+     * Clamps entity x and y to passed values
      */
     public void clampToWorld(float worldWidth, float worldHeight) {
-        hitbox.x = MathUtils.clamp(hitbox.x, getWidth() / 2f, worldWidth - getWidth() / 2f);
-        hitbox.y = MathUtils.clamp(hitbox.y, getHeight() / 2f, worldHeight - getHeight() / 2f);
+        float n_x = MathUtils.clamp(getCentreX(), getWidth() / 2f, worldWidth - getWidth() / 2f);
+        float n_y = MathUtils.clamp(getCentreY(), getHeight() / 2f, worldHeight - getHeight() / 2f);
+        setCentreX(n_x);
+        setCentreY(n_y);
     }
 }

@@ -136,6 +136,6 @@ public abstract class Notification {
         if (x > 1 || x < 0) throw new IllegalArgumentException("X must be > 0 and < 1");
         relativeX = x;}
     public void setRelativeY(float y) {
-        if (y > 1 || y < 0) throw new IllegalArgumentException("X must be > 0 and < 1");
+        if (y > 1 || y < 0) throw new IllegalArgumentException("Y must be > 0 and < 1");
         relativeY = y;}
 }

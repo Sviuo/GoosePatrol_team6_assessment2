@@ -70,7 +70,6 @@ public class AchievementNotification extends Notification{
         iconSize = height - (border*2);
         timeLeft -= delta;
 
-        setRelativeX(originalX/Gdx.graphics.getWidth());
 
         // If timeLeft < 0 drawing finished flag set, else draw
         if (timeLeft <= 0) {

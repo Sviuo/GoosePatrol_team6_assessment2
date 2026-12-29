@@ -18,11 +18,11 @@ public class LeaderboardScreen extends Screen {
 
     private float x;
     private float y;
-    private final float GAP = 10f * ScreenUtil.screenScale();
+    private final float GAP = 10f;
 
     private final Button mainMenuButton;
     private final String mainMenu = "Main Menu";
-    private final float border = 12f * ScreenUtil.screenScale();
+    private final float border = 12f;
     private final float menuButtonX = 0.1f;
     private final float menuButtonY = border/WINDOW_HEIGHT;
 
@@ -104,8 +104,4 @@ public class LeaderboardScreen extends Screen {
             game.switchScreen(new MainMenuScreen(game));
         }
     }
-
-   private void drawEntry(LeaderboardEntry entry, float x, float y, SpriteBatch batch) {
-
-   }
 }

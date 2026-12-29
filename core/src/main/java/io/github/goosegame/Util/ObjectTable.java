@@ -246,11 +246,11 @@ public class ObjectTable {
     }
 
     private int getCellX(Body body){
-        return MathUtils.floor(body.getCentreX() / cellSize);
+        return MathUtils.floor(body.getHitboxCentreX() / cellSize);
     }
 
     private int getCellY(Body body){
-        return MathUtils.floor(body.getCentreY() / cellSize);
+        return MathUtils.floor(body.getHitboxCentreY() / cellSize);
     }
 
     private boolean isInBounds(int x, int y){

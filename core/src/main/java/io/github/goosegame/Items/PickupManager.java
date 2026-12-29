@@ -159,7 +159,7 @@ public class PickupManager {
             if (pickup.tryCollect(player, inventory)) {
                 if (pickup.isCollected()) {
                     pickups.removeIndex(i);
-                    if (pickup.getAccepted() > 1) pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + "Items";
+                    if (pickup.getAccepted() > 1) pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + " Items";
                     else pickupMessage = "Picked up x" + pickup.getAccepted() + " " + pickup.getItem() + " Item";
                     addNotif(generalNotifications, game, pickup, pickupMessage);
                 }

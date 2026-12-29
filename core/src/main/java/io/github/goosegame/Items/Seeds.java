@@ -90,7 +90,7 @@ public class Seeds extends Item {
             for (int i = 0; i < near.size; ++i) {
                 if (near.get(i) instanceof Goose goose && !goose.isScared()) {
                     if (Vector2.dst2(getPlacedX(), getPlacedY(), goose.getCentreX(), goose.getCentreY()) <= radiusSq) {
-                        goose.targetedItem = this;
+                        goose.setTargetedItem(this);
                         if (!fed.contains(goose, true))
                             fed.add(goose);
                     }

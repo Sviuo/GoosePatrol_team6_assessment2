@@ -25,8 +25,8 @@ public class EnterScoreScreen extends Screen {
     private float x = WINDOW_WIDTH/2f;
     private float y = WINDOW_HEIGHT/2f;
 
-    private int BORDER = (int)(15 * ScreenUtil.screenScale());
-    private int GAP = (int)(50*ScreenUtil.screenScale()) + BORDER;
+    private int BORDER = 15;
+    private int GAP = 50 + BORDER;
 
     private final String okTxt = "OK";
 
@@ -40,7 +40,7 @@ public class EnterScoreScreen extends Screen {
         this.time = time;
         this.score = score;
 
-        okButton = new Button(0.5f, 0.4f - textBoxHeight, BORDER, Color.OLIVE, okTxt, game);
+        okButton = new Button(0.5f, 0.4f - textBoxHeight*2f, BORDER, Color.OLIVE, okTxt, game);
         typeButton = new InputTextBox(0.5f, 0.4f - textBoxHeight/2f, BORDER, Color.OLIVE, textBoxWidth*Gdx.graphics.getWidth(), textBoxHeight*Gdx.graphics.getHeight(), 10, game);
 
         buttons.add(okButton);
@@ -68,15 +68,13 @@ public class EnterScoreScreen extends Screen {
         batch.end();
 
         typeButton.draw(shapeRenderer, batch);
+        okButton.draw(shapeRenderer, batch);
 
-        if (typeButton.isSelected()) {
-            okButton.draw(shapeRenderer, batch);
-            if (okButton.isActivated()) {
-                game.getLeaderboard().updateLeaderboard(typeButton.getCurrentInput(), score, time);
-                Gdx.input.setInputProcessor(null);
-                game.switchScreen(new LeaderboardScreen(game));
-                return;
-            }
+        if (okButton.isActivated()) {
+            game.getLeaderboard().updateLeaderboard(typeButton.getCurrentInput(), score, time);
+            Gdx.input.setInputProcessor(null);
+            game.switchScreen(new LeaderboardScreen(game));
+            return;
         }
     }
 }

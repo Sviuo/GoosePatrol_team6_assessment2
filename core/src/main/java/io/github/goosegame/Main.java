@@ -199,6 +199,7 @@ public class Main extends Game {
         rockBob.dispose();
         treeBob.dispose();
 
+        trophyTexture.dispose();
         megaphoneTexture.dispose();
         seedsTexture.dispose();
         openSeedsTexture.dispose();

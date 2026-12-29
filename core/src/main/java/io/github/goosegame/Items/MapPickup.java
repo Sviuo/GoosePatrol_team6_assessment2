@@ -89,8 +89,8 @@ public class MapPickup extends Body {
     public void draw(float delta, SpriteBatch batch) {
         if (drawnTexture != null && amount > 0) {
             batch.draw(drawnTexture,
-                hitbox.x - (drawSize / 2f),
-                hitbox.y - (drawSize / 2f) + bobOffset,
+                getCentreX() - (drawSize / 2f),
+                getCentreY() - (drawSize / 2f) + bobOffset,
                 drawSize, drawSize);
         }
 
@@ -99,7 +99,7 @@ public class MapPickup extends Body {
     @Override
     public void drawHitbox(ShapeRenderer shapeRenderer) {
         shapeRenderer.setColor(0f, 1f, 0.5f, 1f);
-        shapeRenderer.circle(hitbox.x, hitbox.y, hitbox_radius, 16);
+        shapeRenderer.circle(getHitboxCentreX(), getHitboxCentreY(), hitbox_radius, 16);
     }
 
     @Override

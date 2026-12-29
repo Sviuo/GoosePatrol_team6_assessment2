@@ -11,8 +11,10 @@ public class Goose extends Entity {
     // Goose pathfinding
     private final Body target;                   // default target
     public Item targetedItem;
-    float targetX;
-    float targetY;
+    private float targetX;
+    private float targetY;
+    private float itemX = -1;                    // set to an invalid pos when not in use
+    private float itemY = -1;                    // set to an invalid pos when not in use
 
     // World Bounds
     private final float worldWidth;
@@ -27,6 +29,8 @@ public class Goose extends Entity {
 
 
     // Goose constants
+    protected final static float hitboxOffsetX = 0f;                 // optional hitbox offset
+    protected final static float hitboxOffsetY = -5.5f;                // optional hitbox offset
     protected final static float SPEED = 60f;                        // base speed of goose
     protected final static float SCARED_SPEED_MULTI = 1.9f;          // multiplier when running away - for example running away from megaphone
     protected final static float BASE_RADIUS = 10f;                  // base radius - is scaled by the constructor
@@ -42,7 +46,7 @@ public class Goose extends Entity {
      * @param scale   scale of goose - scales hitbox too
      */
     public Goose(float startX, float startY, float scale, float worldWidth, float worldHeight, Body target, Texture toward_sheet, Texture away_sheet, Texture left_sheet, Texture right_sheet) {
-        super(startX, startY, BASE_RADIUS, scale);
+        super(startX, startY, BASE_RADIUS, scale, hitboxOffsetX, hitboxOffsetY);
         this.worldWidth = worldWidth;
         this.worldHeight = worldHeight;
         this.target = target;
@@ -59,8 +63,8 @@ public class Goose extends Entity {
     public void update(float delta) {
         // Checks if goose has moved enough - if not increments stuck timer
         // Moves goose once stuckTimer reaches the max. Clears timer when goose moves enough
-        float dx = getCentreX() - last_x;
-        float dy = getCentreY() - last_y;
+        float dx = getHitboxCentreX() - last_x;
+        float dy = getHitboxCentreY() - last_y;
         float minMove = SPEED * delta * 0.5f;
         if (dx * dx + dy * dy < minMove * minMove) {
             stuckTimer += delta;
@@ -69,8 +73,8 @@ public class Goose extends Entity {
         }
 
         // Updates last co-ordinate
-        last_x = getCentreX();
-        last_y = getCentreY();
+        last_x = getHitboxCentreX();
+        last_y = getHitboxCentreY();
 
         // Resets speed
         speed = SPEED;
@@ -80,14 +84,25 @@ public class Goose extends Entity {
             scareDuration -= delta;
         }
 
-        // Sets target to targeted item or to default - usually player
-        if (targetedItem != null) {
-            targetX = targetedItem.getPlacedX();
-            targetY = targetedItem.getPlacedY();
+        // sets itemX, Y if its placed. Resets x,y when item isn't on floor/ is null
+        // doesn't rest if the goose is scared so the goose continues to target the item whilst scared
+        // - can add more conditions here for items that shouldn't release their targeting once finished
+        // (EG) other items that give status effects like scared that persist after item has finished usage)
+        if (targetedItem != null && targetedItem.isOnFloor()) {
+            itemX = targetedItem.getPlacedX();
+            itemY = targetedItem.getPlacedY();
+        } else if (!isScared()) {
+            itemX = -1;
+            itemY = -1;
         }
-        else {
-            targetX = target.getCentreX();
-            targetY = target.getCentreY();
+
+        // sets target x,y
+        if (itemX >= 0 && itemY >= 0) {
+            targetX = itemX;
+            targetY = itemY;
+        } else {
+            targetX = target.getHitboxCentreX();
+            targetY = target.getHitboxCentreY();
         }
 
         // Gets velocity to get to target and normalizes it
@@ -101,8 +116,13 @@ public class Goose extends Entity {
             speed *= SCARED_SPEED_MULTI * (scareDuration / maxScareDuration);
         }
 
-        // Moves goose, if goose over targeted item doesn't move with extended radius
-        if (!(targetedItem != null && ObjectOperations.contains(new Circle(getCentreX(), getCentreY(), getHitbox_radius()*2), targetedItem.getPlacedX(), targetedItem.getPlacedY()))) {
+
+        // Moves goose unless 'atPlacedItem' - if scared it cant be at placed item
+        boolean atPlacedItem = !isScared() && targetedItem != null && targetedItem.isOnFloor()
+            && ObjectOperations.contains(new Circle(getCentreX(), getCentreY(), getHitbox_radius() * 2f),
+            targetedItem.getPlacedX(), targetedItem.getPlacedY());
+
+        if (!atPlacedItem) {
             hitbox.x += velocity.x * speed * delta;
             hitbox.y += velocity.y * speed * delta;
         }

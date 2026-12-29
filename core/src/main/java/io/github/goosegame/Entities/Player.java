@@ -40,6 +40,8 @@ public class Player extends Entity {
     private final float scoreYPos = 0.45f;                                         // relative pos 0.0 to 1.0
 
     // Player specific Constants/ Attributes
+    private static final float hitboxOffsetX = 0f;
+    private static final float hitboxOffsetY = -13.5f;
     private static final float BASE_RADIUS = 7f;         // base radius - is scaled by constructor
     private static final float SLOWED_MULTI = 0.7f;      // slowness multiplier
     private static final float SPEED = 100f;             // base speed
@@ -51,7 +53,7 @@ public class Player extends Entity {
      * @param scale scale of player - scales hitbox too
      */
     public Player(float startX, float startY, float scale, float worldWidth, float worldHeight, Inventory inventory, Texture idle_sheet, Texture toward_sheet, Texture away_sheet, Texture left_sheet, Texture right_sheet, Main game) {
-        super(startX, startY, BASE_RADIUS, scale);
+        super(startX, startY, BASE_RADIUS, scale, hitboxOffsetX, hitboxOffsetY);
         warningNotifications = new NotificationManager();
         scoreNotifications = new NotificationManager();
         this.game = game;
@@ -103,16 +105,16 @@ public class Player extends Entity {
 
         // Sets velocity based on input
         velocity.set(0, 0);
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) && getCentreY() + (getHeight() / 2f) < worldHeight) {
+        if ((Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) && getCentreY() + (getHeight() / 2f) < worldHeight) {
             velocity.y += 1;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && getCentreY() - (getHeight() / 2f) > 0) {
+        if ((Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) && getCentreY() - (getHeight() / 2f) > 0) {
             velocity.y -= 1;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && getCentreX() - (getWidth() / 2f) > 0) {
+        if ((Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) && getCentreX() - (getWidth() / 2f) > 0) {
             velocity.x -= 1;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && getCentreX() + (getWidth() / 2f) < worldWidth) {
+        if ((Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) && getCentreX() + (getWidth() / 2f) < worldWidth) {
             velocity.x += 1;
         }
 
@@ -131,8 +133,8 @@ public class Player extends Entity {
 
         // Move player
         velocity.nor();
-        hitbox.x += velocity.x * speed * delta;
-        hitbox.y += velocity.y * speed * delta;
+        setCentreX(getCentreX() + velocity.x * speed * delta);
+        setCentreY(getCentreY() + velocity.y * speed * delta);
 
         // Clamp to world boundary
         clampToWorld(worldWidth, worldHeight);

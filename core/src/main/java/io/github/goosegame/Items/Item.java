@@ -169,6 +169,8 @@ public abstract class Item {
     public void setTexture(TextureRegion new_texture) { texture = new_texture; }
     public float getCooldown() {return cooldown; }
     public float getMaxCooldown() {return COOLDOWN; }
-    public float getRatioCooldown() {return cooldown/COOLDOWN;}
-
+    public float getRatioCooldown() {
+        if (cooldown == 0 || COOLDOWN == 0) return 0;
+        return cooldown/COOLDOWN;
+    }
 }
