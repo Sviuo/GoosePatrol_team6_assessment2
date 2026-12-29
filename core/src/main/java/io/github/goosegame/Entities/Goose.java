@@ -27,15 +27,15 @@ public class Goose extends Entity {
     private float last_x = -100f;                // last x position used for finding out if goose is stuck - initialized to -100 so won't trigger stuck
     private float last_y = -100f;                // last y position used for finding out if goose is stuck - initialized to -100 so won't trigger stuck
 
-
     // Goose constants
     protected final static float hitboxOffsetX = 0f;                 // optional hitbox offset
-    protected final static float hitboxOffsetY = -5.5f;                // optional hitbox offset
-    protected final static float SPEED = 60f;                        // base speed of goose
-    protected final static float SCARED_SPEED_MULTI = 1.9f;          // multiplier when running away - for example running away from megaphone
+    protected final static float hitboxOffsetY = -5.5f;              // optional hitbox offset
+    protected final static float SPEED = 55.5f;                      // base speed of goose
+    protected final static float SCARED_SPEED_MULTI = 2f;            // multiplier when running away - for example running away from megaphone
     protected final static float BASE_RADIUS = 10f;                  // base radius - is scaled by the constructor
 
     // Goose values
+    private boolean offScreen;                       // offscreen flag
     private float maxScareDuration;                  // total time scared for
     private float scareDuration;                     // time left on scareStatus
     private float speed;                             // current speed of goose
@@ -78,6 +78,9 @@ public class Goose extends Entity {
 
         // Resets speed
         speed = SPEED;
+
+        // speeds up geese when offscreen to reach the player faster
+        if (offScreen) speed *= 2;
 
         // If goose is scared reduces scared timer and sets target
         if (scareDuration > 0f) {
@@ -200,6 +203,9 @@ public class Goose extends Entity {
         targetedItem = newTarget;
         return oldItem;
     }
+
+    public void setOffScreen(boolean x) {offScreen = x;}
+    public boolean isOffscreen() {return offScreen; }
 }
 
 

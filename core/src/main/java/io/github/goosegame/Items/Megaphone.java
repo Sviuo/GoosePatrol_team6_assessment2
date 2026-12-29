@@ -20,11 +20,11 @@ public class Megaphone extends Item {
     private final int SCORE_PER_GOOSE = 10;               // score rewarded for each scared goose
     private static final int MAX_AMOUNT = 10;
     private static final float SCALE = 0.6f;              // scale - scales radius and texture
-    private static final float DURATION = 2f;             // duration of placed megaphone
-    private static final float COOLDOWN = 5f;             // cooldown in seconds
+    private static final float DURATION = 2.5f;             // duration of placed megaphone
+    private static final float COOLDOWN = 4f;             // cooldown in seconds
     private final static float PICKUP_RADIUS = 30f;       // range of pickup hitbox
-    private static final float BASE_RADIUS = 200f;        // Base Area of effect radius - gets scaled
-    private static final float SCARE_TIME = 4f;         // time goose is scared for - geese closer to edge of radius scared for less time proportionally
+    private static final float BASE_RADIUS = 220f;        // Base Area of effect radius - gets scaled
+    private static final float SCARE_TIME = 4.5f;         // time goose is scared for - geese closer to edge of radius scared for less time proportionally
 
     // Objects and global variables
     private final float radius = BASE_RADIUS * SCALE;     // scaled radius

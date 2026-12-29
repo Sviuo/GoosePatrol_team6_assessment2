@@ -43,11 +43,11 @@ public class GameScreen extends Screen {
     private final float WORLD_OBJECTS_SCALE = 1f;     // scales size of worldObjects
     private final float PLAYER_SCALE = 1.2f;          // scales size of player
     private final float GOOSE_SCALE = 0.7f;           // scales size of geese
-    private final int GEESE_TO_DISPERSE = 300;        // number of geese needed to be dispersed to win
+    private final int GEESE_TO_DISPERSE = 200;        // number of geese needed to be dispersed to win
     private final int MAX_GEESE = 200;                // max number of geese to instantiated at ony one time
     private final int ROCK_AMOUNT = 30;               // number of rocks to be drawn
-    private final int TREE_AMOUNT = 30;               // number of trees to be drawn
-    private final int SEED_PICKUPS = 8;
+    private final int TREE_AMOUNT = 25;               // number of trees to be drawn
+    private final int SEED_PICKUPS = 10;
     private final int MEGAPHONE_PICKUPS = 20;
 
     // Drawing assist
@@ -76,7 +76,7 @@ public class GameScreen extends Screen {
     private int geeseDispersed = 0;                                     // current number of geese dispersed
     private float gameTimer = 0;                                        // time left of the game
     private float nextGoose = 0;                                        // time till next goose
-    private final float GOOSE_INTERVAL = 0.8f;                          // goose spawn interval
+    private final float GOOSE_INTERVAL = 0.6f;                          // goose spawn interval
     private final float GRACE = 3f;                                     // time before geese spawn
     private final float graceEnd;                                       // time stamp where grace ends gameTimer - grace
 
@@ -228,6 +228,8 @@ public class GameScreen extends Screen {
             // Game-over when you got caught by a goose(if the hitbox contacts the goose)
             // CHECKED FOR GEESE TO BE DISPERSED HERE - based off whatever condition needed
             if (entity instanceof Goose goose) {
+                goose.setOffScreen(ObjectOperations.isOffScreen(goose, mainCamera));
+
                 // If scared and offScreen remove and increment dispersed
                 if (goose.isScared() && ObjectOperations.isOffScreen(goose, mainCamera)) {
                     geese.removeValue(goose, true);
