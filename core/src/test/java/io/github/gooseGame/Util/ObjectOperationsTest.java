@@ -1,4 +1,4 @@
-// No Tests Fail
+// No Tests Fail 20/12/26
 
 package io.github.gooseGame.Util;
 
@@ -11,19 +11,15 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.graphics.Texture;
 import io.github.goosegame.WorldObjects.Collider;
-import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Util.ObjectOperations;
 import io.github.goosegame.WorldObjects.Rock;
-import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class ObjectOperationsTest {
-    private Array<Goose> geese;
-    private Array<WorldObject> worldObjects;
+    private static Texture rockBob;
 
     // no graphics in headless so stub GL otherwise textures crash
     @BeforeAll
@@ -31,16 +27,11 @@ public class ObjectOperationsTest {
         new HeadlessApplication(new ApplicationAdapter() {});
         Gdx.gl = mock(GL20.class);
         Gdx.gl20 = Gdx.gl;
-    }
-
-    @BeforeEach
-    void setUp() {
-        geese = new Array<>();
-        worldObjects = new Array<>();
+        rockBob = new Texture("WorldObjects/rock_bob.png");
     }
 
     private Collider newColliderAt(float x) { // Inline y as 100 for now but if any goose spawns away from that will need a y float
-        return new Collider(x, (float) 100, 10f, null, geese, worldObjects, null, null);
+        return new Collider(x, (float) 100, 10f);
     }
 
     // Test overlapping entity is pushed away by half of the overlap
@@ -83,18 +74,17 @@ public class ObjectOperationsTest {
     @Test
     void separatePushesEntityAwayFromWorldObject() {
         Collider target = newColliderAt(100);
-        Rock rock = new Rock(1f);
+        Rock rock = new Rock(1f, rockBob);
         rock.setCentreX(110);
         rock.setCentreY(100);
         ObjectOperations.separate(target, rock, 1f);
         assertEquals(93f, target.getCentreX(), 0.001f, "overlap 14 with rock, force 1 results in target pushed 7 left to x 93");
     }
 
-    // Test separating from something that isn't an entity or world object throws an error
+    // Test separating from nothing throws an error
     @Test
-    void separateRejectsObjectThatIsNotEntityOrWorldObject() {
+    void separateRejectsNullActor() {
         Collider target = newColliderAt(100);
-        String notAGameObject = "rock";
-        assertThrows(IllegalArgumentException.class, () -> ObjectOperations.separate(target, notAGameObject, 1f), "separate from a String. IllegalArgumentException");
+        assertThrows(IllegalArgumentException.class, () -> ObjectOperations.separate(target, null, 1f), "separate from null. IllegalArgumentException");
     }
 }

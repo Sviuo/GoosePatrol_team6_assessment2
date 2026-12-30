@@ -1,4 +1,4 @@
-// No Test Fail as of where team 9 left it
+// No test fail as of 20/12/26
 
 package io.github.gooseGame.Items;
 
@@ -12,25 +12,30 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Util.ObjectTable;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
 import io.github.goosegame.Items.Inventory;
 import io.github.goosegame.Items.Seeds;
-import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.Util.GameMap;
-import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class SeedsTest {
+    private static Texture gooseToward;
+    private static Texture gooseAway;
+    private static Texture gooseLeft;
+    private static Texture gooseRight;
+    private static Texture playerIdle;
+    private static Texture playerToward;
+    private static Texture playerAway;
+    private static Texture playerLeft;
+    private static Texture playerRight;
     private Player player;
     private Array<Goose> geese;
-    private Array<WorldObject> worldObjects;
-    private Inventory inventory;
+    private ObjectTable table;
     private Seeds seeds;
 
     // no graphics in headless so stub GL otherwise font plus textures crash
@@ -39,23 +44,24 @@ public class SeedsTest {
         new HeadlessApplication(new ApplicationAdapter() {});
         Gdx.gl = mock(GL20.class);
         Gdx.gl20 = Gdx.gl;
+        gooseToward = new Texture("Entities/goose_towards.png");
+        gooseAway = new Texture("Entities/goose_away.png");
+        gooseLeft = new Texture("Entities/goose_walk_left.png");
+        gooseRight = new Texture("Entities/goose_walk_right.png");
+        playerIdle = new Texture("Entities/player_idle.png");
+        playerToward = new Texture("Entities/player_towards.png");
+        playerAway = new Texture("Entities/player_away.png");
+        playerLeft = new Texture("Entities/player_walk_left.png");
+        playerRight = new Texture("Entities/player_walk_right.png");
     }
 
     @BeforeEach
     void setUp() {
-        GameMap.tile_w = 5;
-        GameMap.tile_h = 5;
-        GameMap.layer_w = 384;
-        GameMap.layer_h = 216;
-        GameScreen.worldWidth = 1920;
-        GameScreen.worldHeight = 1080;
         geese = new Array<>();
-        worldObjects = new Array<>();
-        inventory = new Inventory(1);
-        player = new Player(0.1f, geese, worldObjects, inventory, null);
-        player.setCentreX(500);
-        player.setCentreY(500);
-        seeds = new Seeds(500, 500, player, geese, inventory);
+        Inventory inventory = new Inventory(1, null);
+        player = new Player(500, 500, 0.1f, 1920, 1080, inventory, playerIdle, playerToward, playerAway, playerLeft, playerRight);
+        table = new ObjectTable(17, 30, 64f, player, geese, new Array<>());
+        seeds = new Seeds(500, 500, player, inventory, table, null, null);
         inventory.addItem(seeds, 1);
     }
 
@@ -71,13 +77,11 @@ public class SeedsTest {
     // Test goose near the seeds go for seeds
     @Test
     void gooseNearSeedsGoesForThem() {
-        Goose nearGoose = new Goose(1f, player, geese, worldObjects, inventory, null);
-        nearGoose.setCentreX(550);
-        nearGoose.setCentreY(500);
+        Goose nearGoose = new Goose(550, 500, 1f, 1920, 1080, player, gooseToward, gooseAway, gooseLeft, gooseRight);
         geese.add(nearGoose);
-        GameScreen.objectTable = new ObjectTable(player, geese, new Array<>());
+        table.rebuild(player, geese);
         seeds.useItem();
-        seeds.drawPlacedEffect(mock(ShapeRenderer.class), 0.1f);
+        seeds.update(0.1f);
         assertSame(seeds, nearGoose.targetedItem, "goose 50 away, radius 120, goose go for seeds");
     }
 

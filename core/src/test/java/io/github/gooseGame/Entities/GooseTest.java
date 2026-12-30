@@ -1,4 +1,4 @@
-// No Tests Fail
+// No Tests Fail 20/12/26
 
 package io.github.gooseGame.Entities;
 
@@ -12,19 +12,24 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.graphics.Texture;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
-import io.github.goosegame.Screens.GameScreen;
-import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class GooseTest {
+    private static Texture gooseToward;
+    private static Texture gooseAway;
+    private static Texture gooseLeft;
+    private static Texture gooseRight;
+    private static Texture playerIdle;
+    private static Texture playerToward;
+    private static Texture playerAway;
+    private static Texture playerLeft;
+    private static Texture playerRight;
     private Player player;
-    private Array<Goose> geese;
-    private Array<WorldObject> worldObjects;
 
     // no graphics in headless so stub GL otherwise textures crash
     @BeforeAll
@@ -32,25 +37,25 @@ public class GooseTest {
         new HeadlessApplication(new ApplicationAdapter() {});
         Gdx.gl = mock(GL20.class);
         Gdx.gl20 = Gdx.gl;
+        gooseToward = new Texture("Entities/goose_towards.png");
+        gooseAway = new Texture("Entities/goose_away.png");
+        gooseLeft = new Texture("Entities/goose_walk_left.png");
+        gooseRight = new Texture("Entities/goose_walk_right.png");
+        playerIdle = new Texture("Entities/player_idle.png");
+        playerToward = new Texture("Entities/player_towards.png");
+        playerAway = new Texture("Entities/player_away.png");
+        playerLeft = new Texture("Entities/player_walk_left.png");
+        playerRight = new Texture("Entities/player_walk_right.png");
     }
 
     @BeforeEach
     void setUp() {
-        GameScreen.worldWidth = 1000;
-        GameScreen.worldHeight = 1000;
-        geese = new Array<>();
-        worldObjects = new Array<>();
-        player = new Player(0.1f, geese, worldObjects, null, null);
-        player.setCentreX(100);
-        player.setCentreY(100);
+        player = new Player(100, 100, 0.1f, 1000, 1000, null, playerIdle, playerToward, playerAway, playerLeft, playerRight);
     }
 
     // Spawn a new goose at x and y
     private Goose newGooseAt(float x, float y) {
-        Goose goose = new Goose(1f, player, geese, worldObjects, null, null);
-        goose.setCentreX(x);
-        goose.setCentreY(y);
-        return goose;
+        return new Goose(x, y, 1f, 1000, 1000, player, gooseToward, gooseAway, gooseLeft, gooseRight);
     }
 
     // test scared goose is scared
@@ -101,9 +106,9 @@ public class GooseTest {
     @Test
     void gooseMovesTowardsPlayer() {
         Goose goose = newGooseAt(500, 500);
-        double startDistance = goose.distanceFromPlayer(player);
+        double startDistance = goose.distanceFrom(player);
         goose.update(0.1f);
-        double endDistance = goose.distanceFromPlayer(player);
+        double endDistance = goose.distanceFrom(player);
         assertTrue(endDistance < startDistance, "unscared goose after 0.1s is closer to player");
     }
 
@@ -113,9 +118,9 @@ public class GooseTest {
         Goose goose = newGooseAt(500, 500);
         goose.update(0.01f);
         goose.scare(2.25f);
-        double startDistance = goose.distanceFromPlayer(player);
+        double startDistance = goose.distanceFrom(player);
         goose.update(0.1f);
-        double endDistance = goose.distanceFromPlayer(player);
+        double endDistance = goose.distanceFrom(player);
         assertTrue(endDistance > startDistance, "scared goose after 0.1s is further from player");
     }
 
@@ -133,7 +138,7 @@ public class GooseTest {
     @Test
     void distanceFromPlayerIsStraightLine() {
         Goose goose = newGooseAt(103, 104);
-        double distance = goose.distanceFromPlayer(player);
+        double distance = goose.distanceFrom(player);
         assertEquals(5.0, distance, 0.001, "goose 3 right and 4 up from player is distance 5"); //3,4,5 triangle :)
     }
 
@@ -141,7 +146,7 @@ public class GooseTest {
     @Test
     void distanceFromPlayerIsZeroAtSamePosition() {
         Goose goose = newGooseAt(100, 100);
-        double distance = goose.distanceFromPlayer(player);
+        double distance = goose.distanceFrom(player);
         assertEquals(0.0, distance, 0.001, "when goose at player's position, distance = 0");
     }
 }

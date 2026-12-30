@@ -1,4 +1,4 @@
-// No tests fail
+// No tests fail 20/12/26
 
 package io.github.gooseGame.Entities;
 
@@ -12,20 +12,28 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.headless.HeadlessApplication;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.*;
-import io.github.goosegame.Util.GameMap;
+import io.github.goosegame.Util.Body;
 import io.github.goosegame.Util.ObjectTable;
-import io.github.goosegame.WorldObjects.WorldObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class ObjectTableTest {
+    private static Texture gooseToward;
+    private static Texture gooseAway;
+    private static Texture gooseLeft;
+    private static Texture gooseRight;
+    private static Texture playerIdle;
+    private static Texture playerToward;
+    private static Texture playerAway;
+    private static Texture playerLeft;
+    private static Texture playerRight;
     private Player player;
     private Array<Goose> geese;
-    private Array<WorldObject> worldObjects;
-    private Array<Entity> found;
+    private Array<Body> found;
 
     // no graphics in headless so stub GL otherwise textures crash
     @BeforeAll
@@ -33,36 +41,34 @@ public class ObjectTableTest {
         new HeadlessApplication(new ApplicationAdapter() {});
         Gdx.gl = mock(GL20.class);
         Gdx.gl20 = Gdx.gl;
+        gooseToward = new Texture("Entities/goose_towards.png");
+        gooseAway = new Texture("Entities/goose_away.png");
+        gooseLeft = new Texture("Entities/goose_walk_left.png");
+        gooseRight = new Texture("Entities/goose_walk_right.png");
+        playerIdle = new Texture("Entities/player_idle.png");
+        playerToward = new Texture("Entities/player_towards.png");
+        playerAway = new Texture("Entities/player_away.png");
+        playerLeft = new Texture("Entities/player_walk_left.png");
+        playerRight = new Texture("Entities/player_walk_right.png");
     }
 
     @BeforeEach
     void setUp() {
-        // same as real map, 5x5 tiles, 384 tiles wide, 216 tiles tall
-        GameMap.tile_w = 5;
-        GameMap.tile_h = 5;
-        GameMap.layer_w = 384;
-        GameMap.layer_h = 216;
-
         geese = new Array<>();
-        worldObjects = new Array<>();
-        player = new Player(1.2f, geese, worldObjects, null, null);
-        player.setCentreX(500);
-        player.setCentreY(500);
+        player = new Player(500, 500, 1.2f, 1920, 1080, null, playerIdle, playerToward, playerAway, playerLeft, playerRight);
         found = new Array<>();
     }
 
     // Spawn a goose at given x and y and add it to geese
     private Goose spawnGooseAt(float x, float y) {
-        Goose goose = new Goose(1f, player, geese, worldObjects, null, null);
-        goose.setCentreX(x);
-        goose.setCentreY(y);
+        Goose goose = new Goose(x, y, 1f, 1920, 1080, player, gooseToward, gooseAway, gooseLeft, gooseRight);
         geese.add(goose);
         return goose;
     }
 
-    // Build a new table with no map colliders
+    // Build a new table with no map colliders, same grid as game (64 cells over 1920x1080)
     private ObjectTable newTable() {
-        return new ObjectTable(player, geese, new Array<>());
+        return new ObjectTable(17, 30, 64f, player, geese, new Array<>());
     }
 
     // Test that goose near to player is actually nearby
