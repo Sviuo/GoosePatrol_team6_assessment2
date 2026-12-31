@@ -167,6 +167,7 @@ public abstract class Item {
     public boolean isInInventory() { return inInventory; }
     public TextureRegion getTexture() { return texture; }
     public void setTexture(TextureRegion new_texture) { texture = new_texture; }
+    public void setPlacedTexture (TextureRegion placedTexture) {this.placedTexture = placedTexture; }
     public float getCooldown() {return cooldown; }
     public float getMaxCooldown() {return COOLDOWN; }
     public float getRatioCooldown() {
