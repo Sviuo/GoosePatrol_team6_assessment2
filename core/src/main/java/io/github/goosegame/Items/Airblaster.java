@@ -1,10 +1,12 @@
 package io.github.goosegame.Items;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
 import io.github.goosegame.Entities.Goose;
 import io.github.goosegame.Entities.Player;
@@ -19,6 +21,9 @@ public class Airblaster extends Item{
 
     private final TextureRegion airblasterTexture;
     private final TextureRegion airProjectileTexture;
+
+    private OrthographicCamera camera;                     // camera associated with world
+    private final Vector3 mouseWorld = new Vector3();      // position vector for mouse on screen
 
     private final Collider projectile;                     // gives projectile collision + methods from Body class
     private final float projectileRadius = 15;             // projectile hitbox radius
@@ -83,16 +88,20 @@ public class Airblaster extends Item{
 
     @Override
     public void useItem() {
-        super.useItem();
-
-        // relative x,y to the center of the screen - the player
-        float mouseX = Gdx.input.getX() - Gdx.graphics.getWidth()/2f;
-        float mouseY = Gdx.graphics.getHeight()/2f - Gdx.input.getY();
+        mouseWorld.set(Gdx.input.getX(), Gdx.input.getY(), 0f);
+        if (camera != null) {
+            camera.unproject(mouseWorld);
+            velocity.set(mouseWorld.x - player.getCentreX(), mouseWorld.y - player.getCentreY());
+        } else {
+            velocity.set(
+                Gdx.input.getX() - Gdx.graphics.getWidth() / 2f,
+                Gdx.graphics.getHeight() / 2f - Gdx.input.getY()
+            );
+        }
 
         scared.clear();
-        velocity.set(mouseX, mouseY).nor();
+        if (!velocity.isZero(0.0001f)) velocity.nor();
         rotation = velocity.angleDeg();
-
     }
 
     @Override
@@ -126,4 +135,10 @@ public class Airblaster extends Item{
     public Item copy() {
         return null;
     }
+
+
+    public void setCamera(OrthographicCamera camera) {
+        this.camera = camera;
+    }
+
 }

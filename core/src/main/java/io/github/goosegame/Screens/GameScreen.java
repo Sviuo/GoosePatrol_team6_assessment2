@@ -533,11 +533,14 @@ public class GameScreen extends Screen {
      * @return Air blaster
      */
     private Airblaster createAirblaster() {
-        return new Airblaster(
+        Airblaster blaster = new Airblaster(
             worldCentreX, worldCentreY, player, inventory, objectTable,
             game.getAirblasterRegion(), game.getAirProjectileRegion()
         );
+        blaster.setCamera(mainCamera);
+        return blaster;
     }
+
 
     /**
      * Creates a Coin item
