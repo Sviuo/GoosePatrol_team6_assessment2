@@ -63,9 +63,6 @@ public class Seeds extends Item {
             score += (int)(SCORE_PER_GOOSE * currentMultiplier);
             currentMultiplier += MULTI;
         }
-        Gdx.app.log("Score", score + " points");
-        Gdx.app.log("Got with seeds" , fed.size + " geese");
-        Gdx.app.log("Multiplier reached", "x" + currentMultiplier + "\n\n");
         return score;
     }
 

@@ -111,11 +111,11 @@ public class Megaphone extends Item {
     public void drawPlacedEffect(ShapeRenderer shapeRenderer, float delta) {
         if (onFloor) {
             shapeRenderer.setColor(1, 1, 1, 1);
-            shapeRenderer.circle(placedX, placedY, movingRadius);
+            shapeRenderer.circle(placedX, placedY, movingRadius, 30);
 
             if (Main.DEBUG) {
                 shapeRenderer.setColor(1, 0, 0, 1);
-                shapeRenderer.circle(placedX, placedY, radius);
+                shapeRenderer.circle(placedX, placedY, radius, 30);
             }
         }
     }

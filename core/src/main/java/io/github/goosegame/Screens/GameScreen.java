@@ -49,6 +49,7 @@ public class GameScreen extends Screen {
     private final int TREE_AMOUNT = 25;               // number of trees to be drawn
     private final int SEED_PICKUPS = 10;
     private final int MEGAPHONE_PICKUPS = 20;
+    private final int AIR_BLASTER_PICKUPS = 8;
 
     // Drawing assist
     private final Array<Body> drawOrder = new Array<>();                  // used for drawing Bodies in order. Higher up the screen = drawn earlier
@@ -146,6 +147,7 @@ public class GameScreen extends Screen {
         objectTable = new ObjectTable(rows, cols, CELL_SIZE, player, geese, staticObjects);
 
         // Starting inventory items
+        inventory.addItem(createAirblaster(), 2);
         inventory.addItem(createSeeds(), 3);
         inventory.addItem(createMegaphone(), 3);
 
@@ -161,6 +163,13 @@ public class GameScreen extends Screen {
             pickupManager.spawnRandom(
                 PICKUP_RADIUS, PICKUP_DRAW_SIZE, 1,
                 createMegaphone(),
+                gameMap, objectTable, player
+            );
+        }
+        for (int i = 0; i < AIR_BLASTER_PICKUPS; ++i) {
+            pickupManager.spawnRandom(
+                PICKUP_RADIUS, PICKUP_DRAW_SIZE, 1,
+                createAirblaster(),
                 gameMap, objectTable, player
             );
         }
@@ -500,6 +509,37 @@ public class GameScreen extends Screen {
             worldCentreX, worldCentreY, player, inventory, objectTable,
             game.getMegaphoneRegion()
         );
+    }
+
+    /**
+     * Creates an Airblaster item
+     * @return Air blaster
+     */
+    private Airblaster createAirblaster() {
+        return new Airblaster(
+            worldCentreX, worldCentreY, player, inventory, objectTable,
+            game.getAirblasterRegion(), game.getAirProjectileRegion()
+        );
+    }
+
+    /**
+     * Creates a Coin item
+     * @return Coin
+     */
+    private Coin createCoin() {
+        return new Coin(
+            worldCentreX, worldCentreY, player, inventory, objectTable,
+            game.getCoinRegion());
+    }
+
+    /**
+     * Creates a teleporter item
+     * @return teleporter
+     */
+    private Teleporter createTeleporter() {
+        return new Teleporter(
+            worldCentreX, worldCentreY, player, inventory, objectTable,
+            game.getTeleporterRegion());
     }
 
     /**
