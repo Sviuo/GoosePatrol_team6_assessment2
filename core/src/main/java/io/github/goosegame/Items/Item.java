@@ -126,7 +126,8 @@ public abstract class Item {
         TextureRegion drawn = placedTexture != null ? placedTexture : texture;
         if (onFloor && drawn != null) {
             spriteBatch.draw(drawn, placedX - (size / 2f), placedY - (size / 2f), size, size);
-        }    }
+        }
+    }
 
 
     /**
@@ -145,7 +146,6 @@ public abstract class Item {
     public String toString() {
         return name;
     }
-
 
 
     // --- abstract methods --- //

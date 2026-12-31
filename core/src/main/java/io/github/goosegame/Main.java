@@ -50,6 +50,17 @@ public class Main extends Game {
     private Texture treeBob;
 
     // --- Item textures and regions --- //
+    // Teleporter
+    private Texture teleporterTexture;
+    private TextureRegion teleporterRegion;
+    // Coin
+    private Texture coinTexture;
+    private TextureRegion coinRegion;
+    // Air Blaster
+    private Texture airblasterTexture;
+    private Texture airProjectileTexture;
+    private TextureRegion airblasterRegion;
+    private TextureRegion airProjectileRegion;
     // Megaphone
     private Texture megaphoneTexture;
     private TextureRegion megaphoneRegion;
@@ -106,12 +117,21 @@ public class Main extends Game {
         rockBob = new Texture("WorldObjects/rock_bob.png");
         treeBob = new Texture("WorldObjects/tree_bob.png");
 
+        airblasterTexture = new Texture("Items/air_blaster.png");
+        airProjectileTexture = new Texture("Items/air_projectile.png");
+        coinTexture = new Texture("Items/coin.png");
+        teleporterTexture = new Texture("Items/teleporter.png");
         megaphoneTexture = new Texture("Items/megaphone.png");
         seedsTexture = new Texture("Items/seeds.png");
         openSeedsTexture = new Texture("Items/openseeds.png");
+
         megaphoneRegion = new TextureRegion(megaphoneTexture);
         seedsRegion = new TextureRegion(seedsTexture);
         openSeedsRegion = new TextureRegion(openSeedsTexture);
+        airblasterRegion = new TextureRegion(airblasterTexture);
+        airProjectileRegion = new TextureRegion(airProjectileTexture);
+        coinRegion = new TextureRegion(coinTexture);
+        teleporterRegion = new TextureRegion(teleporterTexture);
 
         campusMap = new TmxMapLoader().load("Tiled/Campus.tmx");
 
@@ -161,6 +181,10 @@ public class Main extends Game {
     public TextureRegion getMegaphoneRegion() { return megaphoneRegion; }
     public TextureRegion getSeedsRegion() { return seedsRegion; }
     public TextureRegion getOpenSeedsRegion() { return openSeedsRegion; }
+    public TextureRegion getTeleporterRegion() {return teleporterRegion;}
+    public TextureRegion getCoinRegion() {return coinRegion; }
+    public TextureRegion getAirblasterRegion() {return airblasterRegion; }
+    public TextureRegion getAirProjectileRegion() {return airProjectileRegion; }
 
     public TiledMap getCampusMap() { return campusMap; }
 
