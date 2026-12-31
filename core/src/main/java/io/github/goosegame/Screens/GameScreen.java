@@ -1,5 +1,4 @@
 package io.github.goosegame.Screens;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -47,9 +46,11 @@ public class GameScreen extends Screen {
     private final int MAX_GEESE = 200;                // max number of geese to instantiated at ony one time
     private final int ROCK_AMOUNT = 30;               // number of rocks to be drawn
     private final int TREE_AMOUNT = 25;               // number of trees to be drawn
-    private final int SEED_PICKUPS = 10;
-    private final int MEGAPHONE_PICKUPS = 20;
-    private final int AIR_BLASTER_PICKUPS = 8;
+    private final int SEED_PICKUPS = 8;
+    private final int MEGAPHONE_PICKUPS = 8;
+    private final int AIR_BLASTER_PICKUPS = 15;
+    private final int TELEPORTER_PICKUPS = 5;
+    private final int COIN_PICKUPS = 10;
 
     // Drawing assist
     private final Array<Body> drawOrder = new Array<>();                  // used for drawing Bodies in order. Higher up the screen = drawn earlier
@@ -147,6 +148,8 @@ public class GameScreen extends Screen {
         objectTable = new ObjectTable(rows, cols, CELL_SIZE, player, geese, staticObjects);
 
         // Starting inventory items
+        inventory.addItem(createCoin(), 5);
+        inventory.addItem(createTeleporter(), 1);
         inventory.addItem(createAirblaster(), 2);
         inventory.addItem(createSeeds(), 3);
         inventory.addItem(createMegaphone(), 3);
@@ -170,6 +173,20 @@ public class GameScreen extends Screen {
             pickupManager.spawnRandom(
                 PICKUP_RADIUS, PICKUP_DRAW_SIZE, 1,
                 createAirblaster(),
+                gameMap, objectTable, player
+            );
+        }
+        for (int i = 0; i < TELEPORTER_PICKUPS; ++i) {
+            pickupManager.spawnRandom(
+                PICKUP_RADIUS, PICKUP_DRAW_SIZE, 1,
+                createTeleporter(),
+                gameMap, objectTable, player
+            );
+        }
+        for (int i = 0; i < COIN_PICKUPS; ++i) {
+            pickupManager.spawnRandom(
+                PICKUP_RADIUS, PICKUP_DRAW_SIZE, 1,
+                createCoin(),
                 gameMap, objectTable, player
             );
         }
