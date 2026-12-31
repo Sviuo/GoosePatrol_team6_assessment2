@@ -88,6 +88,7 @@ public class Airblaster extends Item{
 
     @Override
     public void useItem() {
+        super.useItem();
         mouseWorld.set(Gdx.input.getX(), Gdx.input.getY(), 0f);
         if (camera != null) {
             camera.unproject(mouseWorld);

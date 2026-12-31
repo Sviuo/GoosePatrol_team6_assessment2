@@ -148,11 +148,12 @@ public class GameScreen extends Screen {
         objectTable = new ObjectTable(rows, cols, CELL_SIZE, player, geese, staticObjects);
 
         // Starting inventory items
-        inventory.addItem(createCoin(), 5);
-        inventory.addItem(createTeleporter(), 1);
         inventory.addItem(createAirblaster(), 2);
         inventory.addItem(createSeeds(), 3);
         inventory.addItem(createMegaphone(), 3);
+        inventory.addItem(createCoin(), 5);
+        inventory.addItem(createTeleporter(), 1);
+
 
         // Map pickups
         for (int i = 0; i < SEED_PICKUPS; ++i) {
